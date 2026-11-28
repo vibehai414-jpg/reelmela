@@ -21,4 +21,4 @@ Allow: /
 
 Disallow: /admin.html
 
-Sitemap: https://reelmela.overc.in/sitemap.xml
+Sitemap: https://reelmela.in/sitemap.xml
