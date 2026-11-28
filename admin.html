@@ -114,6 +114,21 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
     <div class="err" id="wlError" style="display:none"></div>
     <div class="note">New sign-ups appear here as soon as someone joins. Entries are newest first.</div>
   </div>
+
+  <div class="card" id="pendingCard" style="margin-top:22px">
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="count" id="evPendCount">–</div>
+        <p class="muted" style="margin-top:4px">events waiting for approval</p>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-line" id="refreshEvBtn" type="button" style="min-height:42px;padding:9px 18px">Refresh events</button>
+      </div>
+    </div>
+    <div id="evQueue"></div>
+    <div class="err" id="evQueueError" style="display:none"></div>
+    <div class="note">Only you approve events. Approve sends an event live on the public list; Reject hides it for good. Creator signups need no approval — only events wait here.</div>
+  </div>
 </div></section>
 
 <footer><div class="wrap"><span><strong style="color:#fff">ReelMela</strong> — admin page. Not linked anywhere on the site.</span></div></footer>
@@ -176,6 +191,59 @@ function loadWaitlist() {
     wlError.style.display = 'block';
   });
 }
+/* PENDING EVENTS — approval queue. Only the admin (this page, vibehai414@gmail.com)
+   may Approve (status -> UPCOMING, live on the public list) or Reject (status ->
+   REJECTED, hidden for good). Sorted newest-first in code so no composite
+   Firestore index is needed. */
+function loadPendingEvents() {
+  var box = document.getElementById('evQueue'), errBox = document.getElementById('evQueueError'), count = document.getElementById('evPendCount');
+  errBox.style.display = 'none'; errBox.textContent = '';
+  box.innerHTML = '<p class="muted" style="margin-top:16px">Loading…</p>';
+  db.collection('events').where('status', '==', 'PENDING').get().then(function (snap) {
+    count.textContent = snap.size;
+    if (snap.empty) {
+      box.innerHTML = '<p class="muted" style="margin-top:16px">No events waiting for approval.</p>';
+      return;
+    }
+    var docs = [];
+    snap.forEach(function (doc) { docs.push({ id: doc.id, d: doc.data() || {} }); });
+    docs.sort(function (a, b) { return String(b.d.createdAt || '') < String(a.d.createdAt || '') ? -1 : 1; });
+    var html = '';
+    docs.forEach(function (item) {
+      var d = item.d, org = d.organiser || {};
+      html += '<div style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;background:#180C2E">'
+        + '<h3 style="font-size:19px">' + esc(d.name) + '</h3>'
+        + '<p class="muted" style="font-size:14px;margin-top:6px">' + esc(d.date || '') + ' · ' + esc(d.venue || '') + ' · ' + esc(d.type || '') + ' · ' + esc(d.visibility || 'public') + '</p>'
+        + '<p style="font-size:14px;margin-top:6px">Organiser: <b>' + esc(org.name || '') + '</b> · ' + esc(org.email || '') + (d.phone ? ' · ' + esc(d.phone) : '') + '</p>'
+        + '<p style="font-size:14px;margin-top:4px">Prize pool: <b>₹' + Number(d.pool || 0).toLocaleString('en-IN') + '</b> · Created: ' + esc(fmtTime(d.createdAt)) + '</p>'
+        + '<div class="row"><button class="btn btn-accent" type="button" data-approve="' + item.id + '" style="min-height:42px;padding:9px 18px">Approve — go live</button>'
+        + '<button class="btn btn-line" type="button" data-reject="' + item.id + '" style="min-height:42px;padding:9px 18px">Reject</button></div>'
+        + '</div>';
+    });
+    box.innerHTML = html;
+  }).catch(function (err) {
+    count.textContent = '–';
+    box.innerHTML = '';
+    errBox.textContent = 'Could not load pending events' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check the Firestore rules allow reads for your account.';
+    errBox.style.display = 'block';
+  });
+}
+document.addEventListener('click', function (e) {
+  var ap = e.target && e.target.closest ? e.target.closest('[data-approve]') : null;
+  var rj = e.target && e.target.closest ? e.target.closest('[data-reject]') : null;
+  var id = ap ? ap.getAttribute('data-approve') : (rj ? rj.getAttribute('data-reject') : null);
+  if (!id) return;
+  var status = ap ? 'UPCOMING' : 'REJECTED';
+  var btn = ap || rj; btn.disabled = true; btn.textContent = 'Saving…';
+  db.collection('events').doc(id).update({ status: status }).then(function () {
+    loadPendingEvents();
+  }).catch(function (err) {
+    btn.disabled = false; btn.textContent = ap ? 'Approve — go live' : 'Reject';
+    var errBox = document.getElementById('evQueueError');
+    errBox.textContent = 'Could not update the event' + (err && err.code ? ' (' + err.code + ')' : '') + '. Only the admin email may change an event status — check the Firestore rules are published.';
+    errBox.style.display = 'block';
+  });
+});
 document.getElementById('signInBtn').addEventListener('click', function () {
   var errBox = document.getElementById('signInErr'); errBox.textContent = '';
   var provider = new firebase.auth.GoogleAuthProvider();
@@ -190,7 +258,8 @@ document.getElementById('signInBtn').addEventListener('click', function () {
 function doSignOut() { auth.signOut(); }
 document.getElementById('signOutBtn').addEventListener('click', doSignOut);
 document.getElementById('signOutBtn2').addEventListener('click', doSignOut);
-document.getElementById('refreshBtn').addEventListener('click', loadWaitlist);
+document.getElementById('refreshBtn').addEventListener('click', function(){ loadWaitlist(); loadPendingEvents(); });
+document.getElementById('refreshEvBtn').addEventListener('click', loadPendingEvents);
 auth.onAuthStateChanged(function (user) {
   hide(signedOut); hide(notAdmin); hide(adminView);
   if (!user) { show(signedOut); return; }
@@ -199,6 +268,7 @@ auth.onAuthStateChanged(function (user) {
     document.getElementById('adminEmail').textContent = user.email;
     show(adminView);
     loadWaitlist();
+    loadPendingEvents();
   } else {
     document.getElementById('notAdminEmail').textContent = user.email || 'unknown account';
     show(notAdmin);

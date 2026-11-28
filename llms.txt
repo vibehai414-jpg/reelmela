@@ -8,6 +8,7 @@
 - [Events](https://reelmela.in/events.html): Live and upcoming college fest reels in Harda, Indore and Bhopal, including Harda College Fest.
 - [How it works](https://reelmela.in/how-it-works.html): Scan the QR, film 15–30 seconds, ReelMela makes the collab reel and free aftermovie, and your own video earns from verified views.
 - [Earn](https://reelmela.in/earn.html): How the ₹10,000 pool is split by verified views, with an earnings calculator and the ₹3,000 cap and ₹100 minimum.
+- [Become a Creator](https://reelmela.in/creators.html): Join ReelMela as a creator — star creators (big reach) and rising creators (local & new), ₹10,000 pool per event split by verified views, ₹3,000 cap, ₹100 minimum. Signup form: name, Instagram ID, WhatsApp, city, group, content type, followers, UPI ID (optional), PRO interest.
 - [Aftermovie](https://reelmela.in/aftermovie.html): The free aftermovie for Harda College Fest, made from attendee clips. It pays ₹0 — payout is only on the creator's own video.
 - [Upload](https://reelmela.in/upload.html): Upload a 15–30 second clip for Harda College Fest (MP4, MOV or WEBM, up to 100 MB).
 - [Reels feed](https://reelmela.in/feed.html): The vertical feed of clips from every event, with likes, comments and an Earn badge.
@@ -26,6 +27,7 @@
 - [How to Hire Local Influencers on One Budget](https://reelmela.in/how-to-hire-local-influencers-one-budget.html): One budget, star or rising creators, paid by verified views.
 - [How Much Does an Event Aftermovie Cost?](https://reelmela.in/how-much-does-an-event-aftermovie-cost.html): The aftermovie itself is free — ₹0. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
 - [Join](https://reelmela.in/join.html): Join the ReelMela Harda launch waitlist.
+- [Welcome](https://reelmela.in/welcome.html): After signing in — creators go to the creator signup, organisers go to event creation; no role yet shows both paths.
 - [Leaderboard](https://reelmela.in/leaderboard.html): Top payout posts by verified views, live during the event.
 - [Wallet](https://reelmela.in/wallet.html): Creator earnings and UPI withdrawal.
 - [Mela Meet](https://reelmela.in/meet.html): Opt-in, 18+ only — your Instagram ID is revealed only after a mutual like.

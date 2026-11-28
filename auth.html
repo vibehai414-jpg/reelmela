@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="ReelMela">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<meta name="description" content="Sign in to ReelMela with Google or phone OTP, then set up your creator profile and upload clips at Harda College Fest.">
+<meta name="description" content="Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
 <meta name="author" content="ReelMela">
 <meta name="robots" content="index, follow">
@@ -20,14 +20,14 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sign in — ReelMela">
-<meta property="og:description" content="Sign in to ReelMela with Google or phone OTP, then set up your creator profile and upload clips at Harda College Fest.">
+<meta property="og:description" content="Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.">
 <meta property="og:url" content="https://reelmela.in/auth.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sign in — ReelMela">
-<meta name="twitter:description" content="Sign in to ReelMela with Google or phone OTP, then set up your creator profile and upload clips at Harda College Fest.">
+<meta name="twitter:description" content="Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.">
 <link rel="icon" href="data:,">
 <title>Sign in — ReelMela</title>
 <script type="application/ld+json">
@@ -45,7 +45,7 @@
       "@id": "https://reelmela.in/auth.html#webpage",
       "url": "https://reelmela.in/auth.html",
       "name": "Sign in — ReelMela",
-      "description": "Sign in to ReelMela with Google or phone OTP, then set up your creator profile and upload clips at Harda College Fest.",
+      "description": "Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.",
       "isPartOf": {
         "@id": "https://reelmela.in/#website"
       },
@@ -362,29 +362,27 @@ footer a:hover{color:var(--gold)}
 
 
 <section id="auth" aria-label="Sign in to ReelMela"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Day 1 · Foundation</div><h2>Sign in — 30 seconds, then you are in.</h2><p>Google sign-in or phone OTP. No password to remember, no app to install. Signing in lets you save a profile, upload clips and get paid.</p></div>
+  <div class="sec-head"><div class="kicker">Sign in</div><h2>One tap, and you're in.</h2><p>Sign in with Google — no password, no OTP, no app to install. Then save your profile, upload clips and get paid.</p></div>
 
-  <div class="cta-box">
+  <div class="cta-box" style="max-width:560px">
     <div id="authStatus" style="margin-bottom:16px;color:var(--muted);font-weight:700">Not signed in yet.</div>
-    <div class="grid3" style="grid-template-columns:1fr 1fr">
-      <div class="plain-card">
-        <h3>Sign in with Google</h3>
-        <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">One tap, same Google account you use for Gmail. We only use your name, email and photo.</p>
-        <button type="button" id="googleBtn" class="btn btn-accent" style="width:100%">Continue with Google</button>
+    <div id="googleBox">
+      <button type="button" id="googleBtn" class="btn btn-accent" style="width:100%">Continue with Google</button>
+      <p style="color:var(--muted);font-size:14px;margin:14px 0 0">One tap, same Google account you use for Gmail. We only use your name, email and photo.</p>
+    </div>
+    <div id="roleStep" style="display:none">
+      <h3 style="font-size:20px">Are you joining as a creator or an organiser?</h3>
+      <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">Optional — it just takes you to the right place next. You can skip it.</p>
+      <div style="display:grid;gap:10px">
+        <button type="button" id="roleCreator" class="btn btn-accent" style="width:100%">I am a creator — I want to earn from events</button>
+        <button type="button" id="roleOrganiser" class="btn btn-solid" style="width:100%">I am an organiser — I want to run an event</button>
+        <button type="button" id="rolePrefer" class="btn btn-line" style="width:100%">Prefer not to say</button>
       </div>
-      <div class="plain-card">
-        <h3>Sign in with phone OTP</h3>
-        <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">We text you a 6-digit code. Works on any Indian mobile number.</p>
-        <div class="field"><label>Mobile number (with +91)</label><input type="tel" id="phoneNum" placeholder="+91 98765 43210"></div>
-        <div id="recaptchaBox"></div>
-        <button type="button" id="otpSend" class="btn btn-solid" style="width:100%">Send OTP</button>
-        <div class="field" style="margin-top:14px"><label>6-digit OTP</label><input type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="123456"></div>
-        <button type="button" id="otpVerify" class="btn btn-accent" style="width:100%">Verify OTP &amp; sign in</button>
-      </div>
+      <p style="text-align:center;margin-top:14px"><button type="button" id="roleSkip" style="background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:700;font-size:14px;padding:0">Skip for now →</button></p>
     </div>
     <div id="authError" role="alert" style="display:none;margin-top:18px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="authOk" style="display:none;margin-top:18px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
-    <p style="color:var(--dim);font-size:13px;margin-top:16px">After signing in you go to your profile. Your phone number is used only for sign-in and payout contact — never shown to other creators.</p>
+    <p style="color:var(--dim);font-size:13px;margin-top:16px">After signing in you go to your welcome page — or straight to your profile if you have signed in before. Your email is used only for sign-in and payout contact — never shown to other creators.</p>
   </div>
 
 </div></section>
@@ -457,45 +455,83 @@ function burstConfetti(x,y){
 var authErr=document.getElementById('authError'), authOk=document.getElementById('authOk'), authStatus=document.getElementById('authStatus');
 function aShow(el,msg){ el.textContent=msg; el.style.display='block'; }
 function aHide(){ authErr.style.display='none'; authOk.style.display='none'; }
-function authed(user){
-  var who=user.displayName||user.email||user.phoneNumber||'creator';
-  authStatus.textContent='Signed in as '+who+'. Taking you to your profile…';
-  aShow(authOk,'Signed in — welcome to ReelMela, '+who+'!');
-  setTimeout(function(){ window.location.href='profile.html'; },1200);
-}
 function getAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
 }
+/* ROLE — asked once, right after a NEW Google sign-in. Optional: signup works
+   fine with no choice. Saved to Firestore 'profiles' (doc id = uid), same
+   pattern as profile.html: .set({...}, {merge:true}). Also kept in
+   localStorage ('reelmelaRole') so welcome.html can fall back to it. */
+var ROLE_KEY='reelmelaRole';
+function saveRoleChoice(user, role){
+  try{ localStorage.setItem(ROLE_KEY, role); }catch(e){}
+  var db=getDb(); if(!db) return;
+  db.collection('profiles').doc(user.uid).set({
+    uid:user.uid, role:role, name:user.displayName||'', email:user.email||'',
+    updatedAt:new Date().toISOString()
+  },{merge:true}).catch(function(){ /* role save is best-effort; signup still completes */ });
+}
+function goProfile(user){
+  var who=user.displayName||user.email||'creator';
+  authStatus.textContent='Signed in as '+who+'. Taking you to your profile…';
+  aShow(authOk,'Signed in — welcome back to ReelMela, '+who+'!');
+  setTimeout(function(){ window.location.href='profile.html'; },1200);
+}
+function goWelcome(user){
+  var who=user.displayName||user.email||'creator';
+  authStatus.textContent='Signed in as '+who+'. Taking you to your welcome page…';
+  aShow(authOk,'Signed in — welcome to ReelMela, '+who+'!');
+  setTimeout(function(){ window.location.href='welcome.html'; },1200);
+}
+/* One-tap role step, shown only after a NEW sign-in. */
+var roleUser=null, roleDone=false;
+function showRoleStep(user){
+  roleUser=user; roleDone=false;
+  document.getElementById('googleBox').style.display='none';
+  document.getElementById('roleStep').style.display='block';
+  authStatus.textContent='Signed in as '+(user.displayName||user.email||'creator')+'. One quick question — then you are in.';
+}
+function finishRole(role){
+  if(roleDone) return; roleDone=true;
+  if(role && roleUser) saveRoleChoice(roleUser, role);
+  goWelcome(roleUser);
+}
+function afterSignIn(user, isNew){
+  if(!user) return;
+  if(isNew){ showRoleStep(user); }
+  else { goProfile(user); }
+}
 var auth=getAuth();
 if(auth){
-  auth.onAuthStateChanged(function(u){ if(u) authed(u); });
+  /* Returning visitor who is already signed in: straight to their profile.
+     The 1000ms grace lets a fresh sign-in (popup or redirect) claim the flow
+     first, so a new signup is never bounced to the profile page before the
+     role step appears. */
+  auth.onAuthStateChanged(function(u){
+    if(!u) return;
+    setTimeout(function(){
+      if(!roleUser && !roleDone) goProfile(u);
+    },1000);
+  });
+  auth.getRedirectResult().then(function(r){
+    if(r && r.user){ afterSignIn(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser); }
+  }).catch(function(){});
   document.getElementById('googleBtn').addEventListener('click',function(){
     aHide();
     var provider=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).then(function(r){ authed(r.user); }).catch(function(err){
+    auth.signInWithPopup(provider).then(function(r){
+      afterSignIn(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser);
+    }).catch(function(err){
       if(err&&err.code==='auth/popup-blocked'){ auth.signInWithRedirect(provider); return; }
+      if(err&&err.code==='auth/popup-closed-by-user'){ aShow(authErr,'You closed the sign-in window. Tap “Continue with Google” to try again.'); return; }
       aShow(authErr,'Google sign-in failed'+(err&&err.message?' — '+err.message:'')+'. Please try again.');
     });
   });
-  var recaptcha=null, confirmRes=null;
-  try{ recaptcha=new firebase.auth.RecaptchaVerifier('recaptchaBox',{size:'invisible'}); }catch(e){}
-  document.getElementById('otpSend').addEventListener('click',function(){
-    aHide();
-    var num=document.getElementById('phoneNum').value.trim();
-    if(!/^\+91[6-9]\d{9}$/.test(num.replace(/[\s-]/g,''))){ aShow(authErr,'Please enter a valid Indian mobile number with +91, e.g. +91 98765 43210.'); return; }
-    if(!recaptcha){ aShow(authErr,'Phone sign-in could not start on this page. Please use Google sign-in.'); return; }
-    auth.signInWithPhoneNumber(num,recaptcha).then(function(cr){ confirmRes=cr; aShow(authOk,'OTP sent to '+num+'. Enter the 6-digit code below.'); })
-    .catch(function(err){ aShow(authErr,'Could not send the OTP'+(err&&err.message?' — '+err.message:'')+'. Please check the number and try again.'); });
-  });
-  document.getElementById('otpVerify').addEventListener('click',function(){
-    aHide();
-    var code=document.getElementById('otpCode').value.trim();
-    if(!confirmRes){ aShow(authErr,'Please tap “Send OTP” first.'); return; }
-    if(!/^\d{6}$/.test(code)){ aShow(authErr,'The OTP is 6 digits. Please check and try again.'); return; }
-    confirmRes.confirm(code).then(function(r){ authed(r.user); })
-    .catch(function(err){ aShow(authErr,'Wrong OTP'+(err&&err.message?' — '+err.message:'')+'. Please try again.'); });
-  });
+  document.getElementById('roleCreator').addEventListener('click',function(){ finishRole('creator'); });
+  document.getElementById('roleOrganiser').addEventListener('click',function(){ finishRole('organiser'); });
+  document.getElementById('rolePrefer').addEventListener('click',function(){ finishRole('prefer-not-to-say'); });
+  document.getElementById('roleSkip').addEventListener('click',function(){ finishRole(null); });
 } else {
   aShow(authErr,'Sign-in could not load on this page. Please check your connection and refresh.');
 }
