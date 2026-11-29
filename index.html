@@ -187,7 +187,7 @@ nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:
 @keyframes lightsGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
 
 /* LIVING MELA — extra rides & Indian mela decor (hero sky only, transform/opacity only) */
-.sky-strip{position:relative;overflow:hidden;height:285px;margin-bottom:10px}
+.sky-strip{position:relative;overflow:hidden;height:285px;margin-bottom:10px;z-index:2}
 @media(max-width:700px){.sky-strip{height:225px}}
 .toran{position:absolute;top:0;left:-2%;width:104%;height:44px;opacity:.95}
 .mela-sign{position:absolute;top:46px;left:3%;z-index:1;transform:rotate(-4deg);background:linear-gradient(180deg,#FF8A3D,#F43F4E);border:2px solid #FFD97A;border-radius:10px;padding:6px 14px 7px;box-shadow:0 8px 20px rgba(0,0,0,.45);font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;color:#FFF3D6;font-size:22px;line-height:1;text-align:center}
@@ -818,7 +818,7 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').
     if(d>180) d-=360; else if(d<-180) d+=360;
     lastAngle=a;
     deg=(deg+d+360)%360;
-    window.scrollBy(0, d*window.innerHeight*4/360);
+    window.scrollBy(0, d*window.innerHeight*400/360);
     apply();
   });
   function end(){ dragging=false; wheel.classList.remove('dragging'); }
