@@ -373,6 +373,7 @@ footer a:hover{color:var(--gold)}
       <img id="pfPreview" alt="" style="display:none;max-width:160px;border-radius:12px;margin-top:8px">
       <div class="field"><label>Instagram ID (hidden until a Meet match)</label><input type="text" id="pfInsta" placeholder="@yourhandle"></div>
       <div class="field"><label>City</label><input type="text" id="pfCity" placeholder="Harda / Indore / Bhopal"></div>
+      <div class="field"><label>I am a</label><select id="pfRole"><option value="creator">Creator — I earn from events</option><option value="organiser">Organiser — I run events</option><option value="prefer-not-to-say">Prefer not to say</option></select></div>
       <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:6px 0 16px"><input type="checkbox" id="pfMeet" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>Mela Meet opt-in (18+ only) — show my profile to other opted-in creators. Off by default; my Instagram ID is revealed only after a mutual like.</span></label>
       <button type="submit" class="btn btn-accent" id="pfSave">Save my profile</button>
     </form>
@@ -472,6 +473,8 @@ function loadProfile(){
       if(v.name) document.getElementById('pfName').value=v.name;
       if(v.instagramId) document.getElementById('pfInsta').value=v.instagramId;
       if(v.city) document.getElementById('pfCity').value=v.city;
+      if(v.role) document.getElementById('pfRole').value=v.role;
+      else { try{ var r=localStorage.getItem('reelmelaRole'); if(r) document.getElementById('pfRole').value=r; }catch(e){} }
       if(v.meetOptIn) document.getElementById('pfMeet').checked=true;
       if(v.photoUrl){ profPhotoUrl=v.photoUrl; var im=document.getElementById('pfPreview'); im.src=v.photoUrl; im.style.display='block'; }
     }).catch(function(){});
@@ -496,12 +499,14 @@ function saveProfile(e){
   var name=document.getElementById('pfName').value.trim();
   var insta=document.getElementById('pfInsta').value.trim();
   var city=document.getElementById('pfCity').value.trim();
+  var role=document.getElementById('pfRole').value;
+  try{ localStorage.setItem('reelmelaRole', role); }catch(e){}
   if(!name){ pErr('Please add your name.'); return; }
   var db=getDb();
   if(!db){ pErr('Could not reach the service. Please check your connection and try again.'); return; }
   var btn=document.getElementById('pfSave'); btn.disabled=true; btn.textContent='Saving…';
   db.collection('profiles').doc(profUser.uid).set({
-    uid:profUser.uid, name:name, photoUrl:profPhotoUrl, instagramId:insta, city:city,
+    uid:profUser.uid, name:name, photoUrl:profPhotoUrl, instagramId:insta, city:city, role:role,
     meetOptIn:document.getElementById('pfMeet').checked, createdAt:new Date().toISOString()
   },{merge:true}).then(function(){
     btn.disabled=false; btn.textContent='Save my profile';

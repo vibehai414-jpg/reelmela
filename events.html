@@ -410,8 +410,8 @@ footer a:hover{color:var(--gold)}
   <div class="sec-head"><div class="kicker">All events · Live list</div><h2>Every event, in one place.</h2><p>Events added by organizers show up here. Public events anyone can join; private events by QR / invite only.</p></div>
   <div id="evList" class="events"><p style="color:var(--muted);font-weight:700">Loading events…</p></div>
   <div class="plain-card" style="margin-top:20px">
-    <h3>Create an event — under 2 minutes</h3>
-    <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">Only signed-in organisers can create events. Your event goes live only after the ReelMela admin approves it — new events save as pending, never straight to the public list.</p>
+    <h3 id="evCreateTitle">Create an event — under 2 minutes</h3>
+    <p id="evCreateIntro" style="color:var(--muted);font-size:14px;margin:8px 0 16px">Only signed-in organisers can create events. Your event goes live only after the ReelMela admin approves it — new events save as pending, never straight to the public list.</p>
     <div id="evGate">
       <button type="button" id="evGoogleBtn" class="btn btn-accent">Sign in with Google to create your event</button>
       <p style="color:var(--dim);font-size:13px;margin-top:12px">One tap, same Google account you use for Gmail. We only use your name and email.</p>
@@ -431,9 +431,13 @@ footer a:hover{color:var(--gold)}
       <button type="submit" class="btn btn-accent">Create event</button>
     </form>
     </div>
+    <div id="evCreatorPanel" style="display:none">
+      <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">You're signed in as a <b style="color:#fff">Creator</b> — this page shows you events to join. Event creation is for organisers.</p>
+      <div class="cta-row"><a href="upload.html" class="btn btn-accent">Upload a clip →</a><a href="earn.html" class="btn btn-line">Check earnings →</a></div>
+    </div>
     <div id="evOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="evErr" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
-    <p style="color:var(--muted);font-size:14px;margin-top:16px">Are you a creator, not an organiser? <a href="creators.html" style="color:var(--gold);font-weight:700;text-decoration:underline">Join as a creator →</a></p>
+    <p id="evCreatorHint" style="color:var(--muted);font-size:14px;margin-top:16px">Are you a creator, not an organiser? <a href="creators.html" style="color:var(--gold);font-weight:700;text-decoration:underline">Join as a creator →</a></p>
   </div>
 </div></section>
 
@@ -596,11 +600,15 @@ function createEvent(e){
 }
 loadEvents();
 
-/* EVENT CREATE — login gate (Firebase Auth, Google only).
-   Signed-out visitors see the sign-in panel; signed-in organisers see the form
-   with their name and email prefilled. New events save as PENDING — the admin
+/* EVENT CREATE — login gate (Firebase Auth, Google only) + ROLE-AWARE view.
+   Signed-out visitors see the sign-in panel. Signed-in ORGANISERS (or no role
+   chosen) see the create form with their name and email prefilled. Signed-in
+   CREATORS see a creator panel instead (upload / earnings) — the create form,
+   its heading and the "are you a creator?" hint are hidden for them. The role
+   comes from the user's own profile doc (owner-only read), falling back to the
+   'reelmelaRole' value saved at signup. New events save as PENDING — the admin
    approves them in admin.html before they appear on the public list. */
-var evUser=null;
+var evUser=null, evRole=null;
 function getEvAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
@@ -610,19 +618,49 @@ function prefillOrganiser(){
   var n=document.getElementById('evOrgName'); if(n && !n.value) n.value=evUser.displayName||'';
   var em=document.getElementById('evOrgEmail'); if(em) em.value=evUser.email||'';
 }
+function loadEvRole(){
+  var ls=null; try{ ls=localStorage.getItem('reelmelaRole'); }catch(e){}
+  var db=getDb(); if(!db||!evUser) return Promise.resolve(ls);
+  return db.collection('profiles').doc(evUser.uid).get().then(function(d){
+    if(d.exists && (d.data()||{}).role) return d.data().role;
+    return ls;
+  }).catch(function(){ return ls; });
+}
+function applyEvRole(){
+  var isCreator=evRole==='creator';
+  var title=document.getElementById('evCreateTitle'), intro=document.getElementById('evCreateIntro'),
+      wrap=document.getElementById('evFormWrap'), panel=document.getElementById('evCreatorPanel'),
+      hint=document.getElementById('evCreatorHint'), who=document.getElementById('evSignedInAs');
+  if(who && evUser) who.textContent=(evUser.displayName||evUser.email||'')+(evRole==='creator'?' · Creator':evRole==='organiser'?' · Organiser':'');
+  if(isCreator){
+    if(title) title.style.display='none';
+    if(intro) intro.style.display='none';
+    if(wrap) wrap.style.display='none';
+    if(hint) hint.style.display='none';
+    if(panel) panel.style.display='block';
+  }else{
+    if(title) title.style.display='block';
+    if(intro) intro.style.display='block';
+    if(wrap) wrap.style.display='block';
+    if(hint) hint.style.display='block';
+    if(panel) panel.style.display='none';
+  }
+}
 function setEvGate(){
   var gate=document.getElementById('evGate'), wrap=document.getElementById('evFormWrap');
   var signed=document.getElementById('evSignedIn'), who=document.getElementById('evSignedInAs');
   if(evUser){
     if(gate) gate.style.display='none';
-    if(wrap) wrap.style.display='block';
     if(signed) signed.style.display='block';
     if(who) who.textContent=evUser.displayName||evUser.email||'';
     prefillOrganiser();
+    loadEvRole().then(function(r){ evRole=r; applyEvRole(); });
   }else{
     if(gate) gate.style.display='block';
     if(wrap) wrap.style.display='none';
+    var panel=document.getElementById('evCreatorPanel'); if(panel) panel.style.display='none';
     if(signed) signed.style.display='none';
+    evRole=null;
   }
 }
 (function(){
