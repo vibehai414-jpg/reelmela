@@ -415,3 +415,6 @@ main > section:nth-of-type(even){background-image:url("data:image/svg+xml,%3Csvg
 .kicker{border-color:rgba(255,159,28,.5);background:linear-gradient(90deg,rgba(255,159,28,.14),rgba(232,62,140,.1))}
 .kicker:before{content:"✿";color:var(--genda)}
 @media(prefers-reduced-motion:reduce){.topnav:after,.mela-string,.mela-orn svg,.mela-orn .flame{animation:none!important}}
+/* LOGO WHEEL — slow CSS spin of the mark's rim/spokes/gondola dots; off for reduced motion */
+.logo-wheel .lw-spin{transform-box:view-box;transform-origin:20px 16px;animation:spin 22s linear infinite}
+@media(prefers-reduced-motion:reduce){.logo-wheel .lw-spin{animation:none!important}}
