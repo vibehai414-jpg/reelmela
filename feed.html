@@ -258,6 +258,8 @@ select{appearance:none}
 .script-line .note{font-size:13px;color:var(--dim);font-weight:600;margin-top:3px}
 .clip-cards{display:grid;gap:16px;margin-top:16px}
 @media(min-width:900px){.clip-cards{grid-template-columns:repeat(3,1fr)}}
+/* Reels-style vertical scroll on phones: one clip at a time, snap-scroll inside the feed. */
+@media(max-width:899px){.clip-cards{display:block;max-height:78dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:thin}.clip-card{scroll-snap-align:start;min-height:70dvh;margin-bottom:16px}}
 .clip-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
 .clip-card:hover{transform:translateY(-5px) rotate(.4deg);box-shadow:0 22px 44px -20px rgba(46,211,183,.35)}
 .clip-visual{height:120px;padding:14px;padding-top:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
@@ -487,6 +489,17 @@ function feedRender(filter){
   list.querySelectorAll('video').forEach(function(v){
     v.addEventListener('click',function(){ if(v.paused) v.play(); else v.pause(); });
   });
+  /* Autoplay muted clips as they scroll into view; pause when they leave. */
+  if('IntersectionObserver' in window){
+    var vio=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var v=en.target;
+        if(en.intersectionRatio>=0.5){ if(v.paused) v.play().catch(function(){}); }
+        else if(!v.paused){ v.pause(); }
+      });
+    },{threshold:[0.5]});
+    list.querySelectorAll('video').forEach(function(v){ vio.observe(v); });
+  }
   list.querySelectorAll('.likeBtn').forEach(function(b){
     b.addEventListener('click',function(){
       var db=getDb(); if(!db){ alert('Could not reach the service.'); return; }

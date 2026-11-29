@@ -427,6 +427,7 @@ footer a:hover{color:var(--gold)}
       <div class="field"><label>Your payout-post link</label><input type="url" id="ppUrl" placeholder="https://www.instagram.com/reel/…" required></div>
       <div class="field"><label>Verified views on that post</label><input type="number" id="ppViews" min="0" required></div>
       <div class="field"><label>Event</label><select id="ppEvent"><option>Harda College Fest</option><option>Indore Garba Night</option><option>Bhopal Music Fest</option></select></div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:12px"><input type="checkbox" id="ppPro" style="width:18px;height:18px"> I have PRO for this event — 1.5× boost (₹99/event)</label>
       <button type="submit" class="btn btn-accent">Save my payout post</button>
     </form>
     <div id="ppOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
@@ -565,6 +566,7 @@ function savePayoutPost(e){
   var v={creatorName:document.getElementById('ppName').value.trim(),
     postUrl:document.getElementById('ppUrl').value.trim(),
     views:parseFloat(document.getElementById('ppViews').value)||0,
+    pro:document.getElementById('ppPro').checked,
     event:document.getElementById('ppEvent').value, createdAt:new Date().toISOString()};
   if(!v.creatorName||!v.postUrl){ err.textContent='Please add your name and the post link.'; err.style.display='block'; return; }
   var db=getDb();
@@ -581,7 +583,7 @@ function loadPayoutPosts(){
   db.collection('payoutPosts').orderBy('createdAt','desc').limit(20).get().then(function(snap){
     var html='';
     snap.forEach(function(d){ var v=d.data()||{};
-      html+='<p style="color:var(--muted)">• <b style="color:#fff">'+esc(v.creatorName||'')+'</b> — '+esc(v.event||'')+' — '+(v.views||0).toLocaleString('en-IN')+' verified views — <a href="'+esc(v.postUrl||'#')+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">post ↗</a></p>';
+      html+='<p style="color:var(--muted)">• <b style="color:#fff">'+esc(v.creatorName||'')+'</b> — '+esc(v.event||'')+' — '+(v.views||0).toLocaleString('en-IN')+' verified views'+(v.pro?' · PRO 1.5×':'')+' — <a href="'+esc(v.postUrl||'#')+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">post ↗</a></p>';
     });
     list.innerHTML=html||'<p style="color:var(--dim);font-size:13.5px">No payout posts saved yet — be the first.</p>';
   }).catch(function(){ list.innerHTML=''; });

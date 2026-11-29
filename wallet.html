@@ -461,14 +461,15 @@ document.getElementById('wLoad').addEventListener('click',function(){
   if(!db){ meta.textContent='Could not reach the service. Please check your connection.'; return; }
   meta.textContent='Loading your payout posts…';
   db.collection('payoutPosts').get().then(function(snap){
-    var byEvent={}, totalByEvent={};
+    var byEvent={}, totalByEvent={}, proByEvent={};
     snap.forEach(function(d){ var v=d.data()||{}; var ev2=v.event||'Harda College Fest';
       totalByEvent[ev2]=(totalByEvent[ev2]||0)+(v.views||0);
-      if((v.creatorName||'').trim().toLowerCase()===name.toLowerCase()) byEvent[ev2]=(byEvent[ev2]||0)+(v.views||0);
+      if((v.creatorName||'').trim().toLowerCase()===name.toLowerCase()){ byEvent[ev2]=(byEvent[ev2]||0)+(v.views||0); if(v.pro) proByEvent[ev2]=true; }
     });
     var totalEarn=0, rows='';
     Object.keys(byEvent).forEach(function(ev2){
-      var pool=10000, earn=wCalc(byEvent[ev2],totalByEvent[ev2],pool,false);
+      /* PRO 1.5x comes from the payout post's own pro flag — self-declared on the Earn page until PRO purchase is wired. */
+      var pool=10000, earn=wCalc(byEvent[ev2],totalByEvent[ev2],pool,!!proByEvent[ev2]);
       totalEarn+=earn;
       rows+='<p style="color:var(--muted)">'+esc(ev2)+' — '+byEvent[ev2].toLocaleString('en-IN')+' verified views of '+totalByEvent[ev2].toLocaleString('en-IN')+' total → <b style="color:#fff">'+fmtRs(earn)+'</b>'+(earn<100&&earn>0?' (below ₹100 minimum — rolls over)':'')+'</p>';
     });
