@@ -521,14 +521,14 @@ loadProfile();
 </script>
 
 <style>
-/* APP SHELL — side tab bar, mobile only */
-.appbar{position:fixed;left:0;top:0;bottom:0;z-index:90;display:flex;flex-direction:column;justify-content:center;gap:6px;width:64px;background:rgba(21,10,38,.98);border-right:2px solid rgba(255,182,46,.5);padding:12px 6px;padding-left:calc(6px + env(safe-area-inset-left));box-shadow:8px 0 24px rgba(0,0,0,.45)}
-.appbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9D88C9;font-size:10px;font-weight:800;padding:10px 2px;border-radius:12px;min-height:52px;text-decoration:none}
+/* APP SHELL — bottom tab bar, mobile only */
+.appbar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:6px;height:64px;background:rgba(21,10,38,.98);border-top:2px solid rgba(255,182,46,.5);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+.appbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9D88C9;font-size:10px;font-weight:800;padding:6px 2px;border-radius:12px;min-height:52px;text-decoration:none;flex:1}
 .appbar a .ic{font-size:22px;line-height:1}
 .appbar a.active{color:#FFB62E}
 .appbar a.upload-tab .ic{width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 6px 18px rgba(255,77,94,.55);border:3px solid #150A26}
 @media(min-width:900px){.appbar{display:none}}
-@media(max-width:899px){body{padding-left:64px}}
+@media(max-width:899px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <nav class="appbar" aria-label="App navigation">
   <a href="index.html" data-tab="index.html"><span class="ic">&#8962;</span>Home</a>
@@ -542,6 +542,9 @@ loadProfile();
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();
 /* APP SHELL — service worker (installable app, offline shell) */
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
+/* APP SHELL — bottom-bar fallback: some in-app webviews misplace position:fixed.
+   If the bar is not sitting at the visible bottom, pin it with absolute positioning. */
+(function(){var bar=document.querySelector('.appbar');if(!bar)return;function pin(){if(window.innerWidth>=900){bar.style.position='';bar.style.top='';bar.style.bottom='';return;}var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;var r=bar.getBoundingClientRect();if(Math.abs(r.bottom-vh)>2){bar.style.position='absolute';bar.style.top=((window.scrollY||0)+vh-bar.offsetHeight)+'px';bar.style.bottom='auto';bar.style.left='0';bar.style.right='0';}else if(bar.style.position==='absolute'){bar.style.position='';bar.style.top='';bar.style.bottom='';}}window.addEventListener('scroll',pin,{passive:true});window.addEventListener('resize',pin);if(window.visualViewport){window.visualViewport.addEventListener('resize',pin);window.visualViewport.addEventListener('scroll',pin);}setTimeout(pin,300);setTimeout(pin,1200);})();
 </script>
 
 </body>
