@@ -573,7 +573,7 @@ document.getElementById('upDelete').addEventListener('click',function(){
   });
 });
 /* LIVE COUNTER — Harda College Fest clips + distinct creators (fresh read per load).
-   Falls back to the event's published totals (128 clips, 42 creators) if the read fails. */
+   Falls back to the event's published totals if the read fails. */
 function loadClipCounts(){
   var db=getClipDb(); if(!db) return;
   db.collection('clips').where('event','==','Harda College Fest').get().then(function(snap){
