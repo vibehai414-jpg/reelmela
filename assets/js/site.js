@@ -49,6 +49,35 @@
     });
   }
 
+
+  /* MELA VIBES — string lights between sections + a small festive ornament by
+     each section kicker. Decorative only (aria-hidden), inline SVG, no requests. */
+  var ORN = {
+    diya: '<svg viewBox="0 0 34 34"><path class="flame" d="M17 5c3 4 4 7 0 11c-4-4-3-7 0-11z" fill="#FFC93C"/><path d="M17 9c1.4 2 1.6 3.6 0 5.4c-1.6-1.8-1.4-3.4 0-5.4z" fill="#FF7A29"/><path d="M4 18h26c-1 7-6 11-13 11S5 25 4 18z" fill="#E8590C"/><path d="M4 18h26" stroke="#FFD97A" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="23" r="1.4" fill="#FFD97A"/><circle cx="17" cy="24" r="1.4" fill="#FFD97A"/><circle cx="22" cy="23" r="1.4" fill="#FFD97A"/></svg>',
+    kite: '<svg viewBox="0 0 34 34"><path d="M17 2L29 14L17 26L5 14Z" fill="#E83E8C"/><path d="M17 2L29 14H5Z" fill="#FF9F1C"/><path d="M17 2V26M5 14H29" stroke="#FFF3D6" stroke-width="1" opacity=".7"/><path d="M17 26c-2 3 2 4 0 7" fill="none" stroke="#FFD97A" stroke-width="1.3"/><path d="M15 29l2 1.5l2-1.5" fill="#2ED3B7"/></svg>',
+    balloon: '<svg viewBox="0 0 34 34"><ellipse cx="17" cy="12" rx="9" ry="10.5" fill="#FF9F1C"/><ellipse cx="14" cy="8" rx="2.2" ry="3.4" fill="#FFF3D6" opacity=".45"/><path d="M14 22h6l-3 3z" fill="#FF9F1C"/><path d="M17 25c3 3-2 5 1 8" fill="none" stroke="rgba(255,243,214,.7)" stroke-width="1.2"/></svg>',
+    rangoli: '<svg viewBox="0 0 34 34"><g fill="#E83E8C"><ellipse cx="17" cy="7" rx="3" ry="6"/><ellipse cx="17" cy="27" rx="3" ry="6"/><ellipse cx="7" cy="17" rx="6" ry="3"/><ellipse cx="27" cy="17" rx="6" ry="3"/></g><g fill="#FF9F1C" transform="rotate(45 17 17)"><ellipse cx="17" cy="8" rx="2.4" ry="5"/><ellipse cx="17" cy="26" rx="2.4" ry="5"/><ellipse cx="8" cy="17" rx="5" ry="2.4"/><ellipse cx="26" cy="17" rx="5" ry="2.4"/></g><circle cx="17" cy="17" r="4.5" fill="#FFC93C"/><circle cx="17" cy="17" r="2" fill="#2ED3B7"/></svg>'
+  };
+  var ornKeys = ['diya', 'kite', 'balloon', 'rangoli'];
+  document.querySelectorAll('.sec-head > .kicker, .acct-head > .kicker').forEach(function (k, i) {
+    if (k.nextElementSibling && k.nextElementSibling.classList.contains('mela-orn')) return;
+    var key = ornKeys[i % ornKeys.length];
+    var s = document.createElement('span');
+    s.className = 'mela-orn ' + key; s.setAttribute('aria-hidden', 'true'); s.innerHTML = ORN[key];
+    k.insertAdjacentElement('afterend', s);
+  });
+  var main = document.getElementById('main');
+  if (main) {
+    var secs = main.querySelectorAll(':scope > section');
+    for (var i = 1; i < secs.length; i++) {
+      var prev = secs[i].previousElementSibling;
+      if (prev && prev.tagName === 'SECTION') {
+        var d = document.createElement('div'); d.className = 'mela-string'; d.setAttribute('aria-hidden', 'true');
+        secs[i].parentNode.insertBefore(d, secs[i]);
+      }
+    }
+  }
+
   /* Service worker (installable app, offline shell) */
   if ('serviceWorker' in navigator) {
     try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}

@@ -1,7 +1,7 @@
 /* ReelMela app shell service worker.
    Pages: network-first (so a new deploy shows up on the next visit), cache as offline fallback.
    CSS/JS/images: stale-while-revalidate. Bump CACHE when the shell changes. */
-var CACHE = 'reelmela-shell-v3';
+var CACHE = 'reelmela-shell-v4';
 var SHELL = [
   '/', '/index.html', '/404.html', '/manifest.json',
   '/assets/css/site.css', '/assets/js/site.js',
