@@ -169,12 +169,14 @@ nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:
 .bunting.b2{top:28px;height:42px;opacity:.5;animation-delay:-3.2s}
 @keyframes sway{0%,100%{transform:rotate(.55deg)}50%{transform:rotate(-.55deg)}}
 .wheel{position:absolute;top:0;right:8px;height:100%;width:auto;opacity:.95}
-@media(max-width:700px){.wheel{height:210px;right:0;top:5px;opacity:.9}}
+@media(max-width:700px){.wheel{position:fixed;right:6px;bottom:96px;top:auto;height:180px;width:auto;opacity:.95;z-index:80;touch-action:none;cursor:grab}}
 .wheel .bulb{animation:twinkle 1.2s ease-in-out infinite}
 .wheel .bulb.b2{animation-delay:-.9s}
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
 .gond-in{transform-box:fill-box;transform-origin:50% 0;animation:spinRev 24s linear infinite}
 .wheel-spin{transform-box:view-box;transform-origin:150px 150px;animation:spin 24s linear infinite}
+@media(max-width:700px){.wheel-spin{animation:none}.gond-in{animation:none}}
+.wheel.dragging{cursor:grabbing}
 .lights{height:24px;background-image:radial-gradient(circle at 10px 15px,#FFE9A8 3px,rgba(255,217,122,.45) 6px,transparent 8px),linear-gradient(180deg,transparent 6px,rgba(255,243,214,.25) 6px,rgba(255,243,214,.25) 7px,transparent 7px);background-size:36px 24px,100% 24px;background-repeat:repeat-x,no-repeat;animation:lightsGlow 2.6s ease-in-out infinite}
 @keyframes lightsGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
 
@@ -763,6 +765,60 @@ var firebaseConfig={
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
 </script>
 
-<script src="assets/chatbot.js"></script>
+<script>
+/* HOME WHEEL — mobile spin-to-scroll: the giant wheel stays fixed on screen;
+   dragging it clockwise scrolls the page down, anticlockwise scrolls up. */
+(function(){
+  var mq=window.matchMedia('(max-width: 700px)');
+  var wheel=document.querySelector('.wheel');
+  var spin=document.querySelector('.wheel-spin');
+  if(!wheel||!spin) return;
+  var gonds=Array.prototype.slice.call(document.querySelectorAll('.gond-in'));
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var deg=0, dragging=false, lastAngle=0, lastT=0;
+  function apply(){
+    spin.style.transform='rotate('+deg+'deg)';
+    var g='rotate('+(-deg)+'deg)';
+    for(var i=0;i<gonds.length;i++){ gonds[i].style.transform=g; }
+  }
+  function clearInline(){
+    spin.style.transform='';
+    for(var i=0;i<gonds.length;i++){ gonds[i].style.transform=''; }
+  }
+  function frame(t){
+    if(mq.matches && !dragging && !reduced.matches){
+      var dt=lastT?(t-lastT)/1000:0;
+      deg=(deg+dt*15)%360;
+      apply();
+    }
+    lastT=t;
+    requestAnimationFrame(frame);
+  }
+  function center(){ var r=wheel.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }
+  function ang(e,c){ return Math.atan2(e.clientY-c.y, e.clientX-c.x)*180/Math.PI; }
+  wheel.addEventListener('pointerdown', function(e){
+    if(!mq.matches) return;
+    dragging=true; wheel.classList.add('dragging');
+    try{ wheel.setPointerCapture(e.pointerId); }catch(_){}
+    lastAngle=ang(e, center());
+    e.preventDefault();
+  });
+  wheel.addEventListener('pointermove', function(e){
+    if(!dragging||!mq.matches) return;
+    var a=ang(e, center());
+    var d=a-lastAngle;
+    if(d>180) d-=360; else if(d<-180) d+=360;
+    lastAngle=a;
+    deg=(deg+d+360)%360;
+    window.scrollBy(0, d*window.innerHeight*2/360);
+    apply();
+  });
+  function end(){ dragging=false; wheel.classList.remove('dragging'); }
+  wheel.addEventListener('pointerup', end);
+  wheel.addEventListener('pointercancel', end);
+  mq.addEventListener('change', function(){ if(!mq.matches){ dragging=false; wheel.classList.remove('dragging'); clearInline(); } });
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
