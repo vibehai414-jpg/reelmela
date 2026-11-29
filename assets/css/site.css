@@ -362,3 +362,17 @@ input,select,textarea,button{font-size:16px}
 /* Tap targets: filter chips and inline CTA links */
 button.chip{min-height:44px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--muted);font-family:Nunito,system-ui,sans-serif}
 button.chip.active{color:#33124D}
+
+/* 2026-11-30: menu button on the LEFT of the logo, drawer slides in from the left,
+   Sign in visible in the header on phones, 4-tab bottom bar. */
+.topnav-in{gap:10px}
+.topnav-left{display:flex;align-items:center;gap:10px;min-width:0}
+.topnav-left .logo{white-space:nowrap}
+.nav-signin{display:inline-flex;padding:10px 6px;white-space:nowrap}
+.nav-signin[aria-current=page]{color:var(--gold)}
+@media(max-width:359px){.topnav-left .logo{font-size:21px}.topnav-left .logo-wheel{width:24px;height:24px;margin-right:6px}}
+.drawer{justify-content:flex-start}
+.drawer-panel{border-left:0;border-right:1px solid rgba(255,182,46,.3);box-shadow:20px 0 60px rgba(0,0,0,.5);animation:drawerInLeft .22s ease-out}
+@keyframes drawerInLeft{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+.appbar{justify-content:space-evenly}
+.appbar a{flex:1 1 0;max-width:110px;min-height:56px}

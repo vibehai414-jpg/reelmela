@@ -68,15 +68,15 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130b">
 </head>
 <body>
 <h1 class="sr-h1">Case Study: Harda College Fest</h1>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="topnav"><div class="wrap topnav-in">
-  <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
+  <div class="topnav-left"><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button><a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a></div>
   <nav class="primary-nav" aria-label="Main navigation"><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="feed.html">Feed</a><a href="earn.html">Earn</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a></nav>
-  <div class="topnav-actions"><a href="auth.html" class="nav-signin">Sign in</a><a href="upload.html" class="btn btn-accent btn-sm nav-cta">Upload a clip</a><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button></div>
+  <div class="topnav-actions"><a href="auth.html" class="nav-signin">Sign in</a><a href="upload.html" class="btn btn-accent btn-sm nav-cta">Upload a clip</a></div>
 </div></header>
 <div class="drawer" id="siteDrawer" hidden>
   <button type="button" class="drawer-backdrop" data-close aria-label="Close menu" tabindex="-1"></button>
@@ -85,7 +85,7 @@
     <div class="drawer-group"><h2>App</h2><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a></div>
     <div class="drawer-group"><h2>For creators</h2><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div>
     <div class="drawer-group"><h2>For business</h2><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div>
-    <div class="drawer-group"><h2>Account</h2><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a><div class="drawer-cta"><a href="auth.html" class="btn btn-line">Sign in</a><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
+    <div class="drawer-group"><h2>Account</h2><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a><div class="drawer-cta"><a href="auth.html" class="btn btn-line">Sign in</a><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -154,11 +154,9 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
   <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">&#8962;</span><span class="lbl">Home</span></a>
   <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">&#127914;</span><span class="lbl">Events</span></a>
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
-  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">&#9654;</span><span class="lbl">Feed</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
-  <a href="auth.html" data-tab="auth.html"><span class="ic" aria-hidden="true">&#128100;</span><span class="lbl">Sign in</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130" defer></script>
+<script src="/assets/js/site.js?v=20261130b" defer></script>
 
 
 </body>

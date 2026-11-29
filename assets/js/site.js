@@ -10,6 +10,10 @@
   document.querySelectorAll('.appbar a').forEach(function (a) {
     if (a.getAttribute('data-tab') === page) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
   });
+  /* Header "Sign in" link: mark it current on the sign-in and sign-up pages */
+  if (page === 'auth.html' || page === 'signup.html') {
+    document.querySelectorAll('.nav-signin').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
+  }
 
   /* Menu drawer */
   var toggle = document.getElementById('menuToggle');

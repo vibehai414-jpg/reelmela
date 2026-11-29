@@ -102,7 +102,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130b">
 <style>
 /* HOME HERO — decorative wheel (static position, CSS spin only; no scroll hijacking) */
 .wheel{position:absolute;top:48px;right:max(28px, calc((100% - 1200px)/2 + 28px));height:285px;width:auto;opacity:1;z-index:3;pointer-events:none}
@@ -129,13 +129,16 @@
 @media(max-width:700px){.rangoli{width:220px;height:84px;opacity:.12}}
 .coaster{position:absolute;left:0;right:0;bottom:0;width:100%;height:74px;opacity:.85}
 @media(max-width:700px){.coaster{height:52px;opacity:.55}}
-.carousel{position:absolute;left:2%;bottom:0;width:190px;opacity:.95}
-@media(max-width:700px){.carousel{width:128px;opacity:.6}}
-.carousel .roof{transform-box:view-box;transform-origin:100px 18px;animation:spin 18s linear infinite}
-.carousel .horse{animation:bob 2.2s ease-in-out infinite}
-.carousel .horse.h2{animation-delay:-1.1s}
+.carousel{position:absolute;left:2%;bottom:0;height:170px;width:auto;opacity:1;z-index:1}
+@media(max-width:700px){.carousel{height:120px;bottom:15px;left:0}}
+.carousel .horse{animation:carBob 2.6s ease-in-out infinite}
+.carousel .horse.h2{animation-delay:-1.3s}
+.carousel .horse.h3{animation-delay:-.65s}
+.carousel .horse.h4{animation-delay:-1.95s}
+@keyframes carBob{0%,100%{transform:translateY(5px)}50%{transform:translateY(-5px)}}
 .carousel .bulb{animation:twinkle 1.4s ease-in-out infinite}
-.carousel .bulb.b2{animation-delay:-.7s}
+.carousel .flag{transform-box:fill-box;transform-origin:0 50%;animation:flagWave 1.8s ease-in-out infinite}
+@keyframes flagWave{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.75)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .swingride{position:absolute;right:20%;bottom:0;width:120px;opacity:.9}
 @media(max-width:700px){.swingride{right:6%;width:88px;opacity:.55}}
@@ -158,16 +161,17 @@
 .swingride .swing{animation:none}
 }
 .hero{padding:48px 0 72px}
+.hero .cta-row{position:relative;z-index:4}
 @media(max-width:700px){.hero{padding-top:24px;padding-bottom:12px}}
-@media(prefers-reduced-motion:reduce){.live-dot,.wheel .bulb,.gond-in,.wheel-spin,.bunting,.lights,.progress-line i,.toran,.mela-sign,.firework,.carousel .roof,.carousel .horse,.carousel .bulb,.swingride .swing,.balloon,.diya-flame{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.live-dot,.wheel .bulb,.gond-in,.wheel-spin,.bunting,.lights,.progress-line i,.toran,.mela-sign,.firework,.carousel .horse,.carousel .bulb,.carousel .flag,.swingride .swing,.balloon,.diya-flame{animation:none!important}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="topnav"><div class="wrap topnav-in">
-  <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
+  <div class="topnav-left"><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button><a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a></div>
   <nav class="primary-nav" aria-label="Main navigation"><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="feed.html">Feed</a><a href="earn.html">Earn</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a></nav>
-  <div class="topnav-actions"><a href="auth.html" class="nav-signin">Sign in</a><a href="upload.html" class="btn btn-accent btn-sm nav-cta">Upload a clip</a><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button></div>
+  <div class="topnav-actions"><a href="auth.html" class="nav-signin">Sign in</a><a href="upload.html" class="btn btn-accent btn-sm nav-cta">Upload a clip</a></div>
 </div></header>
 <div class="drawer" id="siteDrawer" hidden>
   <button type="button" class="drawer-backdrop" data-close aria-label="Close menu" tabindex="-1"></button>
@@ -176,7 +180,7 @@
     <div class="drawer-group"><h2>App</h2><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a></div>
     <div class="drawer-group"><h2>For creators</h2><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div>
     <div class="drawer-group"><h2>For business</h2><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div>
-    <div class="drawer-group"><h2>Account</h2><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a><div class="drawer-cta"><a href="auth.html" class="btn btn-line">Sign in</a><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
+    <div class="drawer-group"><h2>Account</h2><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a><div class="drawer-cta"><a href="auth.html" class="btn btn-line">Sign in</a><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -210,31 +214,25 @@
 </svg>
 <div class="wrap">
   <div class="sky-strip" aria-hidden="true">
-<svg class="carousel" viewBox="0 0 200 96" focusable="false" aria-hidden="true">
-<ellipse cx="100" cy="92" rx="88" ry="4" fill="rgba(0,0,0,.35)"/>
-<rect x="12" y="86" width="176" height="8" rx="4" fill="#2A1749" stroke="#51337F" stroke-width="1.5"/>
-<line x1="100" y1="30" x2="100" y2="86" stroke="#FFD97A" stroke-width="4"/>
-<line x1="56" y1="34" x2="56" y2="86" stroke="#FFF3D6" stroke-width="2.5"/>
-<line x1="144" y1="34" x2="144" y2="86" stroke="#FFF3D6" stroke-width="2.5"/>
-<g class="roof">
-<path d="M100,4 L26,30 L174,30 Z" fill="#FF4D5E"/>
-<path d="M100,4 L62,30 L86,30 Z" fill="#FFF3D6"/>
-<path d="M100,4 L114,30 L138,30 Z" fill="#FFB62E"/>
-<circle cx="100" cy="6" r="3.5" fill="#FFD97A"/>
-</g>
-<g>
-<circle cx="34" cy="33" r="2.5" fill="#FFD97A" class="bulb"/><circle cx="66" cy="33" r="2.5" fill="#FFD97A" class="bulb b2"/><circle cx="100" cy="33" r="2.5" fill="#FFD97A" class="bulb"/><circle cx="134" cy="33" r="2.5" fill="#FFD97A" class="bulb b2"/><circle cx="166" cy="33" r="2.5" fill="#FFD97A" class="bulb"/>
-</g>
-<g class="horse">
-<ellipse cx="56" cy="64" rx="15" ry="8" fill="#2ED3B7"/>
-<path d="M68,60 q10,-9 12,1 q-1,7 -9,6 l-3,-7 Z" fill="#2ED3B7"/>
-<path d="M46,70 l-3,14 M52,71 l-1,13 M62,71 l2,13 M68,70 l4,12" stroke="#2ED3B7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-</g>
-<g class="horse h2">
-<ellipse cx="144" cy="64" rx="15" ry="8" fill="#FF5DA2"/>
-<path d="M156,60 q10,-9 12,1 q-1,7 -9,6 l-3,-7 Z" fill="#FF5DA2"/>
-<path d="M134,70 l-3,14 M140,71 l-1,13 M150,71 l2,13 M156,70 l4,12" stroke="#FF5DA2" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-</g>
+<svg class="carousel" viewBox="0 0 220 200" focusable="false" aria-hidden="true">
+<ellipse cx="110" cy="194" rx="98" ry="5" fill="rgba(0,0,0,.4)"/>
+<path d="M18,170 v12 a92,12 0 0 0 184,0 v-12 Z" fill="#3D2566"/>
+<path d="M18,182 a92,12 0 0 0 184,0" fill="none" stroke="#FFB62E" stroke-width="2"/>
+<ellipse cx="110" cy="170" rx="92" ry="12" fill="#2A1749" stroke="#51337F" stroke-width="2"/>
+<g opacity=".75"><line x1="82" y1="66" x2="82" y2="164" stroke="#FFF3D6" stroke-width="2.4" stroke-linecap="round"/><line x1="82" y1="66" x2="82" y2="164" stroke="#FFB62E" stroke-width="2.4" stroke-dasharray="3 5"/><g transform="translate(82,116) scale(-.72,.72)"><g class="horse h3"><ellipse cx="0" cy="0" rx="15" ry="8" fill="#FF7A29"/><path d="M9,-3 L15,-15 Q17,-21 23,-19 L27,-14 Q26,-11 22,-12 L18,-5 Z" fill="#FF7A29"/><path d="M10,-6 L15,-16 Q16,-19 19,-20" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><path d="M-15,-2 Q-25,-3 -22,9" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><g stroke="#FF7A29" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M10,5 L17,10 L15,15"/><path d="M6,6 L8,16"/><path d="M-9,6 L-12,16"/><path d="M-12,4 L-19,10 L-18,15"/></g><rect x="-6" y="-10" width="11" height="6" rx="2" fill="#FFB62E"/><circle cx="21" cy="-16" r="1.2" fill="#150A26"/></g></g>
+<line x1="138" y1="66" x2="138" y2="164" stroke="#FFF3D6" stroke-width="2.4" stroke-linecap="round"/><line x1="138" y1="66" x2="138" y2="164" stroke="#FFB62E" stroke-width="2.4" stroke-dasharray="3 5"/><g transform="translate(138,110) scale(-.72,.72)"><g class="horse h4"><ellipse cx="0" cy="0" rx="15" ry="8" fill="#8B5CFF"/><path d="M9,-3 L15,-15 Q17,-21 23,-19 L27,-14 Q26,-11 22,-12 L18,-5 Z" fill="#8B5CFF"/><path d="M10,-6 L15,-16 Q16,-19 19,-20" fill="none" stroke="#FFD97A" stroke-width="3" stroke-linecap="round"/><path d="M-15,-2 Q-25,-3 -22,9" fill="none" stroke="#FFD97A" stroke-width="3" stroke-linecap="round"/><g stroke="#8B5CFF" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M10,5 L17,10 L15,15"/><path d="M6,6 L8,16"/><path d="M-9,6 L-12,16"/><path d="M-12,4 L-19,10 L-18,15"/></g><rect x="-6" y="-10" width="11" height="6" rx="2" fill="#FFB62E"/><circle cx="21" cy="-16" r="1.2" fill="#150A26"/></g></g></g>
+<rect x="105" y="40" width="10" height="132" rx="3" fill="#FFD97A"/><rect x="105" y="40" width="10" height="132" rx="3" fill="none" stroke="#C9851A" stroke-width="1.5"/>
+<path d="M105,60 h10 M105,90 h10 M105,120 h10 M105,150 h10" stroke="#FF4D5E" stroke-width="3"/>
+<line x1="52" y1="66" x2="52" y2="176" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><line x1="52" y1="66" x2="52" y2="176" stroke="#FFB62E" stroke-width="3" stroke-dasharray="3 5"/><g transform="translate(52,124)"><g class="horse"><ellipse cx="0" cy="0" rx="15" ry="8" fill="#2ED3B7"/><path d="M9,-3 L15,-15 Q17,-21 23,-19 L27,-14 Q26,-11 22,-12 L18,-5 Z" fill="#2ED3B7"/><path d="M10,-6 L15,-16 Q16,-19 19,-20" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><path d="M-15,-2 Q-25,-3 -22,9" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><g stroke="#2ED3B7" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M10,5 L17,10 L15,15"/><path d="M6,6 L8,16"/><path d="M-9,6 L-12,16"/><path d="M-12,4 L-19,10 L-18,15"/></g><rect x="-6" y="-10" width="11" height="6" rx="2" fill="#FFB62E"/><circle cx="21" cy="-16" r="1.2" fill="#150A26"/></g></g>
+<line x1="168" y1="66" x2="168" y2="176" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><line x1="168" y1="66" x2="168" y2="176" stroke="#FFB62E" stroke-width="3" stroke-dasharray="3 5"/><g transform="translate(168,118)"><g class="horse h2"><ellipse cx="0" cy="0" rx="15" ry="8" fill="#FF5DA2"/><path d="M9,-3 L15,-15 Q17,-21 23,-19 L27,-14 Q26,-11 22,-12 L18,-5 Z" fill="#FF5DA2"/><path d="M10,-6 L15,-16 Q16,-19 19,-20" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><path d="M-15,-2 Q-25,-3 -22,9" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round"/><g stroke="#FF5DA2" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M10,5 L17,10 L15,15"/><path d="M6,6 L8,16"/><path d="M-9,6 L-12,16"/><path d="M-12,4 L-19,10 L-18,15"/></g><rect x="-6" y="-10" width="11" height="6" rx="2" fill="#FFB62E"/><circle cx="21" cy="-16" r="1.2" fill="#150A26"/></g></g>
+<path d="M110,20 L14,62 L38,62 Z" fill="#FF4D5E"/><path d="M110,20 L38,62 L62,62 Z" fill="#FFF3D6"/><path d="M110,20 L62,62 L86,62 Z" fill="#FF4D5E"/><path d="M110,20 L86,62 L110,62 Z" fill="#FFF3D6"/><path d="M110,20 L110,62 L134,62 Z" fill="#FF4D5E"/><path d="M110,20 L134,62 L158,62 Z" fill="#FFF3D6"/><path d="M110,20 L158,62 L182,62 Z" fill="#FF4D5E"/><path d="M110,20 L182,62 L206,62 Z" fill="#FFF3D6"/>
+<path d="M110,20 L14,62 L206,62 Z" fill="none" stroke="#FFD97A" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="10" y="60" width="200" height="7" rx="3" fill="#FFB62E"/>
+<path d="M14,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M30,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/><path d="M46,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M62,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/><path d="M78,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M94,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/><path d="M110,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M126,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/><path d="M142,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M158,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/><path d="M174,66 a8,8 0 0 0 16,0 Z" fill="#FFB62E"/><path d="M190,66 a8,8 0 0 0 16,0 Z" fill="#FF4D5E"/>
+<g fill="#FFD97A"><circle class="bulb" style="animation-delay:-0.00s" cx="22" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-0.35s" cx="38" cy="75" r="2.8"/><circle class="bulb" style="animation-delay:-0.70s" cx="54" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-1.05s" cx="70" cy="75" r="2.8"/><circle class="bulb" style="animation-delay:-0.00s" cx="86" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-0.35s" cx="102" cy="75" r="2.8"/><circle class="bulb" style="animation-delay:-0.70s" cx="118" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-1.05s" cx="134" cy="75" r="2.8"/><circle class="bulb" style="animation-delay:-0.00s" cx="150" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-0.35s" cx="166" cy="75" r="2.8"/><circle class="bulb" style="animation-delay:-0.70s" cx="182" cy="73" r="2.8"/><circle class="bulb" style="animation-delay:-1.05s" cx="198" cy="75" r="2.8"/></g>
+<line x1="110" y1="22" x2="110" y2="3" stroke="#FFF3D6" stroke-width="2"/>
+<path class="flag" d="M111,3 L128,7 L111,12 Z" fill="#FF5DA2"/>
+<circle cx="110" cy="20" r="4" fill="#FFD97A" stroke="#C9851A" stroke-width="1"/>
 </svg>
 <div class="mela-sign" aria-hidden="true">मेला<small>REELMELA · HARDA</small></div>
 <svg class="balloon" style="left:32%;top:54px" viewBox="0 0 34 52" focusable="false" aria-hidden="true">
@@ -479,11 +477,9 @@ var firebaseConfig={
   <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">&#8962;</span><span class="lbl">Home</span></a>
   <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">&#127914;</span><span class="lbl">Events</span></a>
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
-  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">&#9654;</span><span class="lbl">Feed</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
-  <a href="auth.html" data-tab="auth.html"><span class="ic" aria-hidden="true">&#128100;</span><span class="lbl">Sign in</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130" defer></script>
+<script src="/assets/js/site.js?v=20261130b" defer></script>
 
 </body>
 </html>
