@@ -173,7 +173,7 @@ nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:
 .bunting{position:absolute;top:-4px;left:-2%;width:104%;height:58px;animation:sway 7s ease-in-out infinite;transform-origin:50% 0}
 .bunting.b2{top:28px;height:42px;opacity:.5;animation-delay:-3.2s}
 @keyframes sway{0%,100%{transform:rotate(.55deg)}50%{transform:rotate(-.55deg)}}
-/* Wheel is a direct child of .hero (not inside .wrap) so its z-index lives in the root stacking context and the docked wheel paints above the #wheelDock band. */
+/* Wheel is a direct child of .hero (not inside .wrap) so its z-index lives in the root stacking context and the docked wheel paints above the page. No dark band behind it — the band was dimming the wheel. */
 .wheel{position:absolute;top:120px;right:max(28px, calc((100% - 1200px)/2 + 28px));height:285px;width:auto;opacity:1;z-index:3}
 @media(max-width:700px){.wheel{height:210px;right:20px;top:109px;opacity:1;touch-action:none;cursor:grab;transition:height .3s ease,right .3s ease,top .3s ease}}
 .wheel .bulb{animation:twinkle 1.2s ease-in-out infinite}
@@ -182,7 +182,7 @@ nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:
 .gond-in{transform-box:fill-box;transform-origin:50% 0;animation:spinRev 24s linear infinite}
 .wheel-spin{transform-box:view-box;transform-origin:150px 150px;animation:spin 24s linear infinite}
 @media(max-width:700px){.wheel-spin{animation:none}.gond-in{animation:none}}
-@media(max-width:700px){#wheelDock{position:fixed;top:var(--dock-top,53px);left:0;right:0;height:12.5vh;z-index:65;background:rgba(21,10,38,.97);border-bottom:2px solid rgba(255,182,46,.5);opacity:0;visibility:hidden;transition:opacity .25s ease;pointer-events:none}body.wheel-docked #wheelDock{opacity:1;visibility:visible}.wheel.docked{position:fixed;top:var(--dock-top,53px);right:8px;left:auto;height:12.5vh;width:auto;z-index:66}}
+@media(max-width:700px){.wheel.docked{position:fixed;top:var(--dock-top,53px);right:8px;left:auto;height:12.5vh;width:auto;z-index:66}}
 .wheel.dragging{cursor:grabbing}
 .lights{height:24px;background-image:radial-gradient(circle at 10px 15px,#FFE9A8 3px,rgba(255,217,122,.45) 6px,transparent 8px),linear-gradient(180deg,transparent 6px,rgba(255,243,214,.25) 6px,rgba(255,243,214,.25) 7px,transparent 7px);background-size:36px 24px,100% 24px;background-repeat:repeat-x,no-repeat;animation:lightsGlow 2.6s ease-in-out infinite}
 @keyframes lightsGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
@@ -448,7 +448,6 @@ footer a:hover{color:var(--gold)}
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
   <div class="navlinks"><a href="index.html" class="active" aria-current="page">Home</a><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="upload.html">Upload</a><a href="feed.html">Feed</a><a href="aftermovie.html">Aftermovie</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a><a href="meet.html">Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a><a href="auth.html">Sign in</a><a href="profile.html">Profile</a><a href="join.html">Join</a><a href="legal.html">Legal</a></div>
 </div></nav>
-<div id="wheelDock" aria-hidden="true"></div>
 
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack">
   <span><b>HARDA COLLEGE FEST</b> — LIVE · 128 clips in</span><span><b>INDORE GARBA NIGHT</b> — Opens Fri · 214 joined</span><span><b>BHOPAL MUSIC FEST</b> — ₹25,000 pool</span><span><b>UJJAIN MELA</b> — Coming soon</span><span><b>42 CREATORS PAID</b> — from their own videos · 1.2M views total</span>
@@ -785,7 +784,7 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').
   if(!wheel||!spin) return;
   var gonds=Array.prototype.slice.call(document.querySelectorAll('.gond-in'));
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  var deg=0, dragging=false, lastAngle=0, lastT=0;
+  var deg=0, dragging=false, lastAngle=0, lastT=0, grabCenter=null;
   function apply(){
     spin.style.transform='rotate('+deg+'deg)';
     var g='rotate('+(-deg)+'deg)';
@@ -810,38 +809,44 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').
     if(!mq.matches) return;
     dragging=true; wheel.classList.add('dragging');
     try{ wheel.setPointerCapture(e.pointerId); }catch(_){}
-    lastAngle=ang(e, center());
+    /* Freeze the crank centre at grab time: while undocked the wheel scrolls
+       with the page, so re-measuring its centre on every move feeds the scroll
+       back into the angle and the drag fights itself. */
+    grabCenter=center();
+    lastAngle=ang(e, grabCenter);
+    /* html{scroll-behavior:smooth} makes every scrollBy glide and lag behind
+       the finger — switch it off for the drag so the page follows instantly. */
+    document.documentElement.style.scrollBehavior='auto';
     e.preventDefault();
   });
   wheel.addEventListener('pointermove', function(e){
     if(!dragging||!mq.matches) return;
-    var a=ang(e, center());
+    var a=ang(e, grabCenter||center());
     var d=a-lastAngle;
     if(d>180) d-=360; else if(d<-180) d+=360;
     lastAngle=a;
     deg=(deg+d+360)%360;
+    /* 1 full spin = 1 full page length (scrollHeight - viewport), i.e. the
+       scroll is sized to the page itself. Instant, not smooth. */
     var pageSpan=document.documentElement.scrollHeight-window.innerHeight;
-    window.scrollBy(0, d*pageSpan/360);
+    window.scrollBy({top:d*pageSpan/360, behavior:'instant'});
     apply();
   });
-  function end(){ dragging=false; wheel.classList.remove('dragging'); }
+  function end(){ dragging=false; wheel.classList.remove('dragging'); grabCenter=null; document.documentElement.style.scrollBehavior=''; }
   wheel.addEventListener('pointerup', end);
   wheel.addEventListener('pointercancel', end);
   mq.addEventListener('change', function(){ if(!mq.matches){ dragging=false; wheel.classList.remove('dragging'); clearInline(); } });
-  /* Dock: once the wheel's strip scrolls up to the header, fix the wheel in a
-     1/8-screen band just below the header; undock when scrolled back up. */
+  /* Dock: once the wheel's strip scrolls up to the header, fix the wheel
+     itself in a 1/8-screen slot just below the header; undock when scrolled
+     back up. No dark band behind it — the band was the thing dimming the
+     wheel (97% opaque, covering the top of the screen with the wheel under it). */
   var nav=document.querySelector('nav');
   var strip=document.querySelector('.sky-strip');
   function navH(){ return nav?nav.offsetHeight:53; }
   function setDockTop(){ document.documentElement.style.setProperty('--dock-top', navH()+'px'); }
-  function setDocked(on){
-    if(on===document.body.classList.contains('wheel-docked')) return;
-    document.body.classList.toggle('wheel-docked', on);
-    wheel.classList.toggle('docked', on);
-  }
   function checkDock(){
-    if(!mq.matches||!strip){ setDocked(false); return; }
-    setDocked(strip.getBoundingClientRect().top<=navH());
+    if(!mq.matches||!strip){ wheel.classList.remove('docked'); return; }
+    wheel.classList.toggle('docked', strip.getBoundingClientRect().top<=navH());
   }
   window.addEventListener('scroll', checkDock, {passive:true});
   window.addEventListener('resize', function(){ setDockTop(); checkDock(); });
