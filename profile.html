@@ -112,6 +112,11 @@ p{margin:0}
 /* NAV */
 nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:2px solid rgba(255,182,46,.5)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:14px}
+.nav-user{position:absolute;left:20px;top:50%;transform:translateY(-50%);display:none;align-items:center;gap:10px;font-size:13px;font-weight:800}
+.nav-user a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.nav-user a:hover{color:var(--gold)}
+.nav-user .avatar{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,182,46,.6);display:inline-flex;align-items:center;justify-content:center;font-size:16px;background:rgba(255,182,46,.12)}
+@media(max-width:899px){.nav-user{display:flex}}
 @media(max-width:899px){.nav-in{justify-content:center}}
 .logo{font-family:"Baloo 2";font-weight:800;font-size:23px;letter-spacing:0;display:inline-flex;align-items:center}
 .logo i{font-style:normal;color:var(--gold)}
@@ -351,6 +356,7 @@ footer a:hover{color:var(--gold)}
 </head>
 <body>
 <nav aria-label="Main navigation"><div class="wrap nav-in">
+  <div class="nav-user"><a href="profile.html" class="avatar" aria-label="Your profile">👤</a><a href="auth.html">Sign in</a></div>
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
   <div class="navlinks"><a href="index.html">Home</a><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="upload.html">Upload</a><a href="feed.html">Feed</a><a href="aftermovie.html">Aftermovie</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a><a href="meet.html">Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a><a href="auth.html">Sign in</a><a href="profile.html" class="active" aria-current="page">Profile</a><a href="join.html">Join</a><a href="legal.html">Legal</a></div>
 </div></nav>
