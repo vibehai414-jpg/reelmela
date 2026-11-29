@@ -90,7 +90,7 @@ if (typeof document !== 'undefined') (function () {
     + '.rm-chat-head{padding:14px 16px;background:#2A1749;border-bottom:1px solid #3D2566;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}'
     + '.rm-chat-head b{font-family:"Baloo 2",sans-serif;font-size:17px}'
     + '.rm-chat-head small{display:block;color:#9D88C9;font-size:12px;font-weight:600}'
-    + '.rm-chat-close{background:none;border:0;color:#CDBCEC;font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}'
+    + '.rm-chat-close{background:none;border:0;color:#CDBCEC;font-size:22px;cursor:pointer;padding:0;min-width:44px;min-height:44px;line-height:1}'
     + '.rm-chat-msgs{padding:14px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}'
     + '.rm-msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5;font-weight:600}'
     + '.rm-msg.bot{background:#180C2E;border:1px solid #3D2566;color:#EDE4FF;align-self:flex-start;border-bottom-left-radius:4px}'
@@ -102,7 +102,7 @@ if (typeof document !== 'undefined') (function () {
     + '.rm-chat-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #3D2566;background:#1D0F36}'
     + '.rm-chat-form input{flex:1;background:#180C2E;border:1px solid #51337F;color:#fff;border-radius:12px;padding:11px 12px;font-size:15px;min-height:44px;font-family:Nunito,sans-serif;font-weight:600}'
     + '.rm-chat-form button{background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;font-family:"Baloo 2",sans-serif;font-size:15px;min-height:44px}'
-    + '@media(max-width:899px){.rm-chat-panel{width:calc(100vw - 96px)}}';
+    + '@media(max-width:899px){.rm-chat-btn{bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px}.rm-chat-panel{width:calc(100vw - 32px);bottom:calc(146px + env(safe-area-inset-bottom));max-height:calc(100vh - 230px)}}';
   var st = document.createElement('style');
   st.textContent = CSS;
   document.head.appendChild(st);

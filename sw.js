@@ -1,9 +1,11 @@
-/* ReelMela app shell — minimal service worker (cache-first, network fallback) */
-var CACHE = 'reelmela-shell-v1';
+/* ReelMela app shell service worker.
+   Pages: network-first (so a new deploy shows up on the next visit), cache as offline fallback.
+   CSS/JS/images: stale-while-revalidate. Bump CACHE when the shell changes. */
+var CACHE = 'reelmela-shell-v2';
 var SHELL = [
-  '/',
- '/index.html', '/manifest.json',
-  '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'
+  '/', '/index.html', '/404.html', '/manifest.json',
+  '/assets/css/site.css', '/assets/js/site.js',
+  '/icon.svg', '/icon-192.png', '/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (e) {
@@ -22,19 +24,29 @@ self.addEventListener('activate', function (e) {
   self.clients.claim();
 });
 
+function put(req, res) {
+  if (res && res.ok) {
+    var copy = res.clone();
+    caches.open(CACHE).then(function (c) { c.put(req, copy); });
+  }
+  return res;
+}
+
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  var isPage = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').indexOf('text/html') !== -1;
+  if (isPage) {
+    e.respondWith(
+      fetch(e.request).then(function (res) { return put(e.request, res); })
+        .catch(function () { return caches.match(e.request).then(function (hit) { return hit || caches.match('/index.html'); }); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (hit) {
-      var net = fetch(e.request).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
+      var net = fetch(e.request).then(function (res) { return put(e.request, res); }).catch(function () { return hit; });
       return hit || net;
     })
   );

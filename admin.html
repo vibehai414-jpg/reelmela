@@ -28,7 +28,7 @@
     if(user.email !== ADMIN_EMAIL){
       // Signed in but not admin
       if(body) body.style.visibility='visible';
-      document.documentElement.innerHTML='<body style="margin:0;background:#150A26;color:#FFF7EA;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style='font-size:48px;color:#FF4D5E;margin:0'>403</h1><p style='color:#CDBCEC;margin:16px 0 24px'>Access denied. Admin only.</p><a href="/index.html" style='color:#FFB62E'>← Go home</a></div></body>';
+      document.documentElement.innerHTML='<body style="margin:0;background:#150A26;color:#FFF7EA;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-size:48px;color:#FF4D5E;margin:0">403</h1><p style="color:#CDBCEC;margin:16px 0 24px">Access denied. Admin only.</p><a href="/index.html" style="color:#FFB62E">← Go home</a></div></body>';
       return;
     }
     // Authorized — show page
