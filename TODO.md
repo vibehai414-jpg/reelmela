@@ -10,7 +10,7 @@
 > - Brand: shipped dark `#150A26` ground (kept), non-violet accent (gold/orange/cream). Real PWA icons kept.
 > - Canonical domain: **`reelmela.overc.in`** (fixed `reelmela.in` mismatch in canonical/og/sitemap/llms.txt).
 > - Contact: `admin.reelmela.overc.in` (replaced `vibehai414@gmail.com` everywhere).
-> - PRO: **₹199/month only** (dropped ₹99/event). Perks: guaranteed spot, first-15s placement, HD no-watermark, 1.5× earning boost (30% cap), unlimited events.
+> - PRO: **₹99/event or ₹199/month** (₹99/event or ₹199/month). Perks: guaranteed spot, first-15s placement, HD no-watermark, 1.5× earning boost (30% cap), unlimited events.
 > - Organizer: Free / ₹4,999 / ₹19,999 per event (kept). Sponsor: ₹3,000–10,000 (kept).
 > - **Mela Meet** (renamed from "Meet"): PRO required. Free = counts only, 0 likes, profiles hidden; PRO = view profiles, 3 likes/day, in-app chat after mutual match. Safeguards kept: opt-in default OFF, 18+, no IG/phone/location before match, block+report, DPDP.
 > - Unverified stats trimmed (1.2M views, 42 creators, 128 clips, ₹10,000 pool as real stat, 50k views, revenue KPIs).
@@ -26,7 +26,7 @@
 **MVP scope (Week 1–2):** Google + Phone OTP auth; age gate (18+ Meet, 16+ rest); profile; Events create/join/QR; upload + compress; Reels feed (vertical, like/comment/share/save, filters); Aftermovie page (free watermarked / PRO HD); Wallet (split breakdown, UPI withdraw — fake in MVP); Leaderboard; Meet basic; Admin moderation. Stack per docs: **Next.js PWA + Tailwind + Firebase**, Razorpay test, Python+MoviePy/FFmpeg Aftermovie engine (File 06); 430px mobile shell.
 **Design system (File 03):** Dark `#0A0A0F`, cards `#16161F`, accent gradient **Orange `#FF6A00` → Pink `#FF2E63` → Purple `#7C3AED`**, Inter/Plus Jakarta Sans bold headings; bottom nav **Reels | Events | Upload(+) | Meet | Wallet**; top bar logo + location + search + notifications. (No logo file seen; `reelmela_reel.mp4` + `reel_maker_kit.zip` present.) Conflicts with `design-taste-frontend` defaults → confirm which to use.
 **12 screens (File 03):** Splash/Onboarding, Login, Reels Feed, Events List, Event Detail, Upload, Aftermovie, Wallet, Meet, Profile, Create Event, PRO Paywall.
-**Monetization (File 07):** PRO ₹99/event or ₹199/mo; Organizer Free/₹4,999/₹19,999; Sponsor ₹3k–10k; Meet PRO ₹199; split `(userWatchTime/totalWatchTime)*pool`, PRO 1.5x capped 30%.
+**Monetization (File 07):** PRO ₹99/event or ₹199/month or ₹199/mo; Organizer Free/₹4,999/₹19,999; Sponsor ₹3k–10k; Meet PRO ₹199; split `(userWatchTime/totalWatchTime)*pool`, PRO 1.5x capped 30%.
 **Safety/legal (File 10, CRITICAL):** Meet opt-in default OFF, 18+, no IG/phone/location before match, block+report, no live location; content rules; right to delete; **India DPDP Act 2023**; Privacy+Terms Hindi+English; storage `asia-south1`; royalty-free music only; Razorpay; no IG scraping.
 **GTM (File 09):** launch Harda first, 1 event, 30 creators; later Indore/Bhopal.
 **Pitch (File 11)** + **build prompts (File 12)** available. Also `reel_maker_kit.zip` (Python reel maker) + `reelmela_reel.mp4`.

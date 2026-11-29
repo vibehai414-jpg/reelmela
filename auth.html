@@ -16,19 +16,25 @@
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
 <meta name="author" content="ReelMela">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://reelmela.in/auth.html">
+<link rel="canonical" href="https://reelmela.overc.in/auth.html">
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sign in — ReelMela">
 <meta property="og:description" content="Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.">
-<meta property="og:url" content="https://reelmela.in/auth.html">
+<meta property="og:url" content="https://reelmela.overc.in/auth.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png">
+<meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sign in — ReelMela">
 <meta name="twitter:description" content="Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <title>Sign in — ReelMela</title>
 <script type="application/ld+json">
 {
@@ -36,24 +42,24 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://reelmela.in/#website",
+      "@id": "https://reelmela.overc.in/#website",
       "name": "ReelMela",
-      "url": "https://reelmela.in/"
+      "url": "https://reelmela.overc.in/"
     },
     {
       "@type": "WebPage",
-      "@id": "https://reelmela.in/auth.html#webpage",
-      "url": "https://reelmela.in/auth.html",
+      "@id": "https://reelmela.overc.in/auth.html#webpage",
+      "url": "https://reelmela.overc.in/auth.html",
       "name": "Sign in — ReelMela",
       "description": "Sign in to ReelMela with Google, then set up your creator profile and upload clips at Harda College Fest.",
       "isPartOf": {
-        "@id": "https://reelmela.in/#website"
+        "@id": "https://reelmela.overc.in/#website"
       },
       "about": {
         "@type": "Organization",
-        "@id": "https://reelmela.in/#organization",
+        "@id": "https://reelmela.overc.in/#organization",
         "name": "ReelMela",
-        "url": "https://reelmela.in/",
+        "url": "https://reelmela.overc.in/",
         "email": "vibehai414@gmail.com"
       }
     }
@@ -352,12 +358,35 @@ footer a:hover{color:var(--gold)}
 }
 
 .navlinks a.active{color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:2px}
+
+/* B1-FIX: mobile hamburger nav */
+.menu-toggle{display:none;background:none;border:2px solid rgba(255,182,46,.6);border-radius:10px;padding:7px 10px;cursor:pointer;flex-direction:column;gap:5px;min-height:44px;min-width:44px;align-items:center;justify-content:center;color:var(--gold)}
+.menu-toggle span{display:block;width:20px;height:2px;background:var(--gold);border-radius:2px;transition:transform .2s,opacity .2s}
+.menu-toggle[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-toggle[aria-expanded=true] span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:899px){
+  .menu-toggle{display:flex}
+  .navlinks{display:none!important;position:fixed;top:0;left:64px;right:0;bottom:0;background:rgba(21,10,38,.98);backdrop-filter:blur(12px);z-index:200;flex-direction:column;gap:0;padding:72px 0 24px;overflow-y:auto;border-left:1px solid rgba(255,182,46,.3)}
+  .navlinks.open{display:flex!important}
+  .navlinks a{padding:14px 24px;font-size:16px;border-bottom:1px solid rgba(255,182,46,.12);color:var(--muted)}
+  .navlinks a:hover,.navlinks a.active{color:var(--gold);background:rgba(255,182,46,.06)}
+  .menu-close{display:block;position:absolute;top:16px;right:16px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer;padding:8px;min-height:44px;min-width:44px;line-height:1}
+}
+@media(min-width:900px){.menu-close{display:none}}
+/* B2-FIX: sign-in link in appbar */
+.appbar a.signin-tab{margin-top:auto}
+
+/* B10-FIX: visually hidden h1 for accessibility/SEO */
+.sr-h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
+<h1 class="sr-h1">Sign in to ReelMela</h1>
 <nav aria-label="Main navigation"><div class="wrap nav-in">
   <div class="nav-user"><a href="profile.html" class="avatar" aria-label="Your profile">👤</a><a href="auth.html">Sign in</a></div>
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navMenu"><span></span><span></span><span></span></button>
   <div class="navlinks"><a href="index.html">Home</a><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="upload.html">Upload</a><a href="feed.html">Feed</a><a href="aftermovie.html">Aftermovie</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a><a href="meet.html">Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a><a href="auth.html" class="active" aria-current="page">Sign in</a><a href="profile.html">Profile</a><a href="join.html">Join</a><a href="legal.html">Legal</a></div>
 </div></nav>
 
@@ -393,7 +422,7 @@ footer a:hover{color:var(--gold)}
 
 </div></section>
 <div class="lights" aria-hidden="true"></div>
-<footer aria-label="ReelMela footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span><strong style="color:#fff">ReelMela</strong> — Don't post alone. Founded in Harda, Madhya Pradesh.</span><span><a href="legal.html" style="color:#fff;text-decoration:underline;font-weight:700">Terms, Privacy &amp; Legal</a></span><span>Official email: <a href="mailto:vibehai414@gmail.com" style="color:#fff;text-decoration:underline">vibehai414@gmail.com</a></span><span class="mono" style="font-size:12px">PRO ₹99/EVENT · ORGANIZER GROWTH ₹4,999/EVENT · PILOT ASK ₹50K / 3 EVENTS</span></div></footer>
+<footer aria-label="ReelMela footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span><strong style="color:#fff">ReelMela</strong> — Don't post alone. Founded in Harda, Madhya Pradesh.</span><span><a href="legal.html" style="color:#fff;text-decoration:underline;font-weight:700">Terms, Privacy &amp; Legal</a></span><span>Official email: <a href="mailto:vibehai414@gmail.com" style="color:#fff;text-decoration:underline">vibehai414@gmail.com</a></span><span class="mono" style="font-size:12px">PRO ₹99/event or ₹199/month or ₹199/month · ORGANIZER GROWTH ₹4,999/EVENT · PILOT ASK ₹50K / 3 EVENTS</span></div></footer>
 
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -560,6 +589,7 @@ if(auth){
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic">+</span>Upload</a>
   <a href="feed.html" data-tab="feed.html"><span class="ic">&#9654;</span>Feed</a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic">&#128176;</span>Wallet</a>
+<a href="auth.html" data-tab="auth.html" class="signin-tab" aria-label="Sign in"><span class="ic">&#128100;</span>Sign in</a>
 </nav>
 <script>
 /* APP SHELL — highlight the active tab */

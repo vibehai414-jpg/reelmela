@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page Not Found — ReelMela</title>
+<script>
+/* B2-FIX: Redirect common missing routes to correct pages */
+(function(){
+  var p = window.location.pathname.replace(/\.html$/,'').replace(/^\/+/,'').toLowerCase();
+  var map = {
+    'login':  '/auth.html',
+    'signin': '/auth.html',
+    'sign-in':'/auth.html',
+    'signup': '/join.html',
+    'sign-up':'/join.html',
+    'register':'/join.html',
+    'privacy': '/legal.html',
+    'terms':   '/legal.html',
+    'tos':     '/legal.html',
+    'mela-meet':'/meet.html',
+    'melameet': '/meet.html'
+  };
+  if(map[p]){window.location.replace(map[p]);return;}
+})();
+</script>
+<style>
+body{margin:0;background:#150A26;color:#FFF7EA;font-family:Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px}
+h1{font-size:72px;margin:0;color:#FFB62E;font-family:'Baloo 2',sans-serif}
+p{color:#CDBCEC;font-size:17px;margin:16px 0 28px}
+a{display:inline-block;background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff;padding:12px 28px;border-radius:999px;font-weight:800;text-decoration:none;font-family:'Baloo 2',sans-serif}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div>
+  <h1>404</h1>
+  <p>This page doesn't exist — but the fest is happening!<br>
+  Looking for <a href="/auth.html">Sign in</a> or <a href="/join.html" style="background:rgba(255,243,214,.15);border:2px solid rgba(255,243,214,.4)">Join Waitlist</a>?</p>
+  <br>
+  <a href="/index.html">← Back to ReelMela</a>
+</div>
+</body>
+</html>
