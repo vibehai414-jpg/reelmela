@@ -364,7 +364,7 @@ footer a:hover{color:var(--gold)}
 <section id="meet" aria-label="Mela Meet"><div class="wrap">
   <div class="sec-head"><div class="kicker">Day 5 · People</div><h2>Mela Meet — meet the people behind the clips.</h2><p>Opt-in only, 18+ only, off by default. Your Instagram ID is revealed only after a mutual like — never before a match. One-tap block and report on every profile.</p></div>
 
-  <div class="cta-box">
+  <div class="cta-box" id="meetOptInBox">
     <h3 style="margin-top:0">Opt in — 18+ only</h3>
     <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:10px 0"><input type="checkbox" id="meetAge" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>I am 18 or older.</span></label>
     <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:10px 0 16px"><input type="checkbox" id="meetConsent" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>I consent to my profile (name, photo, city) being shown to other opted-in creators. My Instagram ID stays hidden until a mutual like.</span></label>
@@ -373,6 +373,12 @@ footer a:hover{color:var(--gold)}
     <div id="meetMsg" style="display:none;margin-top:14px;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <p style="color:var(--dim);font-size:13px;margin-top:14px">Opting in sets meetOptIn on your profile. You can opt out any time from your profile page.</p>
   </div>
+  <div id="meetGate" style="display:none;margin-top:14px;background:#221243;border:1px solid var(--line2);border-radius:12px;padding:16px;max-width:640px">
+    <p style="font-weight:800;margin:0 0 6px">Sign in to use Mela Meet</p>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 12px">Meet is for signed-in creators only — your likes and matches are linked to your account.</p>
+    <button type="button" id="meetGoogleBtn" class="btn btn-accent">Sign in with Google</button>
+  </div>
+  <p id="meetSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="meetWho"></b> · <button type="button" id="meetSignOut" class="btn btn-line" style="padding:4px 10px;font-size:13px">Sign out</button></p>
   <div id="meetList" class="clip-cards" style="margin-top:20px"><p style="color:var(--muted);font-weight:700">Loading opted-in creators…</p></div>
 
 </div></section>
@@ -381,6 +387,7 @@ footer a:hover{color:var(--gold)}
 
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 var ticker=document.getElementById('tickerTrack'); ticker.innerHTML+=ticker.innerHTML;
@@ -441,41 +448,109 @@ function burstConfetti(x,y){
   }
 }
 
-var myName='';
+/* MELA MEET — behind Google sign-in (same pattern as events.html / upload.html).
+   Opt-in saves to the SIGNED-IN user's own profile doc (doc id = uid) so it passes
+   the profiles rules; the old code saved uid:'' with no sign-in, which the live
+   rules reject. Likes match on uid, not on typed names. Block persists on your
+   own profile and those names are filtered out on load.
+   NOTE: listing opted-in creators needs the profiles read rule to also allow a
+   signed-in user to read docs with meetOptIn == true. Instagram IDs stay hidden
+   in the UI until a mutual like — at the data level any signed-in user could
+   read an opted-in profile, so that part is a UI-level promise on Spark. */
+var meetUser=null, myName='', myOptedIn=false, myBlocked=[];
+function getMeetAuth(){
+  if(typeof firebase==='undefined'||!firebase.auth) return null;
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    return firebase.auth();
+  }catch(err){ return null; }
+}
+function setMeetGate(){
+  var gate=document.getElementById('meetGate'), signed=document.getElementById('meetSigned'),
+      who=document.getElementById('meetWho'), box=document.getElementById('meetOptInBox'),
+      list=document.getElementById('meetList');
+  if(meetUser){
+    if(gate) gate.style.display='none';
+    if(signed) signed.style.display='block';
+    if(who) who.textContent=meetUser.displayName||meetUser.email||'';
+    if(box) box.style.display='block';
+    if(list) list.style.display='grid';
+  }else{
+    if(gate) gate.style.display='block';
+    if(signed) signed.style.display='none';
+    if(box) box.style.display='none';
+    if(list) list.style.display='none';
+  }
+}
+function meetShowMsg(msg,ok){
+  var m=document.getElementById('meetMsg'); if(!m) return;
+  m.style.display='block'; m.style.background=ok?'#0F2416':'#2A0E12'; m.style.color=ok?'#86EFAC':'#FFB3B8';
+  m.textContent=msg;
+}
+function loadMyProfile(){
+  var db=getDb(); if(!db||!meetUser) return Promise.resolve(null);
+  return db.collection('profiles').doc(meetUser.uid).get().then(function(doc){
+    if(!doc.exists) return null;
+    var v=doc.data()||{};
+    myName=v.name||meetUser.displayName||'';
+    myOptedIn=!!v.meetOptIn;
+    myBlocked=Array.isArray(v.blocked)?v.blocked:[];
+    var nameInput=document.getElementById('meetName');
+    if(nameInput && myName && !nameInput.value) nameInput.value=myName;
+    return v;
+  }).catch(function(){ return null; });
+}
 document.getElementById('meetOptIn').addEventListener('click',function(){
-  var msg=document.getElementById('meetMsg');
-  var name=document.getElementById('meetName').value.trim();
-  if(!document.getElementById('meetAge').checked){ msg.style.display='block'; msg.style.background='#2A0E12'; msg.style.color='#FFB3B8'; msg.textContent='Mela Meet is 18+ only. Please confirm your age to continue.'; return; }
-  if(!document.getElementById('meetConsent').checked){ msg.style.display='block'; msg.style.background='#2A0E12'; msg.style.color='#FFB3B8'; msg.textContent='Please tick the consent box — your Instagram ID is never shown without it.'; return; }
-  if(!name){ msg.style.display='block'; msg.style.background='#2A0E12'; msg.style.color='#FFB3B8'; msg.textContent='Please add your name.'; return; }
+  if(!meetUser){ meetShowMsg('Please sign in with Google first.'); return; }
+  if(!document.getElementById('meetAge').checked){ meetShowMsg('Mela Meet is 18+ only. Please confirm your age to continue.'); return; }
+  if(!document.getElementById('meetConsent').checked){ meetShowMsg('Please tick the consent box — your Instagram ID is never shown without it.'); return; }
   var db=getDb();
-  if(!db){ msg.style.display='block'; msg.style.background='#2A0E12'; msg.style.color='#FFB3B8'; msg.textContent='Could not reach the service.'; return; }
-  myName=name;
-  db.collection('profiles').where('name','==',name).limit(1).get().then(function(snap){
-    if(snap.empty){
-      return db.collection('profiles').add({uid:'',name:name,photoUrl:'',instagramId:'',city:'',meetOptIn:true,createdAt:new Date().toISOString()});
-    }
-    return snap.docs[0].ref.update({meetOptIn:true});
+  if(!db){ meetShowMsg('Could not reach the service.'); return; }
+  var typedName=document.getElementById('meetName').value.trim();
+  loadMyProfile().then(function(v){
+    var name=(v&&v.name)||typedName;
+    if(!name){ meetShowMsg('Please add your name.'); return; }
+    myName=name;
+    return db.collection('profiles').doc(meetUser.uid).set({
+      uid:meetUser.uid, name:name,
+      photoUrl:(v&&v.photoUrl)||'', instagramId:(v&&v.instagramId)||'',
+      city:(v&&v.city)||'', meetOptIn:true, ageConfirmed:true,
+      createdAt:(v&&v.createdAt)||new Date().toISOString()
+    },{merge:true});
   }).then(function(){
-    msg.style.display='block'; msg.style.background='#0F2416'; msg.style.color='#86EFAC';
-    msg.textContent='You are opted into Mela Meet. Your Instagram ID stays hidden until a mutual like.';
-    loadMeet();
-  }).catch(function(){ msg.style.display='block'; msg.style.background='#2A0E12'; msg.style.color='#FFB3B8'; msg.textContent='Could not save your opt-in — the “profiles” rules may not be published yet.'; });
+    if(!myName) return;
+    myOptedIn=true;
+    var msg='You are opted into Mela Meet. Your Instagram ID stays hidden until a mutual like.';
+    loadMyProfile().then(function(v){
+      if(!(v&&v.instagramId)) msg+=' Add your Instagram ID on your profile page so a match can find you.';
+      meetShowMsg(msg,true); loadMeet();
+    });
+  }).catch(function(){ meetShowMsg('Could not save your opt-in — the “profiles” rules may not be published yet.'); });
 });
 function loadMeet(){
   var list=document.getElementById('meetList');
   var db=getDb();
   if(!db){ list.innerHTML='<p style="color:var(--muted)">Could not reach the service.</p>'; return; }
-  db.collection('profiles').where('meetOptIn','==',true).limit(30).get().then(function(snap){
-    if(snap.empty){ list.innerHTML='<div class="plain-card"><h3>No one has opted in yet</h3><p style="color:var(--muted)">Be the first — opt in above (18+ only).</p></div>'; return; }
-    var html='';
+  if(!meetUser){ list.innerHTML=''; return; }
+  loadMyProfile().then(function(){
+    return db.collection('profiles').where('meetOptIn','==',true).limit(30).get();
+  }).then(function(snap){
+    var rows=[];
     snap.forEach(function(d){
       var v=d.data()||{};
-      html+='<article class="clip-card" data-id="'+d.id+'"><div class="clip-body">'
+      if(!d.id || d.id===meetUser.uid) return;
+      if(!v.uid || !v.name || myBlocked.indexOf(v.name)>=0) return;
+      rows.push({id:d.id, v:v});
+    });
+    if(!rows.length){ list.innerHTML='<div class="plain-card"><h3>No one has opted in yet</h3><p style="color:var(--muted)">Be the first — opt in above (18+ only).</p></div>'; return; }
+    var html='';
+    rows.forEach(function(r){
+      var v=r.v;
+      html+='<article class="clip-card" data-id="'+r.id+'"><div class="clip-body">'
         +'<h3>'+esc(v.name||'Creator')+'</h3>'
         +'<p style="color:var(--muted);font-size:14px">'+esc(v.city||'')+' · Instagram ID hidden until a mutual like</p>'
         +'<p class="instaReveal" style="color:#86EFAC;font-weight:700"></p>'
-        +'<div class="cta-row"><button type="button" class="btn btn-accent likeMeet" data-name="'+esc(v.name||'')+'" data-insta="'+esc(v.instagramId||'')+'">♥ Like</button>'
+        +'<div class="cta-row"><button type="button" class="btn btn-accent likeMeet" data-uid="'+r.id+'" data-name="'+esc(v.name||'')+'" data-insta="'+esc(v.instagramId||'')+'">♥ Like</button>'
         +'<button type="button" class="btn btn-line blockMeet" data-name="'+esc(v.name||'')+'">Block</button>'
         +'<button type="button" class="btn btn-line reportMeet" data-name="'+esc(v.name||'')+'">Report</button></div>'
         +'</div></article>';
@@ -483,10 +558,11 @@ function loadMeet(){
     list.innerHTML=html;
     list.querySelectorAll('.likeMeet').forEach(function(b){
       b.addEventListener('click',function(){
+        if(!myOptedIn){ meetShowMsg('Opt into Mela Meet first (18+ only) — then you can like and match.'); return; }
         var db2=getDb(); if(!db2) return;
-        var liked=b.getAttribute('data-name'), insta=b.getAttribute('data-insta');
-        db2.collection('meetLikes').add({liker:myName||'anonymous',liked:liked,createdAt:new Date().toISOString()}).then(function(){
-          return db2.collection('meetLikes').where('liker','==',liked).where('liked','==',myName||'anonymous').get();
+        var likedUid=b.getAttribute('data-uid'), liked=b.getAttribute('data-name'), insta=b.getAttribute('data-insta');
+        db2.collection('meetLikes').add({liker:meetUser.uid, likerName:myName, liked:likedUid, likedName:liked, createdAt:new Date().toISOString()}).then(function(){
+          return db2.collection('meetLikes').where('liker','==',likedUid).where('liked','==',meetUser.uid).get();
         }).then(function(snap2){
           if(!snap2.empty){
             var card=b.closest('.clip-card');
@@ -500,21 +576,48 @@ function loadMeet(){
     });
     list.querySelectorAll('.blockMeet').forEach(function(b){
       b.addEventListener('click',function(){
-        var card=b.closest('.clip-card'); card.style.display='none';
-        alert('Blocked '+b.getAttribute('data-name')+'. You will not see their profile again.');
+        var db2=getDb(); if(!db2) return;
+        var name=b.getAttribute('data-name');
+        db2.collection('profiles').doc(meetUser.uid).set({uid:meetUser.uid, blocked:firebase.firestore.FieldValue.arrayUnion(name)},{merge:true}).then(function(){
+          myBlocked.push(name);
+          var card=b.closest('.clip-card'); card.style.display='none';
+        }).catch(function(){
+          var card=b.closest('.clip-card'); card.style.display='none';
+          alert('Blocked '+name+' for this visit. The block could not be saved — sign in again to make it stick.');
+        });
       });
     });
     list.querySelectorAll('.reportMeet').forEach(function(b){
       b.addEventListener('click',function(){
         var db2=getDb(); if(!db2) return;
-        db2.collection('reports').add({reporter:myName||'anonymous',reported:b.getAttribute('data-name'),reason:'reported from Mela Meet',createdAt:new Date().toISOString()}).then(function(){
+        db2.collection('reports').add({reporter:meetUser.uid, reporterName:myName, reported:b.getAttribute('data-name'), reason:'reported from Mela Meet', createdAt:new Date().toISOString()}).then(function(){
           alert('Reported. ReelMela reviews every report — the Grievance Officer is Gopal Agrawal, vibehai414@gmail.com.');
         }).catch(function(){ alert('Report could not be saved — the “reports” rules may not be published yet. Email vibehai414@gmail.com instead.'); });
       });
     });
   }).catch(function(){ list.innerHTML='<p style="color:var(--muted)">Could not load profiles — the “profiles” rules may not be published yet.</p>'; });
 }
-loadMeet();
+(function(){
+  var auth=getMeetAuth();
+  var btn=document.getElementById('meetGoogleBtn');
+  if(btn && auth){
+    btn.addEventListener('click',function(){
+      var provider=new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(function(er){
+        if(er&&er.code==='auth/popup-blocked'){ auth.signInWithRedirect(provider); return; }
+        meetShowMsg('Google sign-in failed'+(er&&er.message?' — '+er.message:'')+'. Please try again.');
+      });
+    });
+  }
+  var so=document.getElementById('meetSignOut');
+  if(so && auth){ so.addEventListener('click',function(){ auth.signOut(); }); }
+  if(auth){
+    auth.onAuthStateChanged(function(u){
+      meetUser=u||null; setMeetGate();
+      if(meetUser){ loadMyProfile().then(function(){ loadMeet(); }); }
+    });
+  } else { setMeetGate(); }
+})();
 
 </script>
 
