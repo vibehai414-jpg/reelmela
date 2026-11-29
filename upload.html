@@ -363,6 +363,12 @@ footer a:hover{color:var(--gold)}
   <div class="sec-head"><div class="kicker">Day 2 · Upload is live</div><h2>Upload your clip.</h2><p>Film 15–30 seconds at the event, upload it from your phone, and it goes into the Harda College Fest aftermovie. Payouts are on verified views of the one video you post on your own account — the aftermovie itself pays ₹0.</p></div>
   <div class="ev-meta" style="margin-bottom:18px"><div><b><span id="upClips">128</span> clips</b><small>Uploaded for Harda</small></div><div><b><span id="upCreators">42</span> creators</b><small>Joined</small></div><div><b>₹10,000</b><small>Prize pool</small></div><div><b>15–30 sec</b><small>Clip length</small></div></div>
   <div class="cta-box">
+    <div id="upGate" style="display:none;margin-top:14px;background:#221243;border:1px solid var(--line2);border-radius:12px;padding:16px;max-width:640px">
+      <p style="font-weight:800;margin:0 0 6px">Sign in to upload your clip</p>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 12px">Only signed-in creators can upload — your clip is linked to your account, so it counts for you.</p>
+      <button type="button" id="upGoogleBtn" class="btn btn-accent">Sign in with Google to upload</button>
+    </div>
+    <p id="upSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="upWho"></b> · <button type="button" id="upSignOut" class="btn btn-line" style="padding:4px 10px;font-size:13px">Sign out</button></p>
     <form id="upForm" novalidate>
       <label style="display:block;font-weight:800;margin-top:6px">Event
         <select id="upEvent" style="margin-top:6px"><option selected>Harda College Fest</option><option>Indore Garba Night</option><option>Bhopal Music Fest</option></select>
@@ -401,6 +407,7 @@ footer a:hover{color:var(--gold)}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 var ticker=document.getElementById('tickerTrack'); ticker.innerHTML+=ticker.innerHTML;
 /* CARNIVAL layer — confetti, ticket stamp, scroll reveal (visual only) */
@@ -445,6 +452,48 @@ function getClipDb(){
   }catch(err){ return null; }
   return clipDb;
 }
+/* UPLOAD SIGN-IN GATE — Google only (same pattern as events.html).
+   Uploads are blocked until signed in, and the clip save carries the uid. */
+var upUser=null;
+function getUpAuth(){
+  if(typeof firebase==='undefined'||!firebase.auth) return null;
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    return firebase.auth();
+  }catch(err){ return null; }
+}
+function setUpGate(){
+  var gate=document.getElementById('upGate'), signed=document.getElementById('upSigned'),
+      who=document.getElementById('upWho'), form=document.getElementById('upForm');
+  if(upUser){
+    if(gate) gate.style.display='none';
+    if(signed) signed.style.display='block';
+    if(who) who.textContent=upUser.displayName||upUser.email||'';
+    if(form) form.style.display='block';
+  }else{
+    if(gate) gate.style.display='block';
+    if(signed) signed.style.display='none';
+    if(form) form.style.display='none';
+  }
+}
+(function(){
+  var auth=getUpAuth();
+  var btn=document.getElementById('upGoogleBtn');
+  if(btn && auth){
+    btn.addEventListener('click',function(){
+      upClear();
+      var provider=new firebase.auth.GoogleAuthProvider();
+      auth.signInWithPopup(provider).catch(function(er){
+        if(er&&er.code==='auth/popup-blocked'){ auth.signInWithRedirect(provider); return; }
+        upShowError('Google sign-in failed'+(er&&er.message?' — '+er.message:'')+'. Please try again.');
+      });
+    });
+  }
+  var so=document.getElementById('upSignOut');
+  if(so && auth){ so.addEventListener('click',function(){ auth.signOut(); }); }
+  if(auth){ auth.onAuthStateChanged(function(u){ upUser=u||null; setUpGate(); }); }
+  else { setUpGate(); }
+})();
 var upForm=document.getElementById('upForm'), upFile=document.getElementById('upFile'),
     upError=document.getElementById('upError'), upSuccess=document.getElementById('upSuccess'),
     upDeleted=document.getElementById('upDeleted'), upPreview=document.getElementById('upPreview'),
@@ -494,6 +543,7 @@ upFile.addEventListener('change',function(){
 });
 upForm.addEventListener('submit',function(e){
   e.preventDefault(); upClear(); upSuccess.style.display='none'; upDeleted.style.display='none';
+  if(!upUser){ upShowError('Please sign in with Google first — only signed-in creators can upload clips.'); return; }
   var file=upFile.files[0];
   var name=document.getElementById('upName').value.trim();
   var insta=document.getElementById('upInsta').value.trim();
@@ -526,7 +576,7 @@ upForm.addEventListener('submit',function(e){
         return;
       }
       db.collection('clips').add({
-        event:eventName, creatorName:name, instagramId:insta,
+        uid:upUser.uid, event:eventName, creatorName:name, instagramId:insta,
         videoUrl:res.secure_url, publicId:res.public_id||'',
         durationSec:durationSec, createdAt:new Date().toISOString()
       }).then(function(docRef){
