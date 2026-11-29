@@ -142,6 +142,7 @@ p{margin:0}
 /* NAV */
 nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:2px solid rgba(255,182,46,.5)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:14px}
+@media(max-width:899px){.nav-in{justify-content:center}}
 .logo{font-family:"Baloo 2";font-weight:800;font-size:23px;letter-spacing:0;display:inline-flex;align-items:center}
 .logo i{font-style:normal;color:var(--gold)}
 .logo-wheel{width:27px;height:27px;margin-right:8px;flex-shrink:0;display:block}
@@ -444,7 +445,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 
 <style>
 /* APP SHELL — bottom tab bar, mobile only */
-.appbar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:6px;height:64px;background:rgba(21,10,38,.98);border-top:2px solid rgba(255,182,46,.5);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+.appbar{position:sticky;top:auto;bottom:0;z-index:90;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:6px;height:64px;background:rgba(21,10,38,.98);border-top:2px solid rgba(255,182,46,.5);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}
 .appbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9D88C9;font-size:10px;font-weight:800;padding:6px 2px;border-radius:12px;min-height:52px;text-decoration:none;flex:1}
 .appbar a .ic{font-size:22px;line-height:1}
 .appbar a.active{color:#FFB62E}
@@ -464,9 +465,6 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();
 /* APP SHELL — service worker (installable app, offline shell) */
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
-/* APP SHELL — bottom-bar fallback: some in-app webviews misplace position:fixed.
-   If the bar is not sitting at the visible bottom, pin it with absolute positioning. */
-(function(){var bar=document.querySelector('.appbar');if(!bar)return;function pin(){if(window.innerWidth>=900){bar.style.position='';bar.style.top='';bar.style.bottom='';return;}var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;var r=bar.getBoundingClientRect();if(Math.abs(r.bottom-vh)>2){bar.style.position='absolute';bar.style.top=((window.scrollY||0)+vh-bar.offsetHeight)+'px';bar.style.bottom='auto';bar.style.left='0';bar.style.right='0';}else if(bar.style.position==='absolute'){bar.style.position='';bar.style.top='';bar.style.bottom='';}}window.addEventListener('scroll',pin,{passive:true});window.addEventListener('resize',pin);if(window.visualViewport){window.visualViewport.addEventListener('resize',pin);window.visualViewport.addEventListener('scroll',pin);}setTimeout(pin,300);setTimeout(pin,1200);})();
 </script>
 
 
