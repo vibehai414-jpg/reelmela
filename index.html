@@ -818,7 +818,7 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').
     if(d>180) d-=360; else if(d<-180) d+=360;
     lastAngle=a;
     deg=(deg+d+360)%360;
-    window.scrollBy(0, d*window.innerHeight*400/360);
+    window.scrollBy(0, d*window.innerHeight*2/360);
     apply();
   });
   function end(){ dragging=false; wheel.classList.remove('dragging'); }
