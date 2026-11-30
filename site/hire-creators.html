@@ -358,11 +358,17 @@ footer a:hover{color:var(--gold)}
 
 .navlinks a.active{color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:2px}
 </style>
+<link rel="stylesheet" href="/assets/css/redesign.css?v=20261130-ia">
 </head>
 <body>
 <nav aria-label="Main navigation"><div class="wrap nav-in">
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
-  <div class="navlinks"><a href="index.html">Home</a><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="upload.html">Upload</a><a href="feed.html">Feed</a><a href="aftermovie.html">Aftermovie</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a><a href="mela-meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a><a href="auth.html">Sign in</a><a href="profile.html">Profile</a><a href="join.html">Join</a><a href="legal.html">Legal</a></div>
+  <div class="navlinks" id="main-nav" aria-label="Site sections">
+    <div class="nav-group"><a href="events.html">Explore</a><div class="nav-submenu"><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></div>
+    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu"><a href="creators.html">Creator hub</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earnings</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div></div>
+    <div class="nav-group"><a href="business.html">Business</a><div class="nav-submenu"><a href="business.html">Business overview</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div></div>
+    <div class="nav-group"><a href="auth.html">Account</a><div class="nav-submenu"><a href="auth.html">Sign in</a><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div></div>
+  </div>
   <a href="join.html" class="btn btn-accent" style="min-height:42px;padding:9px 18px">Join Harda Launch</a>
 </div></nav>
 
@@ -441,13 +447,13 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 @media(min-width:900px){.appbar{display:none}}
 @media(max-width:899px){body{padding-left:64px}}
 </style>
-<nav class="appbar" aria-label="App navigation">
-  <a href="index.html" data-tab="index.html"><span class="ic">&#8962;</span>Home</a>
-  <a href="events.html" data-tab="events.html"><span class="ic">&#127914;</span>Events</a>
-  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic">+</span>Upload</a>
-  <a href="feed.html" data-tab="feed.html"><span class="ic">&#9654;</span>Feed</a>
-  <a href="wallet.html" data-tab="wallet.html"><span class="ic">&#128176;</span>Wallet</a>
-</nav>
+<nav class="appbar" aria-label="Primary mobile navigation"><div class="wrap appbar">
+  <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">⌂</span><span class="lbl">Home</span></a>
+  <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Events</span></a>
+  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
+  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
+  <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
+</div></nav>
 <script>
 /* APP SHELL — highlight the active tab */
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();

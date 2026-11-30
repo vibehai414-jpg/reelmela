@@ -65,6 +65,7 @@ td .sub{color:var(--dim);font-size:12.5px;font-weight:600}
 footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px;font-weight:600}
 @media(max-width:700px){table{font-size:13.5px}th:nth-child(3),td:nth-child(3){display:none}}
 </style>
+<link rel="stylesheet" href="/assets/css/redesign.css?v=20261130-ia">
 </head>
 <body>
 <nav aria-label="Main navigation"><div class="wrap nav-in">
@@ -285,13 +286,13 @@ auth.getRedirectResult().catch(function () {});
 @media(min-width:900px){.appbar{display:none}}
 @media(max-width:899px){body{padding-left:64px}}
 </style>
-<nav class="appbar" aria-label="App navigation">
-  <a href="index.html" data-tab="index.html"><span class="ic">&#8962;</span>Home</a>
-  <a href="events.html" data-tab="events.html"><span class="ic">&#127914;</span>Events</a>
-  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic">+</span>Upload</a>
-  <a href="feed.html" data-tab="feed.html"><span class="ic">&#9654;</span>Feed</a>
-  <a href="wallet.html" data-tab="wallet.html"><span class="ic">&#128176;</span>Wallet</a>
-</nav>
+<nav class="appbar" aria-label="Primary mobile navigation"><div class="wrap appbar">
+  <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">⌂</span><span class="lbl">Home</span></a>
+  <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Events</span></a>
+  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
+  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
+  <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
+</div></nav>
 <script>
 /* APP SHELL — highlight the active tab */
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();

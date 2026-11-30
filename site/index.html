@@ -74,6 +74,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/design-system.css">
+<link rel="stylesheet" href="/assets/css/redesign.css?v=20261130-ia">
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to main content</a>
@@ -81,16 +82,21 @@
 <nav aria-label="Main navigation"><div class="wrap nav-in">
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
   <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" id="menuToggle"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
-  <div class="navlinks" id="main-nav"><a href="index.html" class="active" aria-current="page">Home</a><a href="events.html">Events</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="upload.html">Upload</a><a href="feed.html">Feed</a><a href="aftermovie.html">Aftermovie</a><a href="wallet.html">Wallet</a><a href="leaderboard.html">Leaderboard</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a><a href="pricing.html">Pricing</a><a href="business.html">For Business</a><a href="auth.html">Sign in</a><a href="profile.html">Profile</a><a href="join.html">Join</a><a href="legal.html">Legal</a></div>
+  <div class="navlinks" id="main-nav" aria-label="Site sections">
+    <div class="nav-group"><a href="events.html">Explore</a><div class="nav-submenu"><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></div>
+    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu"><a href="creators.html">Creator hub</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earnings</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div></div>
+    <div class="nav-group"><a href="business.html">Business</a><div class="nav-submenu"><a href="business.html">Business overview</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div></div>
+    <div class="nav-group"><a href="auth.html">Account</a><div class="nav-submenu"><a href="auth.html">Sign in</a><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div></div>
+  </div>
   <a href="join.html" class="btn btn-accent nav-cta">Join Harda Launch</a>
 </div></nav>
 
 <main id="main">
 <header class="hero" aria-label="ReelMela — collaborative event reels in Harda, Indore and Bhopal"><div class="wrap">
-  <div class="kicker">Harda · Indore · Bhopal — Live now</div>
-  <h1>One event.<br><span style="color:var(--accent)">One reel.</span><br>Everyone in it.</h1>
-  <p class="hero-sub">500 people film the same fest and post alone for 200 views. ReelMela turns every clip into <strong>one free aftermovie</strong> — and the <strong>one video you post on your own account</strong>, ReelMela tagged in, is what earns. Not someday. <strong>At the fest happening this week in Harda.</strong></p>
-  <div class="cta-row"><a href="events.html" class="btn btn-accent">See live events ↓</a><button type="button" class="btn btn-line" id="installBtn" onclick="installApp()">Install the app</button></div>
+  <div class="kicker">For creators in Harda · Indore · Bhopal</div>
+  <h1>Make the moment<br><span style="color:var(--accent)">yours.</span></h1>
+  <p class="hero-sub">Film a 15–30 second clip at a participating event. Help shape the shared aftermovie, then post one video on your own account — <strong>your verified views can count toward your share.</strong></p>
+  <div class="cta-row"><a href="events.html" class="btn btn-accent">Explore events →</a><a href="upload.html" class="btn btn-line">Upload a clip</a><button type="button" class="btn btn-line" id="installBtn" onclick="installApp()">Install the app</button></div>
   <div id="installPanel" class="card" style="display:none;margin-top:var(--space-lg);max-width:520px"><div class="card-body"><h3 style="font-size:18px">Install ReelMela on your phone</h3><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">iPhone (Safari):</b> tap <b style="color:#fff">Share</b> (the square with the arrow) → <b style="color:#fff">Add to Home Screen</b> → <b style="color:#fff">Add</b>. ReelMela then opens like an app, with its own icon.</p><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">Android (Chrome):</b> tap <b style="color:#fff">Install the app</b> again and accept the prompt — or use the browser menu → <b style="color:#fff">Install app</b>.</p></div></div>
 </div></header>
 
@@ -102,17 +108,17 @@
   </div>
 </div></section>
 
-<section aria-label="Featured event — Harda College Fest"><div class="wrap"><div class="section-head"><h2>Live now — Harda College Fest ’26</h2></div>
-  <div class="card feat" style="grid-template-columns:1fr;max-width:760px;margin:0 auto"><div class="card-body"><div class="flex-between"><span class="badge-live"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF2E3E"></span> LIVE NOW</span><span class="badge" style="background:rgba(10,10,15,.6);color:#fff;border-color:#444">HARDA, MP</span></div>
-    <h3 style="margin-top:10px">Harda College Fest — Official Event</h3>
-    <p style="color:var(--muted);font-size:14px;margin-top:6px">Main Ground, Harda · Today, 4 PM onwards · Entry via QR at Gate 1 &amp; 2</p>
-    <div class="grid3" style="margin-top:14px"><div class="stat"><b>Clips in</b><small>200 goal</small></div><div class="stat"><b>Creators</b><small>joined the collab</small></div><div class="stat"><b>Prize pool</b><small>split by verified views</small></div></div>
-    <div class="progress-line" style="margin-top:10px" role="progressbar" aria-label="Clips goal progress" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><i style="width:64%"></i></div>
+<section aria-label="Example event listing"><div class="wrap"><div class="section-head"><h2>The event format</h2><p>A preview of how a participating event is presented.</p></div>
+  <div class="card feat" style="grid-template-columns:1fr;max-width:760px;margin:0 auto"><div class="card-body"><div class="flex-between"><span class="badge-live"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF2E3E"></span> EXAMPLE</span><span class="badge" style="background:rgba(10,10,15,.6);color:#fff;border-color:#444">HARDA, MP</span></div>
+    <h3 style="margin-top:10px">Sample event listing</h3>
+    <p style="color:var(--muted);font-size:14px;margin-top:6px">Illustrative event details. Check Explore events for current listings.</p>
+    <p style="color:var(--muted);font-size:14px;margin-top:14px">A quick preview of the event experience — no live attendance or earnings data shown.</p>
     <p style="text-align:center;color:var(--dim);font-size:12.5px;margin-top:8px">Shoot anything. Best clips make the aftermovie — and your one earning video.</p>
-    <a href="join.html" class="btn btn-accent" style="width:100%;margin-top:14px">Join this event — upload 15 sec</a>
+    <a href="events.html" class="btn btn-accent" style="width:100%;margin-top:14px">Explore events</a>
   </div></div></div>
 </section>
 
+<section aria-label="Choose your ReelMela path" class="pathways"><div class="wrap"><div class="section-head"><div class="kicker">Choose your side</div><h2>Built for the people who make the moment.</h2><p>Creator tools and event growth, organized around what you came here to do.</p></div><div class="grid2"><article class="card pathway-card"><span class="pathway-label">01 / CREATOR</span><h3>Make your next clip count.</h3><p>Upload from an event, understand how earnings work, and keep your creator tools together.</p><div class="pathway-actions"><a href="creators.html" class="btn btn-accent">Explore Creator →</a><a href="wallet.html">Open Wallet</a></div></article><article class="card pathway-card"><span class="pathway-label">02 / BUSINESS</span><h3>Put local creators to work.</h3><p>Reach event-goers through organizers, sponsors, and creator partnerships.</p><div class="pathway-actions"><a href="business.html" class="btn btn-line">Explore Business →</a><a href="hire-creators.html">Hire creators</a></div></article></div></div></section>
 </main>
 
 <footer aria-label="ReelMela footer"><div class="wrap"><span class="brand">ReelMela</span> — Don't post alone. Founded in Harda, Madhya Pradesh.
@@ -121,12 +127,12 @@
   <span class="mono" style="font-size:12px">PRO ₹199/month · Organizer ₹4,999–₹19,999/event · Sponsor ₹3,000–₹10,000 · Pilot ask ₹50k / 3 events</span></div></footer>
 
 <!-- app shell (mobile) -->
-<nav class="appbar" aria-label="App navigation"><div class="wrap appbar">
-  <a href="index.html" data-tab="index.html"><span class="ic" style="font-size:20px">&#8962;</span><span style="font-size:11px">Home</span></a>
-  <a href="events.html" data-tab="events.html"><span class="ic" style="font-size:20px">&#127914;</span><span style="font-size:11px">Events</span></a>
-  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" style="font-size:20px">+</span><span style="font-size:11px">Upload</span></a>
-  <a href="feed.html" data-tab="feed.html"><span class="ic" style="font-size:20px">&#9654;</span><span style="font-size:11px">Feed</span></a>
-  <a href="wallet.html" data-tab="wallet.html"><span class="ic" style="font-size:20px">&#128176;</span><span style="font-size:11px">Wallet</span></a>
+<nav class="appbar" aria-label="Primary mobile navigation"><div class="wrap appbar">
+  <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">⌂</span><span class="lbl">Home</span></a>
+  <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Events</span></a>
+  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
+  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
+  <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </div></nav>
 
 <script>
