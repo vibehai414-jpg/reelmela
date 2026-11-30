@@ -301,6 +301,8 @@
 </nav>
 
 <script src="/assets/js/site.js?v=20261130x" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* PHASE 1 — tachometer select, link preview, confetti (30 Nov 2026) */
 var carnivalReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -364,6 +366,26 @@ function previewLink(){
 }
 document.getElementById('prodLink').addEventListener('input', previewLink);
 document.getElementById('prodLink').addEventListener('change', previewLink);
+/* PHASE 2 — save the campaign to Firestore 'kuanCampaigns' (30 Nov 2026).
+   Fire-and-forget: if Firestore is unreachable, the WhatsApp message below still goes out. */
+var KUAN_FIREBASE_CONFIG={
+  apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
+  authDomain:"reelmela-82217.firebaseapp.com",
+  projectId:"reelmela-82217",
+  storageBucket:"reelmela-82217.firebasestorage.app",
+  messagingSenderId:"155518655931",
+  appId:"1:155518655931:web:ca918d139a2c17799c389e"
+};
+function saveKuanCampaign(d){
+  try{
+    if(typeof firebase==='undefined') return;
+    if(!firebase.apps.length) firebase.initializeApp(KUAN_FIREBASE_CONFIG);
+    var db=firebase.firestore();
+    var doc={productLink:d.link, hook:d.hook, tier:d.tier, phone:d.phone, createdAt:new Date().toISOString(), source:'reel-ka-kuan.html'};
+    if(d.pname) doc.productName=d.pname;
+    db.collection('kuanCampaigns').add(doc).catch(function(){ /* WhatsApp is the fallback */ });
+  }catch(err){ /* WhatsApp is the fallback */ }
+}
 function handleKuanSubmit(e){
   e.preventDefault();
   var link = document.getElementById('prodLink').value;
@@ -371,6 +393,7 @@ function handleKuanSubmit(e){
   var hook = document.getElementById('prodHook').value;
   var tier = document.getElementById('tierSelect').value;
   var ph = document.getElementById('contactInfo').value;
+  saveKuanCampaign({link:link, pname:pname, hook:hook, tier:tier, phone:ph});
   var btn = document.getElementById('kuanSubmitBtn');
   if(btn){ var r=btn.getBoundingClientRect(); burstConfetti(r.left+r.width/2, r.top); }
   var msg = "Hi ReelMela! I want to launch Reel Ka Kuan for my brand.\nProduct: " + (pname ? pname + ' — ' : '') + link + "\nHook: " + hook + "\nTier: " + tier + "\nPhone: " + ph;

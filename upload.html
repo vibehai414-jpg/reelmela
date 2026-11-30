@@ -124,11 +124,46 @@
           <button type="button" class="btn btn-accent up-pick-btn" aria-controls="upRecord" onclick="document.getElementById('upRecord').click()"><span aria-hidden="true">&#127909;</span> Record a clip</button>
           <button type="button" class="btn btn-line up-pick-btn" aria-controls="upFile" onclick="document.getElementById('upFile').click()"><span aria-hidden="true">&#128444;</span> Choose from gallery</button>
         </div>
+        <button type="button" class="btn btn-line" id="tpOpenBtn" style="width:100%;margin-top:10px;min-height:52px;font-family:'Baloo 2',sans-serif;font-size:15px">&#127908; Record with Teleprompter — read your script on camera</button>
         <input type="file" id="upRecord" class="up-file-input" accept="video/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input type="file" id="upFile" class="up-file-input" accept="video/*" aria-label="Choose a video from your gallery">
         <p style="color:var(--dim);font-size:13px;margin-top:8px;font-weight:600">Record a new 15–30 sec clip with your camera, or pick one you already filmed at the event. <span lang="hi">गैलरी से वीडियो चुनें।</span></p>
       </div>
-      <style>.up-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.up-pick-btn{width:100%;padding:12px 10px;min-height:52px;text-transform:none;letter-spacing:0;font-family:"Baloo 2",sans-serif;font-size:15px;color:#fff;margin:0;cursor:pointer}.up-pick-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:480px){.up-pick{grid-template-columns:1fr}}.up-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}</style>
+      <style>.up-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.up-pick-btn{width:100%;padding:12px 10px;min-height:52px;text-transform:none;letter-spacing:0;font-family:"Baloo 2",sans-serif;font-size:15px;color:#fff;margin:0;cursor:pointer}.up-pick-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:480px){.up-pick{grid-template-columns:1fr}}.up-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+/* PHASE 2 — Teleprompter HUD (30 Nov 2026) */
+.tp-band{position:absolute;top:0;left:0;right:0;height:84px;overflow:hidden;background:rgba(12,5,23,.78);border-bottom:1px solid rgba(255,182,46,.4);padding:10px 14px}
+.tp-band div{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:20px;line-height:1.35;color:#FFF3D6;white-space:pre-wrap}
+.tp-timer{position:absolute;top:96px;right:12px;background:rgba(0,0,0,.6);color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}
+.tp-beat{position:absolute;top:96px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);color:#2ED3B7;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+.tp-beat span{width:10px;height:10px;border-radius:50%;background:#2ED3B7;animation:tpbeat .469s infinite}
+@keyframes tpbeat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.6}}</style>
+      <div id="tpBox" style="display:none;margin-top:14px;border:2px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--surface0)">
+        <div style="position:relative;background:#000">
+          <video id="tpVideo" autoplay muted playsinline style="width:100%;display:block;aspect-ratio:9/16;max-height:58vh;object-fit:cover;background:#000"></video>
+          <div id="tpBand" class="tp-band" aria-hidden="true"><div id="tpBandText"></div></div>
+          <div id="tpTimer" class="tp-timer">0:00</div>
+          <div id="tpBeat" class="tp-beat" title="128 beats per minute"><span></span>128 BPM</div>
+        </div>
+        <div style="padding:14px">
+          <label style="display:block;font-weight:800">Your script — what you'll say on camera
+            <textarea id="tpScript" rows="3" placeholder="e.g. This ₹299 bag survived 3 hours of rain with zero water inside." style="margin-top:6px;width:100%"></textarea>
+          </label>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap">
+            <label style="font-weight:700">Scroll speed
+              <select id="tpSpeed" style="margin-left:6px"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
+            </label>
+            <button type="button" id="tpStartCam" class="btn btn-line">Start camera</button>
+            <button type="button" id="tpRec" class="btn btn-accent" disabled>&#9679; Record</button>
+            <button type="button" id="tpStop" class="btn btn-line" disabled>&#9632; Stop</button>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+            <button type="button" id="tpUse" class="btn btn-accent" disabled>Use this clip &rarr;</button>
+            <button type="button" id="tpClose" class="btn btn-line">Close teleprompter</button>
+          </div>
+          <p id="tpMsg" style="color:var(--muted);font-size:13px;margin-top:10px">The script scrolls in the band at the top of the camera view, next to the lens — keep your eyes up. Recording is capped at 720p so the file stays small on 3G.</p>
+          <p id="tpError" role="alert" style="display:none;color:#FFB3B8;font-weight:700;font-size:13px;margin-top:8px"></p>
+        </div>
+      </div>
       <video id="upPreview" controls preload="metadata" style="display:none;max-width:100%;border-radius:12px;margin-top:14px"></video>
       <p id="upMeta" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
       <button type="submit" id="upSubmit" class="btn btn-accent" style="margin-top:14px">Upload my clip</button>
@@ -314,7 +349,8 @@ upFile.addEventListener('change',function(){
   upMeta.textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB · checking length…';
   upCheckDuration(file).then(function(d){
     lastDurationSec=Math.round(d);
-    upMeta.textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+lastDurationSec+' seconds — good to go.';
+    upMeta.textContent=file.name+' · '+(file.size/1048576).toFixed(1)+' MB · '+lastDurationSec+' seconds — good to go.'
+      + (file.size>18*1024*1024 ? ' Large file — it will upload slowly on 3G. Tip: record with the Teleprompter instead for a small file.' : '');
   }).catch(function(msg){
     upShowError(msg); upFile.value=''; upPreview.style.display='none'; upMeta.textContent='';
   });
@@ -390,6 +426,129 @@ document.getElementById('upDelete').addEventListener('click',function(){
     upShowError('Could not delete your clip'+(err3&&err3.code?' ('+err3.code+')':'')+'. Please try again.');
   });
 });
+/* PHASE 2 — Teleprompter HUD (30 Nov 2026).
+   In-browser camera + scrolling script band + 128-BPM beat.
+   Records at 720p / 2.5 Mbps (small file, no Wasm needed for new recordings),
+   then feeds the recording into the existing upload flow unchanged. */
+var tpStream=null, tpRecorder=null, tpChunks=[], tpBlob=null, tpStartTime=0,
+    tpTimerId=null, tpScrollId=null, tpScrollPos=0;
+var TP_SPEEDS={slow:12, normal:22, fast:38}; /* px per second */
+function tpMsg(m){ var el=document.getElementById('tpMsg'); if(el) el.textContent=m; }
+function tpShowError(m){ var e=document.getElementById('tpError'); if(e){ e.textContent=m; e.style.display='block'; } }
+function tpClearError(){ var e=document.getElementById('tpError'); if(e){ e.style.display='none'; e.textContent=''; } }
+function tpElapsed(){ return Math.floor((Date.now()-tpStartTime)/1000); }
+function tpStartTimer(){
+  tpTimerId=setInterval(function(){
+    var s=tpElapsed();
+    var t=document.getElementById('tpTimer'); if(t) t.textContent='0:'+String(s).padStart(2,'0');
+    if(s>=30){ tpStopRecording(); tpMsg('Stopped at 30 seconds (the max). Tap "Use this clip".'); }
+  },250);
+}
+function tpStopTimer(){ if(tpTimerId){ clearInterval(tpTimerId); tpTimerId=null; } }
+function tpStartScroll(){
+  var band=document.getElementById('tpBand'), text=document.getElementById('tpBandText');
+  var script=document.getElementById('tpScript').value.trim();
+  text.textContent=script || 'Your script will scroll here — type it above.';
+  tpScrollPos=0; band.scrollTop=0;
+  var speed=TP_SPEEDS[document.getElementById('tpSpeed').value]||22;
+  var last=performance.now();
+  function step(now){
+    var dt=(now-last)/1000; last=now;
+    tpScrollPos+=speed*dt;
+    var max=band.scrollHeight-band.clientHeight;
+    if(max>0){
+      if(tpScrollPos>=max) tpScrollPos=0;
+      band.scrollTop=tpScrollPos;
+    }
+    tpScrollId=requestAnimationFrame(step);
+  }
+  tpScrollId=requestAnimationFrame(step);
+}
+function tpStopScroll(){ if(tpScrollId){ cancelAnimationFrame(tpScrollId); tpScrollId=null; } }
+function tpStartCamera(){
+  tpClearError();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    tpShowError('This browser cannot open the camera here. Please use "Record a clip" or "Choose from gallery" instead.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'user', width:{ideal:720, max:1280}, height:{ideal:1280, max:1280}, aspectRatio:9/16},
+    audio:true
+  }).then(function(stream){
+    tpStream=stream;
+    var v=document.getElementById('tpVideo'); v.srcObject=stream;
+    document.getElementById('tpRec').disabled=false;
+    document.getElementById('tpStartCam').disabled=true;
+    tpMsg('Camera on. Type your script, then tap Record.');
+  }).catch(function(err){
+    tpShowError('Could not open the camera'+(err&&err.name?' ('+err.name+')':'')+'. Please allow camera access, or use "Record a clip" instead.');
+  });
+}
+function tpStopCamera(){
+  if(tpStream){ tpStream.getTracks().forEach(function(t){ t.stop(); }); tpStream=null; }
+  var v=document.getElementById('tpVideo'); if(v) v.srcObject=null;
+  document.getElementById('tpRec').disabled=true;
+  document.getElementById('tpStartCam').disabled=false;
+}
+function tpRecord(){
+  if(!tpStream) return;
+  tpClearError(); tpChunks=[]; tpBlob=null;
+  var mr;
+  try{
+    mr=new MediaRecorder(tpStream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:2500000,audioBitsPerSecond:128000});
+  }catch(e){
+    try{ mr=new MediaRecorder(tpStream); }
+    catch(e2){ tpShowError('Recording is not supported in this browser. Please use "Record a clip" instead.'); return; }
+  }
+  tpRecorder=mr;
+  mr.ondataavailable=function(ev){ if(ev.data && ev.data.size) tpChunks.push(ev.data); };
+  mr.onstop=function(){
+    tpBlob=new Blob(tpChunks,{type:mr.mimeType||'video/webm'});
+    document.getElementById('tpUse').disabled=false;
+    tpMsg('Recorded '+tpElapsed()+'s. Tap "Use this clip" to load it into the upload form.');
+  };
+  mr.start(250);
+  tpStartTime=Date.now();
+  document.getElementById('tpRec').disabled=true;
+  document.getElementById('tpStop').disabled=false;
+  document.getElementById('tpUse').disabled=true;
+  tpStartTimer(); tpStartScroll();
+  tpMsg('Recording… keep your eyes on the script band. It stops automatically at 30 seconds.');
+}
+function tpStopRecording(){
+  if(tpRecorder && tpRecorder.state!=='inactive'){ try{ tpRecorder.stop(); }catch(e){} }
+  tpRecorder=null;
+  tpStopTimer(); tpStopScroll();
+  document.getElementById('tpRec').disabled=false;
+  document.getElementById('tpStop').disabled=true;
+}
+function tpUseClip(){
+  if(!tpBlob) return;
+  var mt=(tpBlob.type||'video/webm');
+  var ext=mt.indexOf('mp4')>=0 ? 'mp4' : 'webm';
+  var file=new File([tpBlob],'teleprompter-clip.'+ext,{type:mt});
+  try{
+    var dt=new DataTransfer(); dt.items.add(file); upFile.files=dt.files;
+  }catch(e){ tpShowError('Could not load the recording into the form. Please try again.'); return; }
+  upFile.dispatchEvent(new Event('change'));
+  tpStopRecording(); tpStopCamera();
+  document.getElementById('tpBox').style.display='none';
+  var pv=document.getElementById('upPreview');
+  if(pv) pv.scrollIntoView({behavior:'smooth',block:'center'});
+}
+document.getElementById('tpOpenBtn').addEventListener('click',function(){
+  document.getElementById('tpBox').style.display='block';
+  document.getElementById('tpBox').scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.getElementById('tpClose').addEventListener('click',function(){
+  tpStopRecording(); tpStopCamera(); tpStopScroll();
+  document.getElementById('tpBox').style.display='none';
+});
+document.getElementById('tpStartCam').addEventListener('click',tpStartCamera);
+document.getElementById('tpRec').addEventListener('click',tpRecord);
+document.getElementById('tpStop').addEventListener('click',function(){ tpStopRecording(); tpMsg('Stopped. Tap "Use this clip" or Record again.'); });
+document.getElementById('tpUse').addEventListener('click',tpUseClip);
+
 /* LIVE COUNTER — Harda College Fest clips + distinct creators (fresh read per load).
    Shows a dash if the read fails (no made-up totals). */
 function loadClipCounts(){

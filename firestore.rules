@@ -157,6 +157,29 @@ service cloud.firestore {
       allow create, delete: if isAdmin();
     }
 
+    // ---------- kuanCampaigns (reel-ka-kuan.html — merchant swarm orders, no sign-in) ----------
+    // Private (phone): only the admin reads them. Same pattern as waitlist/creators.
+    match /kuanCampaigns/{id} {
+      allow create: if noKeys(['status'])
+        && str(data().productLink, 1000)
+        && str(data().hook, 1000)
+        && str(data().tier, 50)
+        && str(data().phone, 50);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- kuanSubmissions (creators claiming a Kuan campaign slot) ----------
+    // A signed-in creator submits their clip for a campaign.
+    match /kuanSubmissions/{id} {
+      allow create: if notBlocked()
+        && data().creatorUid == request.auth.uid
+        && str(data().campaignId, 200)
+        && str(data().videoUrl, 1000)
+        && noKeys(['status']);
+      allow read: if isAdmin() || (signedIn() && resource.data.creatorUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
     // ---------- admin: full access to everything ----------
     match /{document=**} {
       allow read, write: if isAdmin();
