@@ -397,6 +397,7 @@ footer a:hover{color:var(--gold)}
       <div class="field"><label>City</label><input type="text" id="pfCity" placeholder="Harda / Indore / Bhopal"></div>
       <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:6px 0 16px"><input type="checkbox" id="pfMeet" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>Mela Meet opt-in (18+ only) — show my profile to other opted-in creators. Off by default; my Instagram ID is revealed only after a mutual like.</span></label>
       <button type="submit" class="btn btn-accent" id="pfSave">Save my profile</button>
+      <button type="button" class="btn btn-line" id="pfSignout" style="width:100%;margin-top:10px">Sign out</button>
     </form>
     <div id="profError" role="alert" style="display:none;margin-top:18px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="profOk" style="display:none;margin-top:18px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
@@ -534,6 +535,14 @@ function saveProfile(e){
   });
 }
 loadProfile();
+document.getElementById('pfSignout').addEventListener('click',function(){
+  if(!pauth){ pErr('Sign-in service not available. Please refresh.'); return; }
+  pauth.signOut().then(function(){
+    window.location.href='index.html';
+  }).catch(function(err){
+    pErr('Could not sign out'+(err&&err.message?' — '+err.message:'')+'.');
+  });
+});
 
 </script>
 

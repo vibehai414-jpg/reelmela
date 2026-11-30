@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="soft" data-buttons="solid|pill|tonal">
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,22 +16,20 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/icon.svg">
 
-<meta name="description" content="Sign in to ReelMela with Google or phone OTP. Join events, upload clips, earn from verified views.">
+<meta name="description" content="Sign in to ReelMela — upload clips, join Mela Meet, earn from verified views. Create an account with Google or email.">
 <meta name="author" content="ReelMela">
 <meta name="robots" content="index, follow">
 
-<!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Sign in — ReelMela">
-<meta property="og:description" content="Sign in to ReelMela with Google or phone OTP. Join events, upload clips, earn from verified views.">
+<meta property="og:description" content="Sign in to ReelMela with Google or email — no password needed with Google.">
 <meta property="og:url" content="https://reelmela.overc.in/auth.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
 
-<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sign in — ReelMela">
-<meta name="twitter:description" content="Sign in to ReelMela with Google or phone OTP. Join events, upload clips, earn from verified views.">
+<meta name="twitter:description" content="Sign in to ReelMela with Google or email — no password needed with Google.">
 
 <title>Sign in — ReelMela</title>
 <script type="application/ld+json">
@@ -49,7 +47,7 @@
       "@id": "https://reelmela.overc.in/auth.html#webpage",
       "url": "https://reelmela.overc.in/auth.html",
       "name": "Sign in — ReelMela",
-      "description": "Sign in to ReelMela with Google or phone OTP. Join events, upload clips, earn from verified views.",
+      "description": "Sign in to ReelMela with Google or email.",
       "isPartOf": {
         "@id": "https://reelmela.overc.in/#website"
       },
@@ -73,7 +71,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/design-system.css">
-<style><style>
+<style>
 :root{
   --bg:#150A26; --panel:#221243; --panel2:#2A1749; --line:#3D2566; --line2:#51337F;
   --text:#FFF7EA; --muted:#CDBCEC; --dim:#9D88C9;
@@ -108,6 +106,7 @@ p{margin:0}
 .mono{font-family:"JetBrains Mono",monospace}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:13px 26px;border-radius:999px;font-weight:800;font-size:15px;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s;font-family:"Baloo 2",sans-serif;letter-spacing:.02em;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
 .btn-solid{background:var(--cream);color:#33124D}
 .btn-solid:hover{background:#fff}
 .btn-accent{background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff}
@@ -116,247 +115,32 @@ p{margin:0}
 .btn-line:hover{border-color:var(--cream);background:rgba(255,243,214,.1)}
 .kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;display:inline-flex;align-items:center;gap:10px;background:rgba(255,182,46,.1);border:1px solid rgba(255,182,46,.35);padding:6px 12px;border-radius:999px}
 .kicker:before{content:"★";color:var(--gold);font-size:12px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#FF2E3E;display:inline-block;animation:pulse 1.6s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.badge-live{display:inline-flex;align-items:center;gap:6px;background:#FF2E3E;color:#fff;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.08em;padding:5px 10px;border-radius:999px;box-shadow:0 0 14px rgba(255,46,62,.55)}
-.badge{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);background:#1B0D33}
-/* NAV */
-nav{position:sticky;top:0;z-index:60;background:rgba(21,10,38,.9);border-bottom:2px solid rgba(255,182,46,.5)}
-.nav-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:14px}
-.logo{font-family:"Baloo 2";font-weight:800;font-size:23px;letter-spacing:0;display:inline-flex;align-items:center}
-.logo i{font-style:normal;color:var(--gold)}
-.logo-wheel{width:27px;height:27px;margin-right:8px;flex-shrink:0;display:block}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes spinRev{to{transform:rotate(-360deg)}}
-.navlinks{display:none;gap:24px;flex-wrap:wrap;row-gap:6px;flex-wrap:wrap;row-gap:6px;font-size:13.5px;font-weight:700;color:var(--muted)}
-.navlinks a:hover{color:var(--gold)}
-@media(min-width:900px){.navlinks{display:flex}}
-/* TICKER */
-.ticker{border-bottom:1px solid var(--line2);background:repeating-linear-gradient(-45deg,#2A0E3F 0 22px,#33124D 22px 44px);overflow:hidden;white-space:nowrap}
-.ticker-track{display:inline-flex;gap:0;padding:9px 0;animation:tick 28s linear infinite;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted)}
-.ticker-track span{padding:0 22px;border-right:1px dashed rgba(255,182,46,.4)}
-.ticker-track b{color:var(--gold)}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* SKY DECOR — bunting, ferris wheel, lights */
-.hero{position:relative}
-.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.hero .wrap{position:relative;z-index:1}
-.bunting{position:absolute;top:-4px;left:-2%;width:104%;height:58px;animation:sway 7s ease-in-out infinite;transform-origin:50% 0}
-.bunting.b2{top:28px;height:42px;opacity:.5;animation-delay:-3.2s}
-@keyframes sway{0%,100%{transform:rotate(.55deg)}50%{transform:rotate(-.55deg)}}
-.wheel{position:absolute;top:10px;right:-58px;width:min(350px,58vw);opacity:.95}
-@media(max-width:700px){.wheel{width:185px;right:-72px;opacity:.45}}
-.wheel .bulb{animation:twinkle 1.8s ease-in-out infinite}
-.wheel .bulb.b2{animation-delay:-.9s}
-@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
-.gond-in{transform-box:fill-box;transform-origin:50% 0;animation:spinRev 46s linear infinite}
-.lights{height:24px;background-image:radial-gradient(circle at 10px 15px,#FFE9A8 3px,rgba(255,217,122,.45) 6px,transparent 8px),linear-gradient(180deg,transparent 6px,rgba(255,243,214,.25) 6px,rgba(255,243,214,.25) 7px,transparent 7px);background-size:36px 24px,100% 24px;background-repeat:repeat-x,no-repeat;animation:lightsGlow 2.6s ease-in-out infinite}
-@keyframes lightsGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
-/* HERO */
-.hero{padding:120px 0 0}
-@media(max-width:700px){.hero{padding-top:104px}}
-.hero-top{display:grid;gap:28px}
-@media(min-width:980px){.hero-top{grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}}
-.hero h1{font-size:clamp(46px,7.5vw,86px);font-weight:800}
-.hero h1 .stroke{color:transparent;-webkit-text-stroke:1.5px #FFF3D6}
-.hero h1 .hl{color:var(--gold);text-shadow:0 0 26px rgba(255,182,46,.45)}
-.hero-sub{font-size:17px;color:var(--muted);margin-top:18px;max-width:540px;font-weight:600}
-.hero-sub strong{color:#fff}
-.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:0;margin-top:28px;border:2px dashed rgba(255,182,46,.45);border-radius:14px;overflow:hidden}
-.hero-meta div{flex:1;min-width:110px;padding:14px 16px;border-right:1px dashed rgba(255,182,46,.3);background:rgba(34,18,67,.85)}
-.hero-meta div:last-child{border-right:0}
-.hero-meta b{display:block;font-family:"Baloo 2";font-size:23px;font-weight:800;line-height:1;color:var(--cream)}
-.hero-meta small{color:var(--dim);font-size:11.5px;font-family:"JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase}
-/* FEATURED EVENT — THE TICKET */
-.feat{border:2px solid var(--line2);border-radius:18px;overflow:hidden;background:linear-gradient(165deg,#2E1A52,#1D0F36);position:relative;box-shadow:0 30px 60px -25px rgba(0,0,0,.7),0 0 0 1px rgba(255,182,46,.12);transition:transform .25s}
-.feat:hover{transform:translateY(-3px) rotate(-.3deg)}
-.feat-visual{height:190px;position:relative;background:radial-gradient(120% 140% at 15% 0%,rgba(255,122,41,.4) 0%,transparent 55%),radial-gradient(100% 120% at 90% 20%,rgba(255,46,99,.35) 0%,transparent 55%),linear-gradient(150deg,#2A1749,#150A26);padding:18px;display:flex;flex-direction:column;justify-content:space-between;border-bottom:3px dashed rgba(255,243,214,.4)}
-.feat-visual .crowd{font-family:"Baloo 2";font-weight:800;font-size:52px;line-height:.92;letter-spacing:0;opacity:.97;text-shadow:0 4px 0 rgba(0,0,0,.3)}
-.admit{position:absolute;right:10px;top:62%;transform:translateY(-50%) rotate(90deg);font-family:"JetBrains Mono",monospace;font-size:8.5px;letter-spacing:.24em;color:rgba(255,243,214,.5);white-space:nowrap}
-.feat-body{padding:20px;position:relative}
-.feat-body h3{font-size:24px}
-.feat-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,182,46,.35);border:1px dashed rgba(255,182,46,.5);border-radius:10px;overflow:hidden;margin:16px 0}
-.feat-stats div{background:#180C2E;padding:11px 12px}
-.feat-stats b{display:block;font-family:"Baloo 2";font-size:18px;color:var(--gold)}
-.feat-stats small{color:var(--dim);font-size:11px;font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
-.progress-line{height:8px;background:#2A1749;border-radius:99px;overflow:hidden}
-.progress-line i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--gold) 0 10px,#FF8A1F 10px 20px);background-size:28px 100%;animation:barber 1.2s linear infinite}
-@keyframes barber{to{background-position:28px 0}}
-.barcode{height:32px;margin-top:16px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,243,214,.85) 0 2px,transparent 2px 5px,rgba(255,243,214,.85) 5px 6px,transparent 6px 11px,rgba(255,243,214,.85) 11px 14px,transparent 14px 17px);opacity:.5}
-.stamp{position:absolute;top:-64px;right:14px;z-index:5;border:3px solid var(--green);color:#7CF2A8;font-family:"Baloo 2";font-weight:800;letter-spacing:.08em;padding:6px 14px;border-radius:10px;background:rgba(10,30,16,.5);transform:rotate(-11deg) scale(1.8);transform-origin:100% 50%;opacity:0;pointer-events:none}
-.stamp.on{animation:stampIn .38s cubic-bezier(.2,1.6,.4,1) forwards}
-@keyframes stampIn{to{transform:rotate(-11deg) scale(1);opacity:1}}
-/* AWNING STRIP */
-.event-visual:before,.clip-visual:before,.feat-visual:before{content:"";position:absolute;top:0;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,var(--red) 0 16px,var(--cream) 16px 32px);opacity:.92;z-index:2;border-bottom:2px solid rgba(0,0,0,.25)}
-/* SECTIONS */
-section{padding:68px 0}
-.sec-head{margin-bottom:32px;max-width:720px}
-.sec-head h2{margin-top:14px}
-.sec-head p{color:var(--muted);margin-top:12px;font-size:16px;font-weight:600}
-/* EVENTS */
-.events{display:grid;gap:16px}
-@media(min-width:900px){.events{grid-template-columns:repeat(3,1fr)}}
-.event{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
-.event:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 22px 44px -20px rgba(255,77,94,.4)}
-.event-visual{height:150px;padding:16px;padding-top:22px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.ev1{background:radial-gradient(110% 130% at 10% 0%,rgba(255,122,41,.45),transparent 60%),linear-gradient(140deg,#2E1A52,#150A26)}
-.ev2{background:radial-gradient(110% 130% at 90% 0%,rgba(255,46,99,.4),transparent 60%),linear-gradient(140deg,#1D2B52,#150A26)}
-.ev3{background:radial-gradient(110% 130% at 50% 0%,rgba(139,92,255,.4),transparent 65%),linear-gradient(140deg,#123B2A,#150A26)}
-.event-visual .big{font-family:"Baloo 2";font-weight:800;font-size:34px;line-height:.95;text-shadow:0 3px 0 rgba(0,0,0,.3)}
-.event-body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
-.event-body p{color:var(--muted);font-size:14px;font-weight:600}
-.ev-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
-.ev-meta div{background:#180C2E;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.ev-meta b{display:block;font-size:15px;font-family:"Baloo 2";color:var(--cream)}
-.ev-meta small{color:var(--dim);font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
-/* STORY / TIMELINE AT EVENT */
-.split{display:grid;gap:28px}
-@media(min-width:960px){.split{grid-template-columns:1fr 1fr;gap:44px;align-items:start}}
-.moment{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-bottom:1px dashed rgba(255,182,46,.25)}
-.moment:first-child{padding-top:0}
-.moment .time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold);font-weight:700;padding-top:3px}
-.moment p{color:var(--muted);font-size:14.5px;margin-top:5px;font-weight:600}
-.vs{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:22px;box-shadow:0 24px 48px -24px rgba(0,0,0,.65)}
-.vs-row{padding:16px 0;border-bottom:1px solid var(--line)}
-.vs-row:last-child{border-bottom:0}
-.bar{height:10px;background:#2A1749;border-radius:99px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;border-radius:99px}
-.toggle-row{display:inline-flex;gap:4px;background:#150A26;border:1px solid var(--line);border-radius:999px;padding:4px}
-.toggle-row button{border:0;background:transparent;color:var(--muted);padding:9px 15px;border-radius:999px;font-weight:800;cursor:pointer;min-height:40px;font-family:"Baloo 2";font-size:13.5px;transition:.15s}
-.toggle-row button.active{background:var(--gold);color:#33124D}
-.big-num{font-family:"Baloo 2";font-weight:800;font-size:44px;line-height:1;color:var(--cream)}
-/* PHONE */
-.demo-wrap{display:grid;gap:30px}
-@media(min-width:980px){.demo-wrap{grid-template-columns:1fr 370px;align-items:start}}
-.phone{width:100%;max-width:360px;margin:0 auto;background:#180C2E;border:3px solid var(--line2);border-radius:34px;overflow:hidden;box-shadow:0 34px 64px -28px rgba(0,0,0,.75)}
-.phone-top{padding:15px 18px 11px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);background:repeating-linear-gradient(-45deg,#241243 0 14px,#2A1749 14px 28px)}
-.phone-screen{min-height:470px;padding:16px}
-.screen{display:none}.screen.active{display:block}
-.reel-card{background:linear-gradient(165deg,#3A1450,#1D0F36 60%);border:1px solid var(--line2);border-radius:16px;padding:16px;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{font-size:12px;padding:6px 11px;border-radius:99px;background:#241243;border:1px solid var(--line2);font-weight:700}
-.chip.active{background:var(--gold);color:#33124D;border-color:var(--gold)}
-.bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#150A26}
-.bottom-nav button{background:none;border:0;color:var(--dim);padding:10px 2px 12px;font-size:11px;font-weight:800;cursor:pointer;min-height:56px;font-family:Nunito}
-.bottom-nav button.active{color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.stat{background:#241243;border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center}
-.stat b{display:block;font-size:17px;font-family:"Baloo 2";color:var(--cream)}
-.stat small{color:var(--dim);font-size:11px}
-.mini-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
-.mini-card p{color:var(--muted);font-size:13.5px;margin-top:5px;font-weight:600}
-ul.tick{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
-ul.tick li{padding-left:22px;position:relative;font-size:14px;color:#EDE4FF;font-weight:600}
-ul.tick li:before{content:"★";position:absolute;left:0;color:var(--gold);font-size:12px;top:2px}
-.feat-list{display:grid;gap:0;border-top:1px solid var(--line)}
-.feat-item{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
-.feat-item .n{font-family:"JetBrains Mono",monospace;color:var(--gold);font-weight:700;font-size:13px;padding-top:2px}
-.feat-item p{color:var(--muted);font-size:14.5px;margin-top:4px;font-weight:600}
-/* CALC — PRIZE BOOTH */
-.calc{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:24px;padding-top:36px;position:relative;overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
-.calc:before{content:"";position:absolute;top:0;left:0;right:0;height:15px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,var(--cream) 18px 36px);border-bottom:2px solid rgba(0,0,0,.3)}
-label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
-input[type=number],input[type=text],input[type=email],select,textarea{width:100%;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px;font-family:Nunito;font-weight:600}
-textarea{min-height:110px;resize:vertical;line-height:1.5;font-size:14.5px}
-select{appearance:none}
-/* HINDI STUDIO */
-.hi-script{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:22px;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
-.script-line{display:grid;grid-template-columns:52px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
-.script-line:last-of-type{border-bottom:0}
-.script-line .ts{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--gold);font-weight:700;padding-top:3px}
-.script-line .line{font-size:16.5px;font-weight:700;line-height:1.45}
-.script-line .note{font-size:13px;color:var(--dim);font-weight:600;margin-top:3px}
-.clip-cards{display:grid;gap:16px;margin-top:16px}
-@media(min-width:900px){.clip-cards{grid-template-columns:repeat(3,1fr)}}
-.clip-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
-.clip-card:hover{transform:translateY(-5px) rotate(.4deg);box-shadow:0 22px 44px -20px rgba(46,211,183,.35)}
-.clip-visual{height:120px;padding:14px;padding-top:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.clip-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.clip-body p{color:var(--muted);font-size:13.5px;font-weight:600}
-.plan-out{display:grid;gap:10px;margin-top:16px}
-.plan-item{background:#180C2E;border:1px solid var(--line2);border-radius:12px;padding:14px 16px}
-.plan-item b{font-family:"Baloo 2";font-size:15.5px}
-.plan-item p{color:var(--muted);font-size:13.5px;margin-top:3px;font-weight:600}
-.plan-item .hook{color:#FFB38A;font-size:13.5px;margin-top:6px}
-.template-box{background:#180C2E;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;color:#EDE4FF;line-height:1.6;white-space:pre-wrap;font-weight:600}
-.srt-box{font-family:"JetBrains Mono",monospace;font-size:12.5px;background:#180C2E;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--muted);white-space:pre-wrap;overflow-x:auto;line-height:1.7}
-.srt-box b{color:#fff}
-input[type=range]{width:100%;accent-color:var(--gold)}
-.field{margin-bottom:16px}
-.result-box{background:#180C2E;border:1px dashed rgba(255,182,46,.55);border-radius:12px;padding:20px;text-align:left;margin-top:16px}
-.result-box .amt{font-size:44px;font-family:"Baloo 2";font-weight:800;color:var(--gold);line-height:1;text-shadow:0 0 22px rgba(255,182,46,.35)}
-.switch-row{display:flex;align-items:center;justify-content:space-between;background:#180C2E;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
-.switch-row label{margin:0;color:#fff;text-transform:none;font-family:Nunito;font-size:14px;letter-spacing:0;font-weight:700}
-.formula{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:#180C2E;border:1px dashed rgba(255,182,46,.45);border-radius:12px;padding:14px;color:var(--muted)}
-.formula b{color:var(--gold)}
-/* TODO */
-.todo-shell{border:2px solid var(--line2);border-radius:16px;background:var(--panel);overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
-.todo-head{padding:22px;border-bottom:1px solid var(--line);display:grid;gap:16px;background:linear-gradient(180deg,rgba(255,182,46,.07),transparent)}
-@media(min-width:760px){.todo-head{grid-template-columns:1fr 260px;align-items:center}}
-.todo-progress{height:10px;background:#2A1749;border-radius:99px;overflow:hidden}
-.todo-progress i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--gold) 0 10px,#FF8A1F 10px 20px);background-size:28px 100%;width:0%;transition:width .3s}
-.day{border-bottom:1px solid var(--line)}
-.day:last-child{border-bottom:0}
-.day-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 22px 6px}
-.day-head h3{font-size:20px}
-.day-head h3 span{color:var(--gold)}
-.due{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--dim)}
-.remind-btn{border:1px solid var(--line2);background:#180C2E;color:var(--muted);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;min-height:38px;font-family:Nunito;transition:.15s}
-.remind-btn:hover{border-color:var(--gold);color:var(--cream)}
-.remind-btn.on{border-color:var(--green);color:#86EFAC}
-.task-list{list-style:none;margin:0;padding:8px 22px 20px;display:grid;gap:2px}
-.task{display:flex;gap:12px;align-items:flex-start;padding:10px 10px;border-radius:10px;cursor:pointer}
-.task:hover{background:#2A1749}
-.task input{width:20px;height:20px;accent-color:var(--gold);margin-top:2px;flex-shrink:0;cursor:pointer}
-.task .t{font-size:14.5px;font-weight:700}
-.task .d{font-size:13px;color:var(--dim);font-weight:600}
-.task.done .t{color:var(--dim);text-decoration:line-through}
-.task .rem{font-size:12px;color:var(--gold);font-family:"JetBrains Mono",monospace}
-/* PRICING — PASS COUNTER */
-.prices{display:grid;gap:16px}
-@media(min-width:900px){.prices{grid-template-columns:repeat(3,1fr)}}
-.price-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:24px;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
-.price-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px -20px rgba(255,182,46,.35)}
-.price-card.hot{border:2px solid var(--gold);background:linear-gradient(180deg,rgba(255,182,46,.13),var(--panel) 45%)}
-.price{font-family:"Baloo 2";font-weight:800;font-size:36px;margin:8px 0 2px;color:var(--cream)}
-.price small{font-size:14px;color:var(--muted);font-family:Nunito;font-weight:700}
-/* SAFETY / ORG */
-.grid3{display:grid;gap:16px}
-@media(min-width:900px){.grid3{grid-template-columns:repeat(3,1fr)}}
-.plain-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:22px;transition:transform .22s}
-.plain-card:hover{transform:translateY(-3px)}
-.plain-card p{color:var(--muted);font-size:14.5px;margin-top:8px;font-weight:600}
-/* CTA */
-.cta-box{border:2px solid var(--line2);border-radius:18px;padding:38px 28px;position:relative;overflow:hidden;background:radial-gradient(90% 160% at 10% 0%,rgba(255,122,41,.28),transparent 55%),radial-gradient(80% 140% at 95% 10%,rgba(255,46,99,.25),transparent 55%),var(--panel);box-shadow:0 30px 60px -25px rgba(0,0,0,.65)}
-.cta-box:before{content:"";position:absolute;top:0;left:0;right:0;height:15px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,var(--cream) 18px 36px);border-bottom:2px solid rgba(0,0,0,.3)}
-.waitlist{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;max-width:640px}
-.waitlist input{flex:1;min-width:210px}
-footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);font-size:13.5px;font-weight:600}
-footer a:hover{color:var(--gold)}
-/* LEGAL */
-.legal-note{background:#180C2E;border:1px solid var(--line2);border-radius:12px;padding:16px 18px;color:var(--muted);font-size:14.5px;font-weight:600}
-.legal-note strong{color:#fff}
-.legal-grid{display:grid;gap:16px;margin-top:20px}
-@media(min-width:900px){.legal-grid{grid-template-columns:1fr 1fr}}
-.legal-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:24px}
-.legal-card h3{font-size:21px;line-height:1.15}
-.legal-card h3 span{color:var(--gold)}
-.legal-card .law{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-top:8px;line-height:1.5}
-.legal-card p{color:var(--muted);font-size:14.5px;margin-top:10px;font-weight:600}
-.legal-card a{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:3px;word-break:break-word}
-.grievance{background:#180C2E;border:1px solid var(--line2);border-radius:12px;padding:16px;margin-top:16px}
-.grievance p{margin-top:6px}
-.grievance p:first-child{margin-top:0}
-/* REVEAL + CONFETTI */
-
-.confetti{position:fixed;width:9px;height:14px;z-index:200;pointer-events:none;border-radius:2px}
-@media(prefers-reduced-motion:reduce){
-  .ticker-track,.live-dot,.wheel .bulb,.gond-in,.bunting,.lights,.progress-line i{animation:none!important}
-  *{transition:none!important;scroll-behavior:auto!important}
+.cta-box{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:24px;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
+.tabbar{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:24px}
+.tabbar button{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--dim);font-weight:800;font-size:14px;padding:12px 0;cursor:pointer;font-family:inherit}
+.tabbar button.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tabbar button:disabled{opacity:.5;cursor:not-allowed}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+.form-group input{width:100%;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px;font-family:Nunito;font-weight:600}
+.form-group input:focus{border-color:var(--gold);outline:none}
+.form-group input::placeholder{color:var(--dim)}
+.checkbox-group{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:13px;line-height:1.5}
+.checkbox-group input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold);flex-shrink:0}
+.checkbox-group .req{color:var(--red);margin-left:2px}
+.checkbox-group a{color:var(--gold);text-decoration:underline;font-weight:700}
+.checkbox-group a:hover{color:#fff}
+.linkrow{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+.linkrow a{color:var(--gold);text-decoration:underline;font-weight:700}
+.linkrow a:hover{color:#fff}
+.hint{font-size:13px;color:var(--dim);margin-top:10px}
+.role-grid{display:grid;gap:10px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:12px;margin:18px 0;font-weight:700}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.footer-note{font-size:12px;color:var(--dim);margin-top:18px}
+@media(max-width:560px){
+  .cta-box{padding:16px}
 }
-
-.navlinks a.active{color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:2px}
 </style>
 <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130-ia">
 </head>
@@ -384,61 +168,115 @@ footer a:hover{color:var(--gold)}
 
 
 <section id="auth" aria-label="Sign in to ReelMela"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Sign in</div><h2>One tap, and you're in.</h2><p>Sign in with Google — no password, no OTP, no app to install. Then save your profile, upload clips and get paid.</p></div>
+  <div class="sec-head" style="margin-bottom:24px">
+    <div class="kicker">Account</div>
+    <h2>One tap, and you're in.</h2>
+    <p>Sign in with Google — no password, no OTP. Or create an account with email. Your email is used only for sign-in and payout contact — never shown to other creators.</p>
+  </div>
 
-  <div class="cta-box" style="max-width:560px">
+  <div class="cta-box" id="authPanel" style="max-width:560px">
     <div id="authStatus" style="margin-bottom:16px;color:var(--muted);font-weight:700">Not signed in yet.</div>
-    <div id="googleBox">
-      <button type="button" id="googleBtn" class="btn btn-accent" style="width:100%">Continue with Google</button>
-      <p style="color:var(--muted);font-size:14px;margin:14px 0 0">One tap, same Google account you use for Gmail. We only use your name, email and photo.</p>
+
+    <!-- Mode tabs -->
+    <div class="tabbar">
+      <button id="tabSignin" class="active" type="button">Sign in</button>
+      <button id="tabSignup" type="button">Create account</button>
     </div>
-    <div id="roleStep" style="display:none">
+
+    <!-- SIGN IN MODE -->
+    <div id="modeSignin">
+      <div class="divider">or continue with Google</div>
+      <button type="button" id="googleBtn" class="btn btn-accent" style="width:100%">Continue with Google</button>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0 0">One tap, same Google account you use for Gmail.</p>
+
+      <div class="divider" style="margin:22px 0">or sign in with email</div>
+      <form id="formSignin" novalidate>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="siEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="siPassword" placeholder="••••••••" required>
+        </div>
+        <div class="linkrow">
+          <a id="forgotPwd">Forgot password?</a>
+        </div>
+        <button type="submit" id="siBtn" class="btn btn-solid" style="width:100%;margin-top:10px">Sign in</button>
+      </form>
+      <p class="hint">New to ReelMela? <a id="toSignup" style="color:var(--gold);text-decoration:underline;font-weight:700">Create account →</a></p>
+    </div>
+
+    <!-- SIGN UP MODE -->
+    <div id="modeSignup" style="display:none">
+      <div class="divider">or create with Google</div>
+      <button type="button" id="googleBtnSignup" class="btn btn-accent" style="width:100%">Continue with Google</button>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Creates your ReelMela account from your Google profile.</p>
+
+      <div class="divider" style="margin:22px 0">or create with email</div>
+      <form id="formSignup" novalidate>
+        <div class="form-group">
+          <label>Full name</label>
+          <input type="text" id="suName" placeholder="Rani Sharma" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="suEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="suPassword" placeholder="••••••••" required>
+          <span style="font-size:11px;color:var(--dim);margin-top:4px;display:block">6+ characters</span>
+        </div>
+        <div class="form-group">
+          <label>Confirm password</label>
+          <input type="password" id="suPassword2" placeholder="••••••••" required>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="suAge" required>
+          <label for="suAge">I am 18 years or older <span class="req">*</span></label>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="suDpdp">
+          <label for="suDpdp">I consent to ReelMela using my data for service improvements and marketing</label>
+          <p style="font-size:11px;color:var(--dim);margin:2px 0 0 30px">Optional — off by default. You can opt out anytime. <a href="legal.html" style="color:var(--gold);text-decoration:underline">Terms, Privacy &amp; Legal</a>.</p>
+        </div>
+        <div class="linkrow">
+          <a id="toSignin" style="color:var(--gold);text-decoration:underline;font-weight:700">Already have an account? Sign in →</a>
+        </div>
+        <button type="submit" id="suBtn" class="btn btn-solid" style="width:100%;margin-top:10px">Create account</button>
+      </form>
+    </div>
+
+    <!-- ROLE STEP (shown after new account) -->
+    <div id="roleStep" style="display:none;margin-top:18px">
       <h3 style="font-size:20px">Are you joining as a creator or an organiser?</h3>
       <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">Optional — it just takes you to the right place next. You can skip it.</p>
-      <div style="display:grid;gap:10px">
+      <div class="role-grid">
         <button type="button" id="roleCreator" class="btn btn-accent" style="width:100%">I am a creator — I want to earn from events</button>
         <button type="button" id="roleOrganiser" class="btn btn-solid" style="width:100%">I am an organiser — I want to run an event</button>
         <button type="button" id="rolePrefer" class="btn btn-line" style="width:100%">Prefer not to say</button>
       </div>
       <p style="text-align:center;margin-top:14px"><button type="button" id="roleSkip" style="background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:700;font-size:14px;padding:0">Skip for now →</button></p>
     </div>
+
     <div id="authError" role="alert" style="display:none;margin-top:18px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="authOk" style="display:none;margin-top:18px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
-    <p style="color:var(--dim);font-size:13px;margin-top:16px">After signing in you go to your welcome page — or straight to your profile if you have signed in before. Your email is used only for sign-in and payout contact — never shown to other creators.</p>
   </div>
 
+  <p class="footer-note">Official email: <a href="mailto:admin.reelmela.overc.in" style="color:var(--gold);text-decoration:underline;font-weight:700">admin.reelmela.overc.in</a> · PRO ₹199/month · Organizer ₹4,999–₹19,999/event · Sponsor ₹3,000–₹10,000</p>
 </div></section>
+
 <div class="lights" aria-hidden="true"></div>
 <footer aria-label="ReelMela footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span><strong style="color:#fff">ReelMela</strong> — Don't post alone. Founded in Harda, Madhya Pradesh.</span><span><a href="legal.html" style="color:#fff;text-decoration:underline;font-weight:700">Terms, Privacy &amp; Legal</a></span><span>Official email: <a href="mailto:vibehai414@gmail.com" style="color:#fff;text-decoration:underline">vibehai414@gmail.com</a></span><span class="mono" style="font-size:12px">PRO ₹199/month · Organizer ₹4,999–₹19,999/event · Sponsor ₹3,000–₹10,000 · Pilot ask ₹50K / 3 EVENTS</span></div></footer>
 
-
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-var ticker=document.getElementById('tickerTrack'); ticker.innerHTML+=ticker.innerHTML;
-/* CARNIVAL layer — confetti, ticket stamp, scroll reveal (visual only) */
-var carnivalReduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.pauseAnimations) s.pauseAnimations(); }); }
-/* Scroll reveal — transform-only, content is never hidden without JS */
-(function(){
-  if(carnivalReduced || !window.IntersectionObserver || !Element.prototype.animate) return;
-  var els=document.querySelectorAll('.event,.price-card,.plain-card,.clip-card,.legal-card,.feat,.calc,.vs,.moment,.hi-script,.todo-shell,.cta-box,.phone');
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(en.isIntersecting){
-        en.target.animate([{transform:'translateY(16px)'},{transform:'translateY(0px)'}],{duration:550,easing:'cubic-bezier(.2,.7,.2,1)'});
-        io.unobserve(en.target);
-      }
-    });
-  },{threshold:.1});
-  els.forEach(function(el){ io.observe(el); });
-})();
-
-</script>
-<script>
-
-/* Shared Firestore helper — project reelmela-82217 (Spark, no Blaze) */
+var ticker=document.getElementById('tickerTrack'); if(ticker) ticker.innerHTML+=ticker.innerHTML;
+/* Shared helpers */
 var firebaseConfig={
   apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
   authDomain:"reelmela-82217.firebaseapp.com",
@@ -447,117 +285,259 @@ var firebaseConfig={
   messagingSenderId:"155518655931",
   appId:"1:155518655931:web:ca918d139a2c17799c389e"
 };
-var _db=null;
 function getDb(){
-  if(_db) return _db;
   if(typeof firebase==='undefined') return null;
-  try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); _db=firebase.firestore(); }
-  catch(err){ return null; }
-  return _db;
+  try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.firestore(); }catch(e){ return null; }
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function fmtRs(n){ return '₹'+Math.round(n).toLocaleString('en-IN'); }
-function burstConfetti(x,y){
-  if(carnivalReduced) return;
-  var colors=['#FF4D5E','#FFB62E','#2ED3B7','#FF5DA2','#FFF3D6','#FF7A29'];
-  for(var i=0;i<28;i++){
-    var s=document.createElement('span'); s.className='confetti';
-    s.style.background=colors[i%colors.length]; s.style.left=x+'px'; s.style.top=y+'px';
-    document.body.appendChild(s);
-    var ang=Math.random()*Math.PI*2, v=90+Math.random()*170;
-    var dx=Math.cos(ang)*v, dy=Math.sin(ang)*v-130;
-    var anim=s.animate([
-      {transform:'translate(0,0) rotate(0deg)',opacity:1},
-      {transform:'translate('+dx+'px,'+(dy+330)+'px) rotate('+(Math.random()*560-280)+'deg)',opacity:0}
-    ],{duration:1150+Math.random()*550,easing:'cubic-bezier(.2,.7,.3,1)'});
-    (function(el,a){ a.onfinish=function(){ el.remove(); }; })(s,anim);
-  }
-}
-
-var authErr=document.getElementById('authError'), authOk=document.getElementById('authOk'), authStatus=document.getElementById('authStatus');
-function aShow(el,msg){ el.textContent=msg; el.style.display='block'; }
-function aHide(){ authErr.style.display='none'; authOk.style.display='none'; }
 function getAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
 }
-/* ROLE — asked once, right after a NEW Google sign-in. Optional: signup works
-   fine with no choice. Saved to Firestore 'profiles' (doc id = uid), same
-   pattern as profile.html: .set({...}, {merge:true}). Also kept in
-   localStorage ('reelmelaRole') so welcome.html can fall back to it. */
+
+/* UI refs */
+var authErr=document.getElementById('authError'), authOk=document.getElementById('authOk'), authStatus=document.getElementById('authStatus');
+function aShow(el,msg){ el.textContent=msg; el.style.display='block'; }
+function aHide(){ if(authErr) authErr.style.display='none'; if(authOk) authOk.style.display='none'; }
+function setBusy(btn,busy){ if(!btn) return; btn.disabled=busy; if(busy){ btn.dataset.orig=btn.textContent; btn.textContent='Working…'; } else { btn.textContent=btn.dataset.orig||btn.textContent; } }
+
+/* Auth state machine */
+var auth=getAuth();
+var navigating=false, handled=false, roleUser=null, roleDone=false;
 var ROLE_KEY='reelmelaRole';
+
 function saveRoleChoice(user, role){
   try{ localStorage.setItem(ROLE_KEY, role); }catch(e){}
-  var db=getDb(); if(!db) return;
+  var db=getDb(); if(!db){ aShow(authOk,'Role saved locally (offline).'); return; }
   db.collection('profiles').doc(user.uid).set({
     uid:user.uid, role:role, name:user.displayName||'', email:user.email||'',
     updatedAt:new Date().toISOString()
-  },{merge:true}).catch(function(){ /* role save is best-effort; signup still completes */ });
-}
-function goProfile(user){
-  var who=user.displayName||user.email||'creator';
-  authStatus.textContent='Signed in as '+who+'. Taking you to your profile…';
-  aShow(authOk,'Signed in — welcome back to ReelMela, '+who+'!');
-  setTimeout(function(){ window.location.href='profile.html'; },1200);
-}
-function goWelcome(user){
-  var who=user.displayName||user.email||'creator';
-  authStatus.textContent='Signed in as '+who+'. Taking you to your welcome page…';
-  aShow(authOk,'Signed in — welcome to ReelMela, '+who+'!');
-  setTimeout(function(){ window.location.href='welcome.html'; },1200);
-}
-/* One-tap role step, shown only after a NEW sign-in. */
-var roleUser=null, roleDone=false;
-function showRoleStep(user){
-  roleUser=user; roleDone=false;
-  document.getElementById('googleBox').style.display='none';
-  document.getElementById('roleStep').style.display='block';
-  authStatus.textContent='Signed in as '+(user.displayName||user.email||'creator')+'. One quick question — then you are in.';
+  },{merge:true}).then(function(){
+    aShow(authOk,'Welcome to ReelMela, '+(user.displayName||user.email||'creator')+'!');
+  }).catch(function(err){
+    aShow(authErr,'Signed in, but your role could not be saved. Please try again later.'+ (err&&err.message?' ':''));
+  });
 }
 function finishRole(role){
   if(roleDone) return; roleDone=true;
   if(role && roleUser) saveRoleChoice(roleUser, role);
   goWelcome(roleUser);
 }
+function goWelcome(user){
+  navigating=true;
+  var who=user.displayName||user.email||'creator';
+  authStatus.textContent='Welcome to ReelMela, '+who+'…';
+  aShow(authOk,'Welcome to ReelMela, '+who+'!');
+  setTimeout(function(){ window.location.href='welcome.html'; },900);
+}
+function goProfile(user){
+  navigating=true;
+  var who=user.displayName||user.email||'creator';
+  authStatus.textContent='Welcome back, '+who+'…';
+  aShow(authOk,'Welcome back, '+who+'!');
+  setTimeout(function(){ window.location.href='profile.html'; },900);
+}
+function showRoleStep(user){
+  roleUser=user; roleDone=false;
+  var gb=document.getElementById('googleBox'); if(gb) gb.style.display='none';
+  var rs=document.getElementById('roleStep'); if(rs) rs.style.display='block';
+  authStatus.textContent='Account created. One quick question — then you are in.';
+}
 function afterSignIn(user, isNew){
-  if(!user) return;
+  if(!user || navigating) return;
   if(isNew){ showRoleStep(user); }
   else { goProfile(user); }
 }
-var auth=getAuth();
-if(auth){
-  /* Returning visitor who is already signed in: straight to their profile.
-     The 1000ms grace lets a fresh sign-in (popup or redirect) claim the flow
-     first, so a new signup is never bounced to the profile page before the
-     role step appears. */
-  auth.onAuthStateChanged(function(u){
-    if(!u) return;
-    setTimeout(function(){
-      if(!roleUser && !roleDone) goProfile(u);
-    },1000);
-  });
-  auth.getRedirectResult().then(function(r){
-    if(r && r.user){ afterSignIn(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser); }
-  }).catch(function(){});
-  document.getElementById('googleBtn').addEventListener('click',function(){
-    aHide();
-    var provider=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).then(function(r){
-      afterSignIn(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser);
-    }).catch(function(err){
-      if(err&&err.code==='auth/popup-blocked'){ auth.signInWithRedirect(provider); return; }
-      if(err&&err.code==='auth/popup-closed-by-user'){ aShow(authErr,'You closed the sign-in window. Tap “Continue with Google” to try again.'); return; }
-      aShow(authErr,'Google sign-in failed'+(err&&err.message?' — '+err.message:'')+'. Please try again.');
-    });
-  });
-  document.getElementById('roleCreator').addEventListener('click',function(){ finishRole('creator'); });
-  document.getElementById('roleOrganiser').addEventListener('click',function(){ finishRole('organiser'); });
-  document.getElementById('rolePrefer').addEventListener('click',function(){ finishRole('prefer-not-to-say'); });
-  document.getElementById('roleSkip').addEventListener('click',function(){ finishRole(null); });
-} else {
-  aShow(authErr,'Sign-in could not load on this page. Please check your connection and refresh.');
+
+/* Friendly error messages for Firebase auth codes */
+function authErrorMsg(err){
+  if(!err) return 'Something went wrong. Please try again.';
+  var c=err.code||'', m=err.message||'';
+  var map={
+    'auth/user-not-found':'No account found with this email. Please create an account.',
+    'auth/wrong-password':'Incorrect password. Try again or reset your password.',
+    'auth/invalid-email':'Please enter a valid email address.',
+    'auth/email-already-in-use':'An account with this email already exists. Try signing in instead.',
+    'auth/weak-password':'Password is too weak. Use 6+ characters.',
+    'auth/popup-blocked':'Your browser blocked the sign-in popup. Please allow popups for this site, or try email sign-in.',
+    'auth/popup-closed-by-user':'You closed the sign-in window. Tap “Continue with Google” to try again.',
+    'auth/too-many-requests':'Too many attempts. Please wait a moment and try again.',
+    'auth/network-request-failed':'No internet connection. Check your connection and try again.',
+    'auth/user-disabled':'This account has been disabled. Contact admin.reelmela.overc.in.',
+    'auth/requires-recent-login':'Please sign in again to complete this action.'
+  };
+  if(map[c]) return map[c];
+  return 'Sign-in failed'+(m?' — '+m:'')+'. Please try again.';
+}
+function showError(msg){
+  aHide();
+  if(authErr){ authErr.textContent=msg; authErr.style.display='block'; authErr.scrollIntoView({behavior:'smooth',block:'center'}); }
 }
 
+/* Google sign-in */
+function doGoogleSignIn(){
+  aHide();
+  if(!auth){ showError('Sign-in service could not load. Please refresh.'); return; }
+  var provider=new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).then(function(r){
+    afterSignIn(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser);
+  }).catch(function(err){
+    if(err&&err.code==='auth/popup-blocked'){
+      auth.signInWithRedirect(provider).then(function(){}).catch(function(e){ showError(authErrorMsg(e)); });
+      return;
+    }
+    if(err&&err.code==='auth/popup-closed-by-user'){ showError(authErrorMsg(err)); return; }
+    showError(authErrorMsg(err));
+  });
+}
+
+/* Email/password sign in */
+function doEmailSignIn(email, password){
+  aHide();
+  if(!auth){ showError('Sign-in service could not load. Please refresh.'); return; }
+  setBusy(document.getElementById('siBtn'),true);
+  auth.signInWithEmailAndPassword(email, password).then(function(r){
+    afterSignIn(r.user, false);
+  }).catch(function(err){
+    setBusy(document.getElementById('siBtn'),false);
+    showError(authErrorMsg(err));
+  });
+}
+
+/* Email/password sign up */
+function doEmailSignUp(name, email, password, password2, age, dpdp){
+  aHide();
+  if(!auth){ showError('Sign-in service could not load. Please refresh.'); return; }
+  if(!age){ showError('Please confirm you are 18 years or older.'); return; }
+  if(password!==password2){ showError('Passwords do not match.'); return; }
+  if(password.length<6){ showError('Please use a password with 6 or more characters.'); return; }
+  var btn=document.getElementById('suBtn'); setBusy(btn,true);
+  auth.createUserWithEmailAndPassword(email, password).then(function(r){
+    var user=r.user;
+    return user.updateProfile({displayName:name}).then(function(){ return user; });
+  }).then(function(user){
+    var db=getDb();
+    if(db){
+      return db.collection('profiles').doc(user.uid).set({
+        uid:user.uid, name:name, email:email, role:'', age18:!!age, dpdp:!!dpdp,
+        createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+      },{merge:true}).then(function(){ return user; });
+    }
+    return user;
+  }).then(function(user){
+    setBusy(btn,false);
+    afterSignIn(user, true);
+  }).catch(function(err){
+    setBusy(btn,false);
+    showError(authErrorMsg(err));
+  });
+}
+
+/* Forgot password */
+function doForgot(email){
+  aHide();
+  if(!auth){ showError('Service unavailable. Please refresh.'); return; }
+  auth.sendPasswordResetEmail(email).then(function(){
+    aShow(authOk,'Password reset email sent to '+email+'. Check your inbox.');
+  }).catch(function(err){
+    showError(authErrorMsg(err));
+  });
+}
+
+/* Sign out — exposed globally so profile.html and other pages can call it */
+window.signOutReelMela=function(){
+  if(!auth) return;
+  auth.signOut().then(function(){
+    localStorage.removeItem(ROLE_KEY);
+    window.location.href='index.html';
+  }).catch(function(err){ showError(authErrorMsg(err)); });
+};
+
+/* Navigation lock — single source of truth, no double navigation */
+function finalize(user, isNew){
+  if(handled||navigating||!user) return;
+  handled=true;
+  if(isNew) showRoleStep(user);
+  else goProfile(user);
+}
+
+/* Handle redirect sign-in result FIRST (wins over onAuthStateChanged) */
+if(auth){
+  auth.getRedirectResult().then(function(r){
+    if(r && r.user){
+      finalize(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser);
+    }
+  }).catch(function(err){
+    showError('Redirect sign-in did not complete. '+authErrorMsg(err));
+  });
+
+  /* Existing session: only auto-navigate if no redirect/popup already handled */
+  auth.onAuthStateChanged(function(u){
+    if(!u || handled || navigating) return;
+    setTimeout(function(){
+      if(!handled && !navigating) finalize(u, false);
+    },700);
+  });
+} else {
+  showError('Sign-in could not load on this page. Please check your connection and refresh.');
+}
+
+/* UI wiring */
+(function(){
+  var tabSignin=document.getElementById('tabSignin'), tabSignup=document.getElementById('tabSignup');
+  var modeSignin=document.getElementById('modeSignin'), modeSignup=document.getElementById('modeSignup');
+  var toSignup=document.getElementById('toSignup'), toSignin=document.getElementById('toSignin');
+  var googleBtn=document.getElementById('googleBtn'), googleBtnSignup=document.getElementById('googleBtnSignup');
+  var siForm=document.getElementById('formSignin'), suForm=document.getElementById('formSignup');
+  var forgotPwd=document.getElementById('forgotPwd');
+
+  function showMode(signin){
+    aHide();
+    if(signin){ modeSignin.style.display='block'; modeSignup.style.display='none';
+      tabSignin.classList.add('active'); tabSignup.classList.remove('active');
+      tabSignin.setAttribute('aria-checked','true'); tabSignup.setAttribute('aria-checked','false');
+    } else { modeSignin.style.display='none'; modeSignup.style.display='block';
+      tabSignup.classList.add('active'); tabSignin.classList.remove('active');
+      tabSignup.setAttribute('aria-checked','true'); tabSignin.setAttribute('aria-checked','false'); }
+  }
+  tabSignin.addEventListener('click',function(){ showMode(true); });
+  tabSignup.addEventListener('click',function(){ showMode(false); });
+  toSignup.addEventListener('click',function(e){ e.preventDefault(); showMode(false); });
+  toSignin.addEventListener('click',function(e){ e.preventDefault(); showMode(true); });
+  googleBtn.addEventListener('click',doGoogleSignIn);
+  googleBtnSignup.addEventListener('click',doGoogleSignIn);
+  if(siForm){ siForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=document.getElementById('siEmail').value.trim();
+    var password=document.getElementById('siPassword').value;
+    if(!email||!password){ showError('Please enter your email and password.'); return; }
+    doEmailSignIn(email, password);
+  });}
+  if(suForm){ suForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('suName').value.trim();
+    var email=document.getElementById('suEmail').value.trim();
+    var password=document.getElementById('suPassword').value;
+    var password2=document.getElementById('suPassword2').value;
+    var age=document.getElementById('suAge').checked;
+    var dpdp=document.getElementById('suDpdp').checked;
+    doEmailSignUp(name, email, password, password2, age, dpdp);
+  });}
+  if(forgotPwd){ forgotPwd.addEventListener('click',function(e){
+    e.preventDefault();
+    var email=prompt('Enter your email to reset your password:');
+    if(email) doForgot(email);
+  });}
+  var roleCreator=document.getElementById('roleCreator'), roleOrganiser=document.getElementById('roleOrganiser');
+  var rolePrefer=document.getElementById('rolePrefer'), roleSkip=document.getElementById('roleSkip');
+  if(roleCreator) roleCreator.addEventListener('click',function(){ finishRole('creator'); });
+  if(roleOrganiser) roleOrganiser.addEventListener('click',function(){ finishRole('organiser'); });
+  if(rolePrefer) rolePrefer.addEventListener('click',function(){ finishRole('prefer-not-to-say'); });
+  if(roleSkip) roleSkip.addEventListener('click',function(){ finishRole(null); });
+})();
+
+/* APP SHELL — service worker (installable app, offline shell) */
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
 </script>
 
 <style>
@@ -578,11 +558,7 @@ if(auth){
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </div></nav>
 <script>
-/* APP SHELL — highlight the active tab */
 (function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();
-/* APP SHELL — service worker (installable app, offline shell) */
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
 </script>
-
 </body>
 </html>
