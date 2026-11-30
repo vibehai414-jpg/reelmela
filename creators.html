@@ -163,12 +163,12 @@
   <div class="sec-head"><div class="kicker">Join · 2 minutes</div><h2>Sign up as a creator.</h2><p>Tell us who you are and what you make. We message you on WhatsApp when the next event opens — and when an organiser wants to hire you.</p></div>
   <div class="plain-card">
     <form id="crForm" class="waitlist" onsubmit="saveCreator(event)">
-      <div class="field"><label>Your name</label><input type="text" id="crName" placeholder="e.g. Gopal Agrawal" required></div>
-      <div class="field"><label>Instagram ID</label><input type="text" id="crInsta" placeholder="@yourhandle" required></div>
-      <div class="field"><label>WhatsApp number</label><input type="tel" id="crWhats" placeholder="+91 98765 43210" required></div>
-      <div class="field"><label>Your city</label><select id="crCity"><option>Harda</option><option>Indore</option><option>Bhopal</option><option>Other</option></select></div>
-      <div class="field"><label>Creator group</label><select id="crGroup"><option value="rising">Rising creator — local &amp; new</option><option value="star">Star creator — big reach</option></select></div>
-      <div class="field"><label>What do you make? (pick all that apply)</label><div class="check-row">
+      <div class="field"><label for="crName">Your name</label><input type="text" id="crName" placeholder="e.g. Gopal Agrawal" required></div>
+      <div class="field"><label for="crInsta">Instagram ID</label><input type="text" id="crInsta" placeholder="@yourhandle" required></div>
+      <div class="field"><label for="crWhats">WhatsApp number</label><input type="tel" id="crWhats" placeholder="+91 98765 43210" required></div>
+      <div class="field"><label for="crCity">Your city</label><select id="crCity"><option>Harda</option><option>Indore</option><option>Bhopal</option><option>Other</option></select></div>
+      <div class="field"><label for="crGroup">Creator group</label><select id="crGroup"><option value="rising">Rising creator — local &amp; new</option><option value="star">Star creator — big reach</option></select></div>
+      <div class="field"><p id="crTypeLabel" style="font-weight:700;margin-bottom:8px">What do you make? (pick all that apply)</p><div class="check-row" aria-labelledby="crTypeLabel">
         <label><input type="checkbox" name="crType" value="Dance"> Dance</label>
         <label><input type="checkbox" name="crType" value="Comedy"> Comedy</label>
         <label><input type="checkbox" name="crType" value="Music"> Music</label>
@@ -178,9 +178,9 @@
         <label><input type="checkbox" name="crType" value="Vlog"> Vlog</label>
         <label><input type="checkbox" name="crType" value="Other"> Other</label>
       </div></div>
-      <div class="field"><label>Followers on Instagram</label><select id="crFollowers"><option>Under 1k</option><option>1k–10k</option><option>10k–50k</option><option>50k+</option></select></div>
-      <div class="field"><label>UPI ID for payouts (optional)</label><input type="text" id="crUpi" placeholder="e.g. yourname@okhdfcbank"></div>
-      <div class="field"><label>Interested in PRO?</label><select id="crPro"><option value="yes">Yes — tell me more</option><option value="no">No — not now</option></select></div>
+      <div class="field"><label for="crFollowers">Followers on Instagram</label><select id="crFollowers"><option>Under 1k</option><option>1k–10k</option><option>10k–50k</option><option>50k+</option></select></div>
+      <div class="field"><label for="crUpi">UPI ID for payouts (optional)</label><input type="text" id="crUpi" placeholder="e.g. yourname@okhdfcbank"></div>
+      <div class="field"><label for="crPro">Interested in PRO?</label><select id="crPro"><option value="yes">Yes — tell me more</option><option value="no">No — not now</option></select></div>
       <button type="submit" class="btn btn-accent">Join as a creator</button>
     </form>
     <div id="crOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>

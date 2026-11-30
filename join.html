@@ -163,6 +163,10 @@ function joinWaitlist(e){
     errorBox.scrollIntoView({behavior:'smooth',block:'center'});
   }
   if(!name || !contact){ showError('Please add your name and an email or WhatsApp number, then try again.'); return; }
+  var validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+  var phoneDigits=contact.replace(/\D/g,'');
+  var validPhone=/^[+\d().\s-]+$/.test(contact) && phoneDigits.length>=7 && phoneDigits.length<=15;
+  if(!validEmail && !validPhone){ showError('Enter a valid email address or phone number (7–15 digits).'); return; }
   var db=getWaitlistDb();
   if(!db){ showError('Sorry — the sign-up service could not be reached. Please check your connection and try again, or email us at vibehai414@gmail.com.'); return; }
   setBusy(true);

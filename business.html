@@ -200,7 +200,7 @@ var hireHints={
 };
 function pickGroup(g){
   hireGroup=g;
-  ['big','small','both'].forEach(function(k){ document.getElementById('grp'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('active', k===g); });
+  ['big','small','both'].forEach(function(k){ var b=document.getElementById('grp'+k.charAt(0).toUpperCase()+k.slice(1)); b.classList.toggle('active', k===g); b.setAttribute('aria-pressed',String(k===g)); });
   document.getElementById('hireHint').textContent=hireHints[g];
 }
 function sendHire(){

@@ -102,11 +102,8 @@
   <div class="sec-head"><div class="kicker">Watch</div><h2>The feed — every clip from every fest, in one swipe.</h2><p>Vertical, autoplay, mute toggle. Like and comment on clips, and every event reel carries its Earn badge and a Join Event button.</p></div>
 
   <div class="chips" role="group" aria-label="Feed filters" style="margin-bottom:18px">
-    <button type="button" class="chip" data-filter="all" style="background:var(--gold);color:#33124D">For You</button>
-    <button type="button" class="chip" data-filter="harda">Near You</button>
-    <button type="button" class="chip" data-filter="collab">Collab Reels</button>
-    <button type="button" class="chip" data-filter="aftermovie">Aftermovies</button>
-    <button type="button" class="chip" data-filter="meet">Meet</button>
+    <button type="button" class="chip" data-filter="all" aria-pressed="true" style="background:var(--gold);color:#33124D">All clips</button>
+    <button type="button" class="chip" data-filter="harda" aria-pressed="false">Harda College Fest</button>
   </div>
   <div id="feedList" class="clip-cards"><p style="color:var(--muted);font-weight:700">Loading clips…</p></div>
   <div id="feedNote" style="margin-top:18px"></div>
@@ -193,23 +190,7 @@ var feedClips=[];
 function isHiddenClip(c){ var s=String((c&&c.status)||'').toLowerCase(); return s==='hidden'||s==='rejected'; }
 function feedRender(filter){
   var list=document.getElementById('feedList'), note=document.getElementById('feedNote');
-  var items=feedClips.filter(function(c){
-    if(filter==='harda') return c.event==='Harda College Fest';
-    if(filter==='collab') return true;
-    if(filter==='aftermovie'){ return false; }
-    if(filter==='meet'){ return false; }
-    return true;
-  });
-  if(filter==='aftermovie'){
-    list.innerHTML='';
-    note.innerHTML='<div class="plain-card"><h3>Aftermovies live here too</h3><p style="color:var(--muted)">The Harda College Fest aftermovie is cooking in the engine. <a href="aftermovie.html" style="color:#fff;text-decoration:underline">Check its status →</a></p></div>';
-    return;
-  }
-  if(filter==='meet'){
-    list.innerHTML='';
-    note.innerHTML='<div class="plain-card"><h3>Meet lives in the feed</h3><p style="color:var(--muted)">Creators who opted into Mela Meet show up here. <a href="meet.html" style="color:#fff;text-decoration:underline">Open Mela Meet →</a></p></div>';
-    return;
-  }
+  var items=feedClips.filter(function(c){ return filter!=='harda' || c.event==='Harda College Fest'; });
   note.innerHTML='';
   if(!items.length){
     list.innerHTML='<div class="plain-card"><h3>No clips here yet</h3><p style="color:var(--muted)">Be the first — <a href="upload.html" style="color:#fff;text-decoration:underline">upload a 15–30 sec clip</a> and it shows up in this feed.</p></div>';
@@ -272,8 +253,8 @@ function feedRender(filter){
 }
 document.querySelectorAll('.chip').forEach(function(ch){
   ch.addEventListener('click',function(){
-    document.querySelectorAll('.chip').forEach(function(c){ c.style.background=''; c.style.color=''; });
-    ch.style.background='var(--gold)'; ch.style.color='#33124D';
+    document.querySelectorAll('.chip').forEach(function(c){ c.style.background=''; c.style.color=''; c.setAttribute('aria-pressed','false'); });
+    ch.style.background='var(--gold)'; ch.style.color='#33124D'; ch.setAttribute('aria-pressed','true');
     feedRender(ch.getAttribute('data-filter'));
   });
 });
@@ -283,7 +264,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
   if(!db){ list.innerHTML='<div class="plain-card"><h3>Feed could not load</h3><p style="color:var(--muted)">Please check your connection and refresh.</p></div>'; return; }
   var done=false;
   var emptyHtml='<div class="plain-card"><h3>No clips here yet</h3><p style="color:var(--muted)">Be the first — <a href="upload.html" style="color:#fff;text-decoration:underline">upload a 15–30 sec clip</a> and it shows up in this feed.</p></div>';
-  var timer=setTimeout(function(){ if(!done){ done=true; list.innerHTML=emptyHtml; } },3000);
+  var timer=setTimeout(function(){ if(!done){ list.innerHTML='<div class="plain-card" role="status"><h3>Still loading clips…</h3><p style="color:var(--muted)">This is taking longer than usual. You can keep waiting or refresh to try again.</p></div>'; } },8000);
   db.collection('clips').orderBy('createdAt','desc').limit(50).get().then(function(snap){
     if(done) return; done=true; clearTimeout(timer);
     feedClips=[];

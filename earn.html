@@ -212,11 +212,14 @@
 function syncRange(numId, rangeId){ document.getElementById(numId).value=document.getElementById(rangeId).value; }
 function fmt(n){ return '₹'+Math.round(n).toLocaleString('en-IN'); }
 function calc(){
-  var pool=parseFloat(document.getElementById('pool').value)||0;
-  var total=parseFloat(document.getElementById('totalV').value)||1;
-  var yours=parseFloat(document.getElementById('yourV').value)||0;
+  var poolInput=document.getElementById('pool'), totalInput=document.getElementById('totalV'), yoursInput=document.getElementById('yourV');
+  var pool=Number(poolInput.value), total=Number(totalInput.value), yours=Number(yoursInput.value);
   var pro=document.getElementById('proBoost').checked;
-  if(total<=0) total=1; if(yours>total) yours=total;
+  var invalid=!Number.isFinite(pool)||!Number.isFinite(total)||!Number.isFinite(yours)||pool<0||total<=0||yours<0;
+  var amount=document.getElementById('earnAmt'), metaEl=document.getElementById('earnMeta');
+  [poolInput,totalInput,yoursInput].forEach(function(el){ el.setAttribute('aria-invalid',String(!el.checkValidity())); });
+  if(invalid){ amount.textContent='—'; metaEl.textContent='Enter a pool of ₹0 or more, positive total views, and your views of 0 or more.'; return; }
+  if(yours>total) yours=total;
   var share=yours/total;
   var cap=pool*0.30;
   var raw=share*pool*(pro?1.5:1);

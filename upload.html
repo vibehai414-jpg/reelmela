@@ -116,14 +116,14 @@
       <div style="margin-top:14px">
         <p id="upClipLbl" style="font-weight:800">Your clip — 15–30 seconds, mp4 / mov / webm, max 100 MB</p>
         <div class="up-pick" role="group" aria-labelledby="upClipLbl">
-          <label class="btn btn-accent up-pick-btn" for="upRecord"><span aria-hidden="true">&#127909;</span> Record a clip</label>
-          <label class="btn btn-line up-pick-btn" for="upFile"><span aria-hidden="true">&#128444;</span> Choose from gallery</label>
+          <button type="button" class="btn btn-accent up-pick-btn" aria-controls="upRecord" onclick="document.getElementById('upRecord').click()"><span aria-hidden="true">&#127909;</span> Record a clip</button>
+          <button type="button" class="btn btn-line up-pick-btn" aria-controls="upFile" onclick="document.getElementById('upFile').click()"><span aria-hidden="true">&#128444;</span> Choose from gallery</button>
         </div>
         <input type="file" id="upRecord" class="up-file-input" accept="video/*" capture="environment" tabindex="-1" aria-hidden="true">
         <input type="file" id="upFile" class="up-file-input" accept="video/*" aria-label="Choose a video from your gallery">
         <p style="color:var(--dim);font-size:13px;margin-top:8px;font-weight:600">Record a new 15–30 sec clip with your camera, or pick one you already filmed at the event. <span lang="hi">गैलरी से वीडियो चुनें।</span></p>
       </div>
-      <style>.up-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.up-pick-btn{width:100%;padding:12px 10px;min-height:52px;text-transform:none;letter-spacing:0;font-family:"Baloo 2",sans-serif;font-size:15px;color:#fff;margin:0}@media(max-width:480px){.up-pick{grid-template-columns:1fr}}.up-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}#upFile:focus-visible+*,.up-pick-btn:focus-within{outline:2px solid var(--gold)}</style>
+      <style>.up-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.up-pick-btn{width:100%;padding:12px 10px;min-height:52px;text-transform:none;letter-spacing:0;font-family:"Baloo 2",sans-serif;font-size:15px;color:#fff;margin:0;cursor:pointer}.up-pick-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:480px){.up-pick{grid-template-columns:1fr}}.up-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}</style>
       <video id="upPreview" controls preload="metadata" style="display:none;max-width:100%;border-radius:12px;margin-top:14px"></video>
       <p id="upMeta" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
       <button type="submit" id="upSubmit" class="btn btn-accent" style="margin-top:14px">Upload my clip</button>

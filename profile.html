@@ -99,13 +99,13 @@
   <div class="cta-box">
     <div id="profGate" style="margin-bottom:16px;color:var(--muted);font-weight:700">Checking sign-in…</div>
     <form id="profForm" class="waitlist" onsubmit="saveProfile(event)" style="display:none">
-      <div class="field"><label>Your name</label><input type="text" id="pfName" placeholder="Your name" required></div>
-      <div class="field"><label>Photo</label><input type="file" id="pfPhoto" accept="image/*"></div>
+      <div class="field"><label for="pfName">Your name</label><input type="text" id="pfName" placeholder="Your name" required></div>
+      <div class="field"><label for="pfPhoto">Photo</label><input type="file" id="pfPhoto" accept="image/*"></div>
       <p id="pfPhotoMeta" style="color:var(--dim);font-size:13px"></p>
       <img id="pfPreview" alt="" style="display:none;max-width:160px;border-radius:12px;margin-top:8px">
-      <div class="field"><label>Instagram ID (hidden until a Meet match)</label><input type="text" id="pfInsta" placeholder="@yourhandle"></div>
-      <div class="field"><label>City</label><input type="text" id="pfCity" placeholder="Harda / Indore / Bhopal"></div>
-      <div class="field"><label>I am a</label><select id="pfRole"><option value="creator">Creator — I earn from events</option><option value="organiser">Organiser — I run events</option><option value="prefer-not-to-say">Prefer not to say</option></select></div>
+      <div class="field"><label for="pfInsta">Instagram ID (hidden until a Meet match)</label><input type="text" id="pfInsta" placeholder="@yourhandle"></div>
+      <div class="field"><label for="pfCity">City</label><input type="text" id="pfCity" placeholder="Harda / Indore / Bhopal"></div>
+      <div class="field"><label for="pfRole">I am a</label><select id="pfRole"><option value="creator">Creator — I earn from events</option><option value="organiser">Organiser — I run events</option><option value="prefer-not-to-say">Prefer not to say</option></select></div>
       <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:6px 0 16px"><input type="checkbox" id="pfMeet" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>Mela Meet opt-in (18+ only) — show my profile to other opted-in creators. Off by default; my Instagram ID is revealed only after a mutual like.</span></label>
       <button type="submit" class="btn btn-accent" id="pfSave">Save my profile</button>
     </form>
@@ -201,7 +201,7 @@ function burstConfetti(x,y){
 }
 
 var CL_CLOUD='gmppxw8j', CL_PRESET='reelmela-clips';
-var profUser=null, profPhotoUrl='';
+var profUser=null, profPhotoUrl='', profAdminBlocked=false, profPhotoUpload=null;
 function pErr(msg){ var e=document.getElementById('profError'); e.textContent=msg; e.style.display='block'; e.scrollIntoView({behavior:'smooth',block:'center'}); }
 function pOk(msg){ var e=document.getElementById('profOk'); e.textContent=msg; e.style.display='block'; }
 function getAuth2(){
@@ -213,16 +213,15 @@ function loadProfile(){
   var gate=document.getElementById('profGate'), form=document.getElementById('profForm');
   if(!pauth){ gate.textContent='Sign-in could not load. Please refresh and try again.'; return; }
   pauth.onAuthStateChanged(function(u){
+    form.style.display='none'; profAdminBlocked=false; profUser=u||null;
     if(!u){ gate.innerHTML='You are not signed in yet. <a href="auth.html" style="color:#fff;text-decoration:underline">Sign in first →</a>'; return; }
     profUser=u;
-    gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Fill in your profile below.';
-    form.style.display='block';
+    gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Checking your account…';
     loadInbox(u);
-    var db=getDb(); if(!db) return;
+    var db=getDb(); if(!db){ form.style.display='block'; gate.textContent='Signed in, but profile service could not connect. You can fill in your details and try saving again.'; return; }
     db.collection('profiles').doc(u.uid).get().then(function(d){
-      if(!d.exists) return;
-      var v=d.data()||{};
-      if(v.adminBlocked===true){ gate.innerHTML='Signed in as '+esc(u.displayName||u.email||u.phoneNumber||'creator')+'. <span style="color:#FFB3B8">Your account is blocked by ReelMela — uploads, events and Mela Meet are switched off. Write to vibehai414@gmail.com if this is a mistake.</span>'; }
+      var v=d.exists?(d.data()||{}):{};
+      if(v.adminBlocked===true){ profAdminBlocked=true; gate.innerHTML='Signed in as '+esc(u.displayName||u.email||u.phoneNumber||'creator')+'. <span style="color:#FFB3B8">Your account is blocked by ReelMela — uploads, events and Mela Meet are switched off. Write to vibehai414@gmail.com if this is a mistake.</span>'; return; }
       if(v.name) document.getElementById('pfName').value=v.name;
       if(v.instagramId) document.getElementById('pfInsta').value=v.instagramId;
       if(v.city) document.getElementById('pfCity').value=v.city;
@@ -230,25 +229,33 @@ function loadProfile(){
       else { try{ var r=localStorage.getItem('reelmelaRole'); if(r) document.getElementById('pfRole').value=r; }catch(e){} }
       if(v.meetOptIn) document.getElementById('pfMeet').checked=true;
       if(v.photoUrl){ profPhotoUrl=v.photoUrl; var im=document.getElementById('pfPreview'); im.src=v.photoUrl; im.style.display='block'; }
-    }).catch(function(){});
+      form.style.display='block'; gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Your profile is ready to edit.';
+    }).catch(function(){ form.style.display='block'; gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Profile details could not load; you can still update them.'; });
   });
 }
 document.getElementById('pfPhoto').addEventListener('change',function(){
-  var f=this.files[0]; if(!f) return;
-  if(f.size>5*1024*1024){ pErr('That photo is over 5 MB. Please pick a smaller one.'); this.value=''; return; }
+  var input=this, f=input.files[0]; if(!f) return;
+  if(f.size>5*1024*1024){ pErr('That photo is over 5 MB. Please pick a smaller one.'); input.value=''; return; }
+  var saveBtn=document.getElementById('pfSave');
+  input.disabled=true; saveBtn.disabled=true; saveBtn.textContent='Uploading photo…';
   document.getElementById('pfPhotoMeta').textContent=f.name+' · '+(f.size/1024).toFixed(0)+' KB · uploading…';
   var fd=new FormData(); fd.append('file',f); fd.append('upload_preset',CL_PRESET); fd.append('folder','reelmela-profiles');
-  fetch('https://api.cloudinary.com/v1_1/'+CL_CLOUD+'/image/upload',{method:'POST',body:fd}).then(function(r){ return r.json(); }).then(function(res){
-    if(!res.secure_url){ pErr('Photo upload failed. Please try again.'); return; }
+  profPhotoUpload=fetch('https://api.cloudinary.com/v1_1/'+CL_CLOUD+'/image/upload',{method:'POST',body:fd}).then(function(r){ if(!r.ok) throw new Error('upload'); return r.json(); }).then(function(res){
+    if(!res.secure_url) throw new Error('upload');
     profPhotoUrl=res.secure_url;
     var im=document.getElementById('pfPreview'); im.src=res.secure_url; im.style.display='block';
     document.getElementById('pfPhotoMeta').textContent='Photo uploaded.';
-  }).catch(function(){ pErr('Photo upload failed — please check your connection and try again.'); });
+    return true;
+  }).catch(function(){ pErr('Photo upload failed — please check your connection and try again.'); input.value=''; return false; }).then(function(){
+    profPhotoUpload=null; input.disabled=false; saveBtn.disabled=false; saveBtn.textContent='Save my profile';
+  });
 });
 function saveProfile(e){
   e.preventDefault();
   document.getElementById('profError').style.display='none'; document.getElementById('profOk').style.display='none';
   if(!profUser){ pErr('Please sign in first (auth.html), then save your profile.'); return; }
+  if(profAdminBlocked){ pErr('Your account is blocked by ReelMela. Contact support if you think this is a mistake.'); return; }
+  if(profPhotoUpload){ pErr('Please wait for the photo upload to finish before saving.'); return; }
   var name=document.getElementById('pfName').value.trim();
   var insta=document.getElementById('pfInsta').value.trim();
   var city=document.getElementById('pfCity').value.trim();

@@ -98,19 +98,12 @@
 
   <div class="cta-box">
     <h3 style="margin-top:0">Cooking status — Harda College Fest</h3>
-    <div class="progress-line" style="margin:16px 0"><div class="bar" id="amBar" style="width:40%"></div></div>
-    <ol style="color:var(--muted);font-weight:700;line-height:2">
-      <li>✓ Clips in — collected at the event</li>
-      <li>✓ Ranked by verified views — best moments first</li>
-      <li>● Stitching with transitions — in progress</li>
-      <li>○ Royalty-free music</li>
-      <li>○ Ready to watch</li>
-    </ol>
-    <p style="color:var(--dim);font-size:13.5px">The engine plugs in on Day 6 (Colab + MoviePy). Until the first render lands, this screen tracks the steps.</p>
+    <p id="amStatus" role="status" aria-live="polite" style="color:var(--muted);margin-top:12px">Checking whether a published aftermovie is available…</p>
+    <p style="color:var(--dim);font-size:13.5px">Live render progress is not available yet. This page will show the video once a render has been published.</p>
   </div>
   <div class="plain-card" style="margin-top:20px" id="amPlayerCard">
     <h3>Aftermovie player</h3>
-    <p id="amPlayerNote" style="color:var(--muted)">No aftermovie video yet — the first render has not been published for Harda College Fest.</p>
+    <p id="amPlayerNote" role="status" aria-live="polite" style="color:var(--muted)">No aftermovie video yet — checking for a published render.</p>
     <video id="amPlayer" controls playsinline style="display:none;width:100%;border-radius:12px;background:#000"></video>
     <p style="margin-top:12px">Your aftermovie is edited from the best clips of the event — ranked by verified views.</p>
   </div>
@@ -193,16 +186,19 @@ function burstConfetti(x,y){
 }
 
 (function(){
-  var db=getDb(); if(!db) return;
+  var status=document.getElementById('amStatus'), note=document.getElementById('amPlayerNote');
+  var db=getDb();
+  if(!db){ status.textContent='The aftermovie status could not be checked. Please refresh to try again.'; note.textContent='Could not connect to the aftermovie service.'; return; }
   db.collection('events').where('name','==','Harda College Fest').limit(1).get().then(function(snap){
-    if(snap.empty) return;
+    if(snap.empty){ status.textContent='No event record or published aftermovie is available yet.'; note.textContent='No aftermovie has been published for Harda College Fest yet.'; return; }
     var v=snap.docs[0].data()||{};
     if(v.aftermovieUrl){
       var p=document.getElementById('amPlayer'); p.src=v.aftermovieUrl; p.style.display='block';
-      document.getElementById('amPlayerNote').textContent='The Harda College Fest aftermovie is ready — free to watch.';
-      document.getElementById('amBar').style.width='100%';
-    }
-  }).catch(function(){});
+      status.textContent='Aftermovie published — ready to watch.';
+      note.textContent='The Harda College Fest aftermovie is ready — free to watch.';
+    } else { status.textContent='No aftermovie has been published yet. Check back later.'; note.textContent='The first render has not been published for Harda College Fest.'; }
+  }).catch(function(){ status.textContent='The aftermovie status could not be checked. Please refresh to try again.'; note.textContent='Could not load aftermovie details. Please check your connection and refresh.'; });
+  document.getElementById('amPlayer').addEventListener('error',function(){ note.textContent='The video could not be played. Please check your connection or try again later.'; });
 })();
 
 </script>
