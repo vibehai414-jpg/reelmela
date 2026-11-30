@@ -56,3 +56,51 @@
 .btn[disabled]{opacity:.6;cursor:progress}
 #recaptcha-box{min-height:0}
 .acct input,.acct select,.acct button{font-family:Nunito,system-ui,sans-serif}
+
+/* ---- v2 (Nov 30 2026): focused, mobile-first sign-in / sign-up ---- */
+body[data-acct] .nav-signin,body[data-acct] .nav-cta{display:none!important}
+.acct-main{min-height:calc(100vh - 160px)}
+.acct{padding:22px 0 18px}
+.acct .wrap{max-width:440px}
+.acct-card{padding:34px 20px 22px}
+@media(min-width:520px){.acct-card{padding:40px 30px 28px}}
+.acct-brand{text-align:center;margin:4px 0 22px}
+.acct-mark{width:60px;height:60px;display:block;margin:0 auto 10px}
+.acct-mark .lw-spin{transform-box:view-box;transform-origin:20px 16px;animation:spin 22s linear infinite}
+@media(prefers-reduced-motion:reduce){.acct-mark .lw-spin{animation:none}}
+.acct-brand h1{font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(25px,7vw,30px);line-height:1.15;margin:0;color:var(--text)}
+.acct-brand h1 i{font-style:normal;color:var(--gold)}
+.acct-brand p{color:var(--muted);font-size:14.5px;font-weight:600;margin:6px 0 0}
+.btn-google{min-height:54px;font-size:16px;gap:10px}
+.btn-google svg{width:22px;height:22px}
+.or{margin:18px 0 14px;font-size:11.5px}
+.alt-methods{display:grid;gap:10px}
+.btn-alt{width:100%;min-height:50px;justify-content:flex-start;gap:12px;padding:12px 18px;background:rgba(255,243,214,.05);border:1.5px solid var(--line2);color:var(--text);font-family:Nunito,system-ui,sans-serif;font-weight:800;font-size:15px;border-radius:999px}
+.btn-alt:hover{border-color:var(--gold);background:rgba(255,182,46,.08)}
+.btn-alt .alt-ic{width:22px;text-align:center;font-size:17px;line-height:1}
+.btn-alt small{margin-left:auto;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(255,182,46,.45);border-radius:999px;padding:3px 8px}
+.acct label{font-size:12.5px}
+.label-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.label-row label{margin:0}
+.acct input[type=password],.acct input[type=tel]{font-family:Nunito,system-ui,sans-serif}
+.acct input::placeholder{font-family:Nunito,system-ui,sans-serif;color:#7E6BA8}
+.link-sm{font-size:13px;font-weight:700;padding:8px 2px;min-height:40px;text-decoration:none;color:var(--gold)}
+.link-sm:hover{text-decoration:underline}
+.row-center{display:flex;justify-content:center;margin-top:10px}
+.fine-c{text-align:center;margin:12px 0 0;font-size:12px}
+#acctForm .btn-block,#emailForm .btn-block,#phoneForm .btn-block{margin-top:4px}
+.btn .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex-shrink:0}
+.btn[aria-busy=true]{opacity:.85;cursor:progress}
+.msg{font-size:14px;line-height:1.45}
+#finishNote{margin:0 0 16px}
+/* bottom links: one quiet line under the card, then a small centred legal row */
+.acct-alt{margin-top:16px;font-size:13.5px;font-weight:600;color:var(--dim)}
+.acct-alt a{min-height:40px;font-weight:800;text-decoration:none;margin-left:4px}
+.acct-alt a:hover{text-decoration:underline}
+.acct-foot{padding:10px 16px calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:var(--dim)}
+.acct-foot nav{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:14px}
+.acct-foot nav a{color:var(--dim);font-weight:700;text-decoration:none;padding:8px 0;white-space:nowrap}
+.acct-foot nav a+a:before{content:"\00B7";color:#6B5894;margin-right:14px}
+.acct-foot nav a:hover{color:var(--text)}
+.acct-foot p{margin:2px 0 0;font-size:11.5px;color:#7E6BA8}
+.acct:has(#stepSignedIn:not([hidden])) .acct-alt{display:none}

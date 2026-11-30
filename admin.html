@@ -950,6 +950,7 @@ auth.onAuthStateChanged(function (user) {
   var email = (user.email || '').toLowerCase();
   if (email === ADMIN_EMAIL) {
     document.getElementById('adminEmail').textContent = user.email;
+    document.getElementById('setPwUser').value = user.email || '';
     show(adminView);
     var h = (location.hash || '').slice(1);
     selectTab(ORDER.indexOf(h) >= 0 ? h : 'events');
