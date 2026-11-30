@@ -239,6 +239,11 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
   <div id="adminView" style="display:none">
     <div class="topbar">
       <p class="dim" style="font-size:13px">Signed in as <strong style="color:#fff" id="adminEmail"></strong></p>
+      <form id="setPwForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center">
+        <input id="newAdmPw" type="password" autocomplete="new-password" placeholder="Set login password (8+ chars)" minlength="8" required style="min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px;flex:1;min-width:180px">
+        <button class="btn btn-line" type="submit" id="setPwBtn">Save password</button>
+        <span class="dim" id="setPwMsg" style="font-size:13px;width:100%"></span>
+      </form>
       <div class="row" style="margin-top:0">
         <button class="btn btn-line btn-sm" id="refreshAllBtn" type="button">Refresh all</button>
         <button class="btn btn-line btn-sm" id="signOutBtn" type="button">Sign out</button>
@@ -912,6 +917,16 @@ document.getElementById('adminEmailForm').addEventListener('submit', function (e
       : c === 'auth/operation-not-allowed' ? 'Email sign-in is not enabled in Firebase yet.'
       : 'Sign-in failed' + (c ? ' (' + c + ')' : '') + '.';
   });
+});
+document.getElementById('setPwForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var u = auth.currentUser, msg = document.getElementById('setPwMsg'), pw = document.getElementById('newAdmPw').value;
+  if (!u) return;
+  msg.textContent = 'Saving…';
+  var hasPw = (u.providerData || []).some(function (p) { return p.providerId === 'password'; });
+  var job = hasPw ? u.updatePassword(pw) : u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw));
+  job.then(function () { msg.textContent = 'Password saved. You can now sign in with email + password.'; document.getElementById('newAdmPw').value=''; })
+    .catch(function (err) { var c = err && err.code || ''; msg.textContent = c === 'auth/requires-recent-login' ? 'Sign out, sign in again with Google, then retry.' : c === 'auth/weak-password' ? 'Use at least 8 characters.' : 'Could not save' + (c ? ' (' + c + ')' : '') + '.'; });
 });
 function doSignOut() { auth.signOut(); }
 document.getElementById('signOutBtn').addEventListener('click', doSignOut);
