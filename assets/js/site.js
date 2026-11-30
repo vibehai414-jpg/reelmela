@@ -78,6 +78,55 @@
     }
   }
 
+  /* UNREAD MESSAGES DOT — on pages that already load Firebase Auth + Firestore,
+     count "Messages from ReelMela" (messages where to == uid or to == 'all')
+     the signed-in user has not read yet, and put a small dot on the Profile /
+     account links and the Menu button. Silent if anything fails. */
+  (function () {
+    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) return;
+    var auth, db;
+    try {
+      if (!firebase.apps.length) firebase.initializeApp({
+        apiKey: 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M', authDomain: 'reelmela-82217.firebaseapp.com',
+        projectId: 'reelmela-82217', storageBucket: 'reelmela-82217.firebasestorage.app',
+        messagingSenderId: '155518655931', appId: '1:155518655931:web:ca918d139a2c17799c389e'
+      });
+      auth = firebase.auth(); db = firebase.firestore();
+    } catch (e) { return; }
+    var st = document.createElement('style');
+    st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
+    document.head.appendChild(st);
+    function mark(n) {
+      document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
+      if (!n) return;
+      var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
+      document.querySelectorAll('.nav-signin, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
+        var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
+        el.appendChild(d);
+      });
+    }
+    var uid = null;
+    function check() {
+      if (!uid) { mark(0); return; }
+      var me = uid;
+      Promise.all([
+        db.collection('messages').where('to', '==', me).get(),
+        db.collection('messages').where('to', '==', 'all').get()
+      ]).then(function (res) {
+        if (me !== uid) return;
+        var n = 0, seen = {};
+        res.forEach(function (snap) { snap.forEach(function (doc) {
+          if (seen[doc.id]) return; seen[doc.id] = 1;
+          var r = (doc.data() || {}).readBy || [];
+          if (r.indexOf(me) < 0) n++;
+        }); });
+        mark(n);
+      }).catch(function () {});
+    }
+    auth.onAuthStateChanged(function (u) { uid = u ? u.uid : null; check(); });
+    window.addEventListener('reelmela:messages-read', check);
+  })();
+
   /* Service worker (installable app, offline shell) */
   if ('serviceWorker' in navigator) {
     try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}

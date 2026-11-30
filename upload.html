@@ -102,6 +102,7 @@
       <p style="margin:10px 0 0;font-size:14px;font-weight:700"><a href="auth.html" style="color:var(--gold);text-decoration:underline;display:inline-flex;min-height:44px;align-items:center">Use email or mobile number instead</a> · <a href="signup.html" style="color:var(--gold);text-decoration:underline;display:inline-flex;min-height:44px;align-items:center">Create account</a></p>
     </div>
     <p id="upSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="upWho"></b> · <button type="button" id="upSignOut" class="btn btn-line" style="padding:4px 10px;font-size:13px">Sign out</button></p>
+<div id="upBlocked" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:12px;font-weight:700;max-width:640px">Your account is blocked by ReelMela, so you can't upload clips. If you think this is a mistake, write to <a href="mailto:vibehai414@gmail.com" style="color:#fff;text-decoration:underline">vibehai414@gmail.com</a>.</div>
     <form id="upForm" novalidate>
       <label style="display:block;font-weight:800;margin-top:6px">Event
         <select id="upEvent" style="margin-top:6px"><option selected>Harda College Fest</option><option>Indore Garba Night</option><option>Bhopal Music Fest</option></select>
@@ -206,7 +207,17 @@ function getClipDb(){
 }
 /* UPLOAD SIGN-IN GATE — Google only (same pattern as events.html).
    Uploads are blocked until signed in, and the clip save carries the uid. */
-var upUser=null;
+var upUser=null, upIsBlocked=false;
+/* Admin block (profiles/{uid}.adminBlocked, set in admin.html) stops uploads for that account. */
+function upCheckBlocked(){
+  var note=document.getElementById('upBlocked'); if(note) note.style.display='none';
+  if(!upUser) return;
+  var db=getClipDb(); if(!db) return;
+  db.collection('profiles').doc(upUser.uid).get().then(function(d){
+    upIsBlocked=!!(d.exists && (d.data()||{}).adminBlocked===true);
+    if(upIsBlocked){ if(note) note.style.display='block'; var f=document.getElementById('upForm'); if(f) f.style.display='none'; }
+  }).catch(function(){});
+}
 function getUpAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{
@@ -243,7 +254,7 @@ function setUpGate(){
   }
   var so=document.getElementById('upSignOut');
   if(so && auth){ so.addEventListener('click',function(){ auth.signOut(); }); }
-  if(auth){ auth.onAuthStateChanged(function(u){ upUser=u||null; setUpGate(); }); }
+  if(auth){ auth.onAuthStateChanged(function(u){ upUser=u||null; upIsBlocked=false; setUpGate(); upCheckBlocked(); }); }
   else { setUpGate(); }
 })();
 var upForm=document.getElementById('upForm'), upFile=document.getElementById('upFile'),
@@ -306,6 +317,7 @@ upFile.addEventListener('change',function(){
 upForm.addEventListener('submit',function(e){
   e.preventDefault(); upClear(); upSuccess.style.display='none'; upDeleted.style.display='none';
   if(!upUser){ upShowError('Please sign in first — only signed-in creators can upload clips.'); return; }
+  if(upIsBlocked){ upShowError('Your account is blocked by ReelMela, so you can\'t upload clips.'); return; }
   var file=upFile.files[0];
   var name=document.getElementById('upName').value.trim();
   var insta=document.getElementById('upInsta').value.trim();
@@ -378,10 +390,10 @@ document.getElementById('upDelete').addEventListener('click',function(){
 function loadClipCounts(){
   var db=getClipDb(); if(!db) return;
   db.collection('clips').where('event','==','Harda College Fest').get().then(function(snap){
-    var names={};
-    snap.forEach(function(d){ var n=(d.data().creatorName||'').trim().toLowerCase(); if(n) names[n]=1; });
+    var names={}, shown=0;
+    snap.forEach(function(d){ var v=d.data()||{}, st=String(v.status||'').toLowerCase(); if(st==='hidden'||st==='rejected') return; shown++; var n=(v.creatorName||'').trim().toLowerCase(); if(n) names[n]=1; });
     var c=document.getElementById('upClips'), cr=document.getElementById('upCreators');
-    if(c) c.textContent=snap.size; if(cr) cr.textContent=Object.keys(names).length;
+    if(c) c.textContent=shown; if(cr) cr.textContent=Object.keys(names).length;
   }).catch(function(){ /* keep published totals */ });
 }
 loadClipCounts();
@@ -393,7 +405,7 @@ loadClipCounts();
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 <script src="/assets/chatbot.js?v=20261130"></script>
 </body>

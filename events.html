@@ -235,10 +235,10 @@ function getEvDb(){
 (function(){
   var db=getEvDb(); if(!db) return;
   db.collection('clips').where('event','==','Harda College Fest').get().then(function(snap){
-    var names={};
-    snap.forEach(function(d){ var n=(d.data().creatorName||'').trim().toLowerCase(); if(n) names[n]=1; });
-    var map={evClips:snap.size, evCreators:Object.keys(names).length,
-             cardClips:snap.size, cardCreators:Object.keys(names).length};
+    var names={}, shown=0;
+    snap.forEach(function(d){ var v=d.data()||{}, st=String(v.status||'').toLowerCase(); if(st==='hidden'||st==='rejected') return; shown++; var n=(v.creatorName||'').trim().toLowerCase(); if(n) names[n]=1; });
+    var map={evClips:shown, evCreators:Object.keys(names).length,
+             cardClips:shown, cardCreators:Object.keys(names).length};
     Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=map[id]; });
   }).catch(function(){ /* keep published totals */ });
 })();
@@ -324,6 +324,7 @@ function createEvent(e){
   var ok=document.getElementById('evOk'), err=document.getElementById('evErr');
   ok.style.display='none'; err.style.display='none';
   if(!evUser){ err.textContent='Please sign in with Google first — only signed-in organisers can create events.'; err.style.display='block'; return; }
+  if(evBlocked){ err.textContent='Your account is blocked by ReelMela, so you can\'t create events. Write to vibehai414@gmail.com if this is a mistake.'; err.style.display='block'; return; }
   var orgName=document.getElementById('evOrgName').value.trim();
   var orgEmail=document.getElementById('evOrgEmail').value.trim();
   var v={name:document.getElementById('evName').value.trim(),date:document.getElementById('evDate').value.trim(),
@@ -351,7 +352,7 @@ loadEvents();
    comes from the user's own profile doc (owner-only read), falling back to the
    'reelmelaRole' value saved at signup. New events save as PENDING — the admin
    approves them in admin.html before they appear on the public list. */
-var evUser=null, evRole=null;
+var evUser=null, evRole=null, evBlocked=false; /* evBlocked: admin block from profiles/{uid}.adminBlocked */
 function getEvAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
@@ -365,6 +366,7 @@ function loadEvRole(){
   var ls=null; try{ ls=localStorage.getItem('reelmelaRole'); }catch(e){}
   var db=getDb(); if(!db||!evUser) return Promise.resolve(ls);
   return db.collection('profiles').doc(evUser.uid).get().then(function(d){
+    evBlocked=!!(d.exists && (d.data()||{}).adminBlocked===true);
     if(d.exists && (d.data()||{}).role) return d.data().role;
     return ls;
   }).catch(function(){ return ls; });
@@ -474,7 +476,7 @@ refreshRatings();
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 <script src="/assets/chatbot.js?v=20261130"></script>
 </body>

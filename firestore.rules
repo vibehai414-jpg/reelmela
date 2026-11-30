@@ -1,0 +1,165 @@
+rules_version = '2';
+
+// ReelMela — Firestore security rules (project reelmela-82217).
+// Publish: Firebase console → Firestore Database → Rules → paste this file → Publish.
+// This file is NOT deployed automatically from the repo.
+//
+// Admin = the account signed in as agrawalgopal777@gmail.com (email/password or
+// Google). The admin can read and write every collection (catch-all at the end).
+//
+// Moderation fields only the admin can set:
+//   events.status (other than PENDING on create), clips.status, comments.status,
+//   creators.status, payoutPosts.status, withdrawals.status/paidAt/rejectedAt,
+//   reports.status, profiles.adminBlocked.
+// Note: profiles.blocked is each user's own Mela Meet block list (array of names,
+// written by meet.html), so the admin block uses profiles.adminBlocked instead.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "agrawalgopal777@gmail.com";
+    }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function data() { return request.resource.data; }
+    function noKeys(keys) { return !data().keys().hasAny(keys); }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function onlyChanged(keys) {
+      return data().diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    // A signed-in user the admin has not blocked.
+    function notBlocked() {
+      return signedIn() && (
+        !exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        || get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('adminBlocked', false) != true
+      );
+    }
+
+    // ---------- events (events.html create, public list, admin approval) ----------
+    match /events/{id} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && data().status == 'PENDING'
+        && data().organiser.uid == request.auth.uid
+        && str(data().name, 200);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- clips (upload.html, feed.html) ----------
+    match /clips/{id} {
+      allow read: if true;
+      allow create: if notBlocked()
+        && data().uid == request.auth.uid
+        && noKeys(['status'])
+        && str(data().videoUrl, 1000);
+      // The uploader can delete their own clip right after upload (upload.html "Delete").
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+    }
+
+    // ---------- comments (feed.html — posted without sign-in today) ----------
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if noKeys(['status'])
+        && str(data().text, 1000) && data().text.size() > 0
+        && str(data().name, 100)
+        && str(data().clipId, 200);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- likes (feed.html — anonymous like counter) ----------
+    match /likes/{id} {
+      allow read: if true;
+      allow create: if str(data().clipId, 200);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- eventRatings (events.html, index.html — anonymous) ----------
+    match /eventRatings/{id} {
+      allow read: if true;
+      allow create: if data().rating is number && data().rating >= 1 && data().rating <= 5
+        && str(data().event, 200);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- waitlist (join.html — no sign-in) ----------
+    match /waitlist/{id} {
+      allow create: if str(data().name, 200) && str(data().email, 200);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- creators applications (creators.html — no sign-in today) ----------
+    // Private (WhatsApp, UPI): only the admin reads them.
+    match /creators/{id} {
+      allow create: if noKeys(['status']) && str(data().name, 200);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- withdrawals (wallet.html — no sign-in today) ----------
+    // Private (UPI): only the admin reads them. New requests must be 'requested'.
+    match /withdrawals/{id} {
+      allow create: if data().status == 'requested'
+        && noKeys(['paidAt', 'rejectedAt'])
+        && data().amount is number && data().amount >= 100
+        && str(data().upiId, 200);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- payoutPosts (earn.html, leaderboard.html, wallet.html) ----------
+    match /payoutPosts/{id} {
+      allow read: if true;
+      allow create: if noKeys(['status'])
+        && str(data().creatorName, 200) && str(data().postUrl, 1000);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- reports (meet.html) ----------
+    match /reports/{id} {
+      allow create: if signedIn() && data().reporter == request.auth.uid && noKeys(['status']);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- profiles/{uid} (account.js, profile.html, welcome.html, meet.html, events.html) ----------
+    match /profiles/{uid} {
+      // Your own profile; Mela Meet lists opted-in profiles (query: meetOptIn == true).
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin() || (signedIn() && resource.data.meetOptIn == true);
+      // Owner writes, but can never set or change the admin block.
+      allow create: if isOwner(uid)
+        && noKeys(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt']);
+      allow update: if isOwner(uid)
+        && !data().diff(resource.data).affectedKeys().hasAny(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt']);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ---------- meetLikes (meet.html) ----------
+    match /meetLikes/{id} {
+      allow create: if notBlocked() && data().liker == request.auth.uid;
+      allow read: if signedIn()
+        && (resource.data.liker == request.auth.uid || resource.data.liked == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- messages (admin.html sends; profile.html inbox, site.js unread dot) ----------
+    // { to: uid | 'all', from: 'admin', title, text, createdAt, readBy: [] }
+    match /messages/{id} {
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.to == request.auth.uid || resource.data.to == 'all'));
+      // A user may only add their own uid to readBy (arrayUnion), nothing else.
+      allow update: if signedIn()
+        && (resource.data.to == request.auth.uid || resource.data.to == 'all')
+        && onlyChanged(['readBy'])
+        && data().readBy.hasAll(resource.data.readBy)
+        && data().readBy.toSet().difference(resource.data.readBy.toSet()).hasOnly([request.auth.uid]);
+      allow create, delete: if isAdmin();
+    }
+
+    // ---------- admin: full access to everything ----------
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

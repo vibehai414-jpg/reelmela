@@ -14,11 +14,13 @@
   };
   if(!firebase.apps.length) firebase.initializeApp(cfg);
   // Show loading state while checking auth
+  var authKnown=false;
   document.addEventListener('DOMContentLoaded',function(){
     var body=document.body;
-    if(body) body.style.visibility='hidden';
+    if(body && !authKnown) body.style.visibility='hidden';
   });
   firebase.auth().onAuthStateChanged(function(user){
+    authKnown=true;
     var body=document.body;
     if(!user){
       // Not signed in — show the admin sign-in card on this page
@@ -49,8 +51,8 @@
 <meta name="apple-mobile-web-app-title" content="ReelMela">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130w">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="ReelMela admin — waitlist.">
-<title>Admin — Waitlist | ReelMela</title>
+<meta name="description" content="ReelMela admin dashboard.">
+<title>Admin dashboard | ReelMela</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -125,6 +127,66 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
   .menu-close{display:block;position:absolute;top:16px;right:16px;background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer;padding:8px;min-height:44px;min-width:44px;line-height:1}
 }
 @media(min-width:900px){.menu-close{display:none}}
+
+/* ADMIN DASHBOARD */
+.wrap{max-width:1100px}
+.hi{color:var(--gold);font-weight:700;font-size:.62em}
+h3{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.15}
+.inp{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px;font-family:inherit;width:100%}
+textarea.inp{resize:vertical;min-height:110px}
+.btn-sm{min-height:40px;padding:8px 16px;font-size:14px}
+.btn-xs{min-height:38px;padding:7px 13px;font-size:13.5px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.btn-ok{background:linear-gradient(180deg,#3ED97A,#1FA85A);color:#0B1E12}
+.btn-bad{background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.6);color:#FFB3B8}
+.btn[disabled]{opacity:.55;cursor:wait}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:26px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 6px;margin-top:12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;position:sticky;top:66px;z-index:40;background:linear-gradient(180deg,#150A26 80%,rgba(21,10,38,0))}
+.tabs button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line2);background:var(--panel);color:var(--muted);font-weight:800;font-size:14px;cursor:pointer;font-family:Nunito,sans-serif}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#FFC93C,#FF9F1C);color:#33124D;border-color:#FFC93C}
+.badge{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:11.5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,182,46,.16);color:var(--gold)}
+.badge.hot{background:#E83E8C;color:#fff}
+.tabs button[aria-selected=true] .badge{background:#33124D;color:#FFC93C}
+.tabs button[aria-selected=true] .badge.hot{background:#E83E8C;color:#fff}
+.legend{font-size:12px;margin-top:4px}
+.panel{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:20px;margin-top:14px}
+.panel[hidden]{display:none}
+.phead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.phead h2{font-size:26px}
+.sum{font-size:14px;margin-top:4px}
+.subh{font-size:17px;color:var(--cream);margin-top:22px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:#180C2E;overflow-wrap:anywhere}
+.item h3{font-size:18px}
+.item .meta{color:var(--muted);font-size:13.5px;margin-top:4px;font-weight:600}
+.item .body{font-size:14.5px;margin-top:6px}
+.item .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.item .msg{font-size:13px;font-weight:700;margin-top:8px}
+.item .msg.bad{color:#FFB3B8}
+.item .msg.good{color:#86EFAC}
+.pill{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);vertical-align:middle;margin-left:6px}
+.pill.green{color:#86EFAC;border-color:#1E4D2E;background:#0F2416}
+.pill.red{color:#FFB3B8;border-color:#5B1F24;background:#2A0E12}
+.pill.gold{color:#FFD97A;border-color:rgba(255,182,46,.5);background:rgba(255,182,46,.1)}
+.pill.pink{color:#FFC1DC;border-color:rgba(232,62,140,.6);background:rgba(232,62,140,.14)}
+.grid{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:1080px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:9/12;max-height:340px;border-radius:10px;overflow:hidden;background:#0E0619;border:1px solid var(--line);margin-bottom:10px;cursor:pointer;padding:0}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .play{position:absolute;inset:auto auto 10px 10px;background:rgba(21,10,38,.85);color:#FFC93C;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.filters button{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.filters button.on{border-color:var(--gold);color:var(--gold);background:rgba(255,182,46,.1)}
+.compose{display:grid;gap:12px;margin-top:16px;max-width:640px}
+.compose label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
+.ok{color:#86EFAC;font-weight:700;font-size:14px}
+.err[hidden]{display:none}
+.empty{color:var(--muted);font-weight:600;margin-top:14px}
+.choice{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nav-user{display:none!important}
+h1 .hi{display:block;font-size:.5em;margin-top:6px}
+@media(min-width:900px){.tabs{flex-wrap:wrap;overflow:visible}}
+@media(max-width:420px){.panel{padding:16px 14px}.phead h2{font-size:23px}.item{padding:12px}}
+
 /* B2-FIX: sign-in link in appbar */
 .appbar a.signin-tab{margin-top:auto}
 </style>
@@ -143,20 +205,20 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
   <a href="index.html" class="btn btn-line" style="min-height:42px;padding:9px 18px">Back to site</a>
 </div></nav>
 
-<section aria-label="Admin waitlist"><div class="wrap">
+<section aria-label="Admin dashboard"><div class="wrap">
   <div class="kicker">Admin only</div>
-  <h1 style="margin-top:14px">Waitlist</h1>
-  <p class="muted" style="margin-top:10px;max-width:560px">Everyone who joined the ReelMela waiting list. Only you can see this page — it is not linked anywhere on the site.</p>
+  <h1 style="margin-top:14px">Admin dashboard <span class="hi">नियंत्रण कक्ष</span></h1>
+  <p class="muted" style="margin-top:10px;max-width:620px">Approve or deny everything people send to ReelMela, and message users. Only you can see this page — it is not linked anywhere on the site.</p>
 
   <div class="card" id="signedOut" style="display:none">
     <h2>Sign in to view</h2>
     <p class="muted" style="margin-top:6px">Admin sign-in with email and password.</p>
     <form id="adminEmailForm" style="display:grid;gap:10px;margin-top:14px;max-width:360px" autocomplete="on">
       <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Email
-        <input id="admEmail" type="email" autocomplete="username" required style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px">
+        <input id="admEmail" type="email" autocomplete="username" required class="inp">
       </label>
       <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Password
-        <input id="admPass" type="password" autocomplete="current-password" required style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px">
+        <input id="admPass" type="password" autocomplete="current-password" required class="inp">
       </label>
       <button class="btn btn-accent" id="admEmailBtn" type="submit">Sign in</button>
     </form>
@@ -174,50 +236,148 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
     </div>
   </div>
 
-  <div class="card" id="adminView" style="display:none">
-    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start">
-      <div>
-        <div class="count" id="wlCount">–</div>
-        <p class="muted" style="margin-top:4px">people on the waitlist</p>
-      </div>
-      <div style="text-align:right">
-        <p class="dim" style="font-size:13px">Signed in as<br><strong style="color:#fff" id="adminEmail"></strong></p>
-        <div class="row" style="justify-content:flex-end;margin-top:10px">
-          <button class="btn btn-line" id="refreshBtn" type="button" style="min-height:42px;padding:9px 18px">Refresh</button>
-          <button class="btn btn-line" id="signOutBtn" type="button" style="min-height:42px;padding:9px 18px">Sign out</button>
-        </div>
+  <div id="adminView" style="display:none">
+    <div class="topbar">
+      <p class="dim" style="font-size:13px">Signed in as <strong style="color:#fff" id="adminEmail"></strong></p>
+      <div class="row" style="margin-top:0">
+        <button class="btn btn-line btn-sm" id="refreshAllBtn" type="button">Refresh all</button>
+        <button class="btn btn-line btn-sm" id="signOutBtn" type="button">Sign out</button>
       </div>
     </div>
-    <div id="wlList"></div>
-    <div class="err" id="wlError" style="display:none"></div>
-    <div class="note">New sign-ups appear here as soon as someone joins. Entries are newest first.</div>
-  </div>
 
-  <div class="card" id="pendingCard" style="margin-top:22px">
-    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start">
-      <div>
-        <div class="count" id="evPendCount">–</div>
-        <p class="muted" style="margin-top:4px">events waiting for approval</p>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn btn-line" id="refreshEvBtn" type="button" style="min-height:42px;padding:9px 18px">Refresh events</button>
-      </div>
+    <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs">
+      <button type="button" role="tab" data-tab="events" aria-selected="true">Events <i class="badge" data-badge="events">–</i></button>
+      <button type="button" role="tab" data-tab="clips">Clips <i class="badge" data-badge="clips">–</i></button>
+      <button type="button" role="tab" data-tab="comments">Comments <i class="badge" data-badge="comments">–</i></button>
+      <button type="button" role="tab" data-tab="creators">Creators <i class="badge" data-badge="creators">–</i></button>
+      <button type="button" role="tab" data-tab="withdrawals">Withdrawals <i class="badge" data-badge="withdrawals">–</i></button>
+      <button type="button" role="tab" data-tab="payoutPosts">Payout posts <i class="badge" data-badge="payoutPosts">–</i></button>
+      <button type="button" role="tab" data-tab="reports">Reports <i class="badge" data-badge="reports">–</i></button>
+      <button type="button" role="tab" data-tab="users">Users <i class="badge" data-badge="users">–</i></button>
+      <button type="button" role="tab" data-tab="messages">Messages <i class="badge" data-badge="messages">–</i></button>
+      <button type="button" role="tab" data-tab="waitlist">Waitlist <i class="badge" data-badge="waitlist">–</i></button>
     </div>
-    <div id="evQueue"></div>
-    <div class="err" id="evQueueError" style="display:none"></div>
-    <div class="note">Only you approve events. Approve sends an event live on the public list; Reject hides it for good. Creator signups need no approval — only events wait here.</div>
+    <p class="dim legend">Badge = items waiting for you (pink) or total (gold).</p>
+
+    <!-- EVENTS -->
+    <div class="panel" data-panel="events">
+      <div class="phead"><div><h2>Events <span class="hi">· इवेंट</span></h2><p class="muted sum" data-sum="events"></p></div><button class="btn btn-line btn-sm" data-refresh="events" type="button">Refresh</button></div>
+      <div class="err" data-err="events" hidden></div>
+      <h3 class="subh">Waiting for approval</h3>
+      <div data-list="eventsPending"></div>
+      <h3 class="subh">All events</h3>
+      <div data-list="events"></div>
+      <div class="note">Approve sends an event live on the public list (status Upcoming). The public Events page shows only Upcoming and Live events; Pending, Ended and Rejected stay hidden there.</div>
+    </div>
+
+    <!-- CLIPS -->
+    <div class="panel" data-panel="clips" hidden>
+      <div class="phead"><div><h2>Clips (reels) <span class="hi">· रील</span></h2><p class="muted sum" data-sum="clips"></p></div><button class="btn btn-line btn-sm" data-refresh="clips" type="button">Refresh</button></div>
+      <div class="err" data-err="clips" hidden></div>
+      <div class="filters" data-filters="clips">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="hidden">Hidden</button>
+      </div>
+      <div data-list="clips" class="grid"></div>
+      <div class="note">Hidden clips disappear from the public Feed and from clip counts. Clips with no status yet (“New”) still show publicly until you hide them.</div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div class="panel" data-panel="comments" hidden>
+      <div class="phead"><div><h2>Comments <span class="hi">· टिप्पणी</span></h2><p class="muted sum" data-sum="comments"></p></div><button class="btn btn-line btn-sm" data-refresh="comments" type="button">Refresh</button></div>
+      <div class="err" data-err="comments" hidden></div>
+      <div data-list="comments"></div>
+    </div>
+
+    <!-- CREATORS -->
+    <div class="panel" data-panel="creators" hidden>
+      <div class="phead"><div><h2>Creator applications <span class="hi">· क्रिएटर</span></h2><p class="muted sum" data-sum="creators"></p></div><button class="btn btn-line btn-sm" data-refresh="creators" type="button">Refresh</button></div>
+      <div class="err" data-err="creators" hidden></div>
+      <div class="filters" data-filters="creators">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="rejected">Rejected</button>
+      </div>
+      <div data-list="creators"></div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div class="panel" data-panel="withdrawals" hidden>
+      <div class="phead"><div><h2>Withdrawals <span class="hi">· भुगतान</span></h2><p class="muted sum" data-sum="withdrawals"></p></div><button class="btn btn-line btn-sm" data-refresh="withdrawals" type="button">Refresh</button></div>
+      <div class="err" data-err="withdrawals" hidden></div>
+      <div class="filters" data-filters="withdrawals">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="requested">Requested</button><button type="button" data-f="paid">Paid</button><button type="button" data-f="rejected">Rejected</button>
+      </div>
+      <div data-list="withdrawals"></div>
+      <div class="note">“Mark paid” only records the payment here — send the money yourself by UPI first.</div>
+    </div>
+
+    <!-- PAYOUT POSTS -->
+    <div class="panel" data-panel="payoutPosts" hidden>
+      <div class="phead"><div><h2>Payout posts <span class="hi">· व्यूज़</span></h2><p class="muted sum" data-sum="payoutPosts"></p></div><button class="btn btn-line btn-sm" data-refresh="payoutPosts" type="button">Refresh</button></div>
+      <div class="err" data-err="payoutPosts" hidden></div>
+      <div class="filters" data-filters="payoutPosts">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="rejected">Rejected</button>
+      </div>
+      <div data-list="payoutPosts"></div>
+      <div class="note">Rejected posts stop counting on Earn, Leaderboard and Wallet. New posts still count until you reject them.</div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="panel" data-panel="reports" hidden>
+      <div class="phead"><div><h2>Reports <span class="hi">· शिकायत</span></h2><p class="muted sum" data-sum="reports"></p></div><button class="btn btn-line btn-sm" data-refresh="reports" type="button">Refresh</button></div>
+      <div class="err" data-err="reports" hidden></div>
+      <div class="filters" data-filters="reports">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="open">Open</button><button type="button" data-f="resolved">Resolved</button><button type="button" data-f="dismissed">Dismissed</button>
+      </div>
+      <div data-list="reports"></div>
+    </div>
+
+    <!-- USERS -->
+    <div class="panel" data-panel="users" hidden>
+      <div class="phead"><div><h2>Users <span class="hi">· यूज़र</span></h2><p class="muted sum" data-sum="users"></p></div><button class="btn btn-line btn-sm" data-refresh="users" type="button">Refresh</button></div>
+      <div class="err" data-err="users" hidden></div>
+      <input type="search" id="userSearch" class="inp" placeholder="Search name, email, phone, Instagram, city…" aria-label="Search users" style="margin-top:14px;width:100%">
+      <div data-list="users"></div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="panel" data-panel="messages" hidden>
+      <div class="phead"><div><h2>Messages <span class="hi">· संदेश</span></h2><p class="muted sum" data-sum="messages"></p></div><button class="btn btn-line btn-sm" data-refresh="messages" type="button">Refresh</button></div>
+      <div class="err" data-err="messages" hidden></div>
+      <form id="msgForm" class="compose">
+        <label>To
+          <select id="msgTo" class="inp"><option value="all">All users (सभी)</option></select>
+        </label>
+        <label>Title
+          <input id="msgTitle" class="inp" maxlength="120" required placeholder="e.g. Harda College Fest pool is open">
+        </label>
+        <label>Message
+          <textarea id="msgText" class="inp" rows="4" maxlength="2000" required placeholder="Write your message…"></textarea>
+        </label>
+        <div class="row" style="margin-top:4px"><button class="btn btn-accent" id="msgSend" type="submit">Send message</button><span class="ok" id="msgOk" hidden></span></div>
+      </form>
+      <h3 class="subh">Sent</h3>
+      <div data-list="messages"></div>
+      <div class="note">Users see these in “Messages from ReelMela” on their Profile page, with an unread dot on the Profile link.</div>
+    </div>
+
+    <!-- WAITLIST -->
+    <div class="panel" data-panel="waitlist" hidden>
+      <div class="phead"><div><h2>Waitlist <span class="hi">· प्रतीक्षा</span></h2><p class="muted sum" data-sum="waitlist"></p></div><button class="btn btn-line btn-sm" data-refresh="waitlist" type="button">Refresh</button></div>
+      <div class="err" data-err="waitlist" hidden></div>
+      <div data-list="waitlist"></div>
+    </div>
   </div>
 </div></section>
 
-<footer><div class="wrap"><span><strong style="color:#fff">ReelMela</strong> — admin page. Not linked anywhere on the site.</span></div></footer>
+<footer><div class="wrap"><span><strong style="color:#fff">ReelMela</strong> — admin dashboard. Not linked anywhere on the site.</span></div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ADMIN — waitlist viewer. Only the admin email below may read the waitlist;
-   the Firestore rule enforces this server-side. This page is not linked
-   anywhere on the site and is excluded from search engines. */
+/* ADMIN DASHBOARD — only ADMIN_EMAIL may use it; the Firestore rules in
+   /firestore.rules enforce the same thing server-side. Not linked anywhere on
+   the site and excluded from search engines. Every list is read fresh from
+   Firestore and sorted newest-first in code (no composite indexes needed). */
 var ADMIN_EMAIL = "agrawalgopal777@gmail.com";
 var firebaseConfig = {
   apiKey: "AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
@@ -230,98 +390,503 @@ var firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 var auth = firebase.auth();
 var db = firebase.firestore();
+var FV = firebase.firestore.FieldValue;
+var LIMIT = 500;
+var DATA = {};          // collection -> [{id, d}]
+var FILTER = {};        // collection -> current filter key
 var signedOut = document.getElementById('signedOut');
 var notAdmin = document.getElementById('notAdmin');
 var adminView = document.getElementById('adminView');
-var wlList = document.getElementById('wlList');
-var wlCount = document.getElementById('wlCount');
-var wlError = document.getElementById('wlError');
+
 function show(el) { el.style.display = 'block'; }
 function hide(el) { el.style.display = 'none'; }
-function fmtTime(iso) {
-  try { return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
-  catch (e) { return iso || ''; }
-}
+function $q(sel) { return document.querySelector(sel); }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-function loadWaitlist() {
-  wlError.style.display = 'none'; wlError.textContent = '';
-  wlList.innerHTML = '<p class="muted" style="margin-top:16px">Loading…</p>';
-  db.collection('waitlist').orderBy('createdAt', 'desc').get().then(function (snap) {
-    wlCount.textContent = snap.size;
-    if (snap.empty) {
-      wlList.innerHTML = '<p class="muted" style="margin-top:16px">No one has joined yet.</p>';
-      return;
-    }
-    var rows = '';
-    snap.forEach(function (doc) {
-      var d = doc.data() || {};
-      rows += '<tr><td>' + esc(d.name) + '</td><td>' + esc(d.email) + '</td><td>' + esc(fmtTime(d.createdAt)) + '</td></tr>';
-    });
-    wlList.innerHTML = '<table><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Joined</th></tr></thead><tbody>' + rows + '</tbody></table>';
+function nowIso() { return new Date().toISOString(); }
+/* createdAt is an ISO string on most docs, a Firestore Timestamp on profiles made by sign-up */
+function tsMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v === 'object' && typeof v.seconds === 'number') return v.seconds * 1000;
+  var t = Date.parse(v); return isNaN(t) ? 0 : t;
+}
+function fmtTime(v) {
+  var ms = tsMs(v); if (!ms) return '—';
+  try { return new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' IST'; }
+  catch (e) { return String(v); }
+}
+function rs(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+function safeUrl(u) { u = String(u || ''); return /^https?:\/\//i.test(u) ? u : ''; }
+function errText(err, what) {
+  var code = (err && err.code) || '';
+  if (code === 'permission-denied' || code === 'firestore/permission-denied' || /permission/i.test(String(err && err.message))) {
+    return 'Permission denied while trying to ' + what + ' — Firestore rules need publishing. Copy firestore.rules from the repo into Firebase console → Firestore → Rules, then Publish.';
+  }
+  return 'Could not ' + what + (code ? ' (' + code + ')' : '') + '. Please check your connection and try again.';
+}
+function setErr(col, msg) {
+  var box = $q('[data-err="' + col + '"]'); if (!box) return;
+  if (msg) { box.textContent = msg; box.hidden = false; } else { box.textContent = ''; box.hidden = true; }
+}
+function setSum(col, text) { var el = $q('[data-sum="' + col + '"]'); if (el) el.textContent = text; }
+function setBadge(col, pending, total) {
+  var b = $q('[data-badge="' + col + '"]'); if (!b) return;
+  if (pending > 0) { b.textContent = pending; b.classList.add('hot'); b.title = pending + ' waiting'; }
+  else { b.textContent = total == null ? '–' : total; b.classList.remove('hot'); b.title = (total == null ? '' : total + ' total'); }
+}
+function listEl(name) { return $q('[data-list="' + name + '"]'); }
+function pill(text, tone) { return '<span class="pill ' + (tone || '') + '">' + esc(text) + '</span>'; }
+function btn(label, act, col, id, cls, extra) {
+  return '<button type="button" class="btn btn-xs ' + (cls || 'btn-line') + '" data-act="' + act + '" data-col="' + col + '" data-id="' + esc(id) + '"' + (extra || '') + '>' + label + '</button>';
+}
+function itemMsg(id) { return '<p class="msg" data-msg="' + esc(id) + '" hidden></p>'; }
+function showItemMsg(id, text, good) {
+  var el = document.querySelector('[data-msg="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (!el) { alert(text); return; }
+  el.textContent = text; el.className = 'msg ' + (good ? 'good' : 'bad'); el.hidden = false;
+}
+function find(col, id) { var arr = DATA[col] || []; for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+
+/* ---------- generic loader ---------- */
+function fetchCol(col) {
+  setErr(col, '');
+  return db.collection(col).limit(LIMIT).get().then(function (snap) {
+    var arr = [];
+    snap.forEach(function (doc) { arr.push({ id: doc.id, d: doc.data() || {} }); });
+    arr.sort(function (a, b) { return tsMs(b.d.createdAt) - tsMs(a.d.createdAt); });
+    DATA[col] = arr;
+    return arr;
   }).catch(function (err) {
-    wlCount.textContent = '–';
-    wlList.innerHTML = '';
-    wlError.textContent = 'Could not load the waitlist' + (err && err.code ? ' (' + err.code + ')' : '') + '. If you are the admin, check the Firestore rules allow reads for your account.';
-    wlError.style.display = 'block';
+    DATA[col] = null;
+    setErr(col, errText(err, 'load ' + col));
+    setBadge(col, 0, null); setSum(col, '');
+    throw err;
   });
 }
-/* PENDING EVENTS — approval queue. Only the admin (this page, agrawalgopal777@gmail.com)
-   may Approve (status -> UPCOMING, live on the public list) or Reject (status ->
-   REJECTED, hidden for good). Sorted newest-first in code so no composite
-   Firestore index is needed. */
-function loadPendingEvents() {
-  var box = document.getElementById('evQueue'), errBox = document.getElementById('evQueueError'), count = document.getElementById('evPendCount');
-  errBox.style.display = 'none'; errBox.textContent = '';
-  box.innerHTML = '<p class="muted" style="margin-top:16px">Loading…</p>';
-  db.collection('events').where('status', '==', 'PENDING').get().then(function (snap) {
-    count.textContent = snap.size;
-    if (snap.empty) {
-      box.innerHTML = '<p class="muted" style="margin-top:16px">No events waiting for approval.</p>';
-      return;
-    }
-    var docs = [];
-    snap.forEach(function (doc) { docs.push({ id: doc.id, d: doc.data() || {} }); });
-    docs.sort(function (a, b) { return String(b.d.createdAt || '') < String(a.d.createdAt || '') ? -1 : 1; });
-    var html = '';
-    docs.forEach(function (item) {
-      var d = item.d, org = d.organiser || {};
-      html += '<div style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;background:#180C2E">'
-        + '<h3 style="font-size:19px">' + esc(d.name) + '</h3>'
-        + '<p class="muted" style="font-size:14px;margin-top:6px">' + esc(d.date || '') + ' · ' + esc(d.venue || '') + ' · ' + esc(d.type || '') + ' · ' + esc(d.visibility || 'public') + '</p>'
-        + '<p style="font-size:14px;margin-top:6px">Organiser: <b>' + esc(org.name || '') + '</b> · ' + esc(org.email || '') + (d.phone ? ' · ' + esc(d.phone) : '') + '</p>'
-        + '<p style="font-size:14px;margin-top:4px">Prize pool: <b>₹' + Number(d.pool || 0).toLocaleString('en-IN') + '</b> · Created: ' + esc(fmtTime(d.createdAt)) + '</p>'
-        + '<div class="row"><button class="btn btn-accent" type="button" data-approve="' + item.id + '" style="min-height:42px;padding:9px 18px">Approve — go live</button>'
-        + '<button class="btn btn-line" type="button" data-reject="' + item.id + '" style="min-height:42px;padding:9px 18px">Reject</button></div>'
-        + '</div>';
-    });
-    box.innerHTML = html;
-  }).catch(function (err) {
-    count.textContent = '–';
-    box.innerHTML = '';
-    errBox.textContent = 'Could not load pending events' + (err && err.code ? ' (' + err.code + ')' : '') + '. Check the Firestore rules allow reads for your account.';
-    errBox.style.display = 'block';
-  });
+function loading(name) { var el = listEl(name); if (el) el.innerHTML = '<p class="empty">Loading…</p>'; }
+var LOADERS = {};
+function load(col) {
+  var fn = LOADERS[col]; if (!fn) return Promise.resolve();
+  return fn().catch(function () {});
 }
-document.addEventListener('click', function (e) {
-  var ap = e.target && e.target.closest ? e.target.closest('[data-approve]') : null;
-  var rj = e.target && e.target.closest ? e.target.closest('[data-reject]') : null;
-  var id = ap ? ap.getAttribute('data-approve') : (rj ? rj.getAttribute('data-reject') : null);
-  if (!id) return;
-  var status = ap ? 'UPCOMING' : 'REJECTED';
-  var btn = ap || rj; btn.disabled = true; btn.textContent = 'Saving…';
-  db.collection('events').doc(id).update({ status: status }).then(function () {
-    loadPendingEvents();
+function filtered(col, statusOf) {
+  var f = FILTER[col] || 'all';
+  return (DATA[col] || []).filter(function (x) { return f === 'all' || statusOf(x.d) === f; });
+}
+
+/* ---------- 1. EVENTS ---------- */
+var EV_STATUSES = ['PENDING', 'UPCOMING', 'LIVE', 'ENDED', 'REJECTED'];
+function evTone(s) { return s === 'UPCOMING' || s === 'LIVE' ? 'green' : s === 'PENDING' ? 'pink' : s === 'REJECTED' ? 'red' : ''; }
+function evCard(item, pendingView) {
+  var d = item.d, org = d.organiser || {}, st = d.status || 'UPCOMING';
+  var h = '<div class="item"><h3>' + esc(d.name || '(no name)') + pill(st, evTone(st)) + '</h3>'
+    + '<p class="meta">' + esc(d.date || '') + ' · ' + esc(d.venue || '') + (d.type ? ' · ' + esc(d.type) : '') + ' · ' + esc(d.visibility || 'public') + '</p>'
+    + '<p class="body">Organiser: <b>' + esc(org.name || '—') + '</b>' + (org.email ? ' · ' + esc(org.email) : '') + (d.phone ? ' · ' + esc(d.phone) : '') + '</p>'
+    + '<p class="meta">Prize pool <b style="color:#fff">' + rs(d.pool) + '</b> · Created ' + esc(fmtTime(d.createdAt)) + '</p><div class="acts">';
+  if (pendingView) {
+    h += btn('Approve — go live', 'evStatus', 'events', item.id, 'btn-ok', ' data-val="UPCOMING"')
+      + btn('Reject', 'evStatus', 'events', item.id, 'btn-bad', ' data-val="REJECTED"');
+  } else {
+    h += '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-evsel="' + esc(item.id) + '" aria-label="Status">'
+      + EV_STATUSES.map(function (s) { return '<option value="' + s + '"' + (s === st ? ' selected' : '') + '>' + s.charAt(0) + s.slice(1).toLowerCase() + '</option>'; }).join('')
+      + '</select>' + btn('Save status', 'evSave', 'events', item.id, 'btn-line')
+      + btn('Delete', 'del', 'events', item.id, 'btn-bad');
+  }
+  return h + '</div>' + itemMsg(item.id) + '</div>';
+}
+LOADERS.events = function () {
+  loading('eventsPending'); loading('events');
+  return fetchCol('events').then(function (arr) {
+    var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
+    setBadge('events', pend.length, arr.length);
+    setSum('events', arr.length + ' events · ' + pend.length + ' waiting for approval');
+    listEl('eventsPending').innerHTML = pend.length ? pend.map(function (x) { return evCard(x, true); }).join('') : '<p class="empty">No events waiting for approval.</p>';
+    listEl('events').innerHTML = arr.length ? arr.map(function (x) { return evCard(x, false); }).join('') : '<p class="empty">No events created yet.</p>';
+  }, function () { listEl('eventsPending').innerHTML = ''; listEl('events').innerHTML = ''; });
+};
+
+/* ---------- 2. CLIPS ---------- */
+function clipStatus(d) { return d.status === 'approved' ? 'approved' : (d.status === 'hidden' || d.status === 'rejected') ? 'hidden' : 'new'; }
+function clipThumb(url) {
+  url = safeUrl(url); if (!url) return '';
+  if (/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return url.replace('/video/upload/', '/video/upload/so_1,w_400,c_limit/').replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg');
+  return '';
+}
+function clipCard(item) {
+  var d = item.d, st = clipStatus(d), url = safeUrl(d.videoUrl), th = clipThumb(url);
+  var media = url ? '<button type="button" class="thumb" data-play="' + esc(url) + '" aria-label="Play clip">'
+      + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span class="play">▶ Play</span></button>'
+    : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--dim)">No video link</div>';
+  return '<div class="item">' + media
+    + '<h3>' + esc(d.creatorName || 'Creator') + pill(st, st === 'approved' ? 'green' : st === 'hidden' ? 'red' : 'pink') + '</h3>'
+    + '<p class="meta">' + esc(d.event || '—') + (d.durationSec ? ' · ' + esc(d.durationSec) + ' sec' : '') + (d.instagramId ? ' · @' + esc(String(d.instagramId).replace(/^@/, '')) : '') + '</p>'
+    + '<p class="meta">' + esc(fmtTime(d.createdAt)) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--gold)">open ↗</a>' : '') + '</p>'
+    + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'clips', item.id, 'btn-ok', ' data-val="approved"') : '')
+    + (st !== 'hidden' ? btn('Hide', 'setStatus', 'clips', item.id, 'btn-line', ' data-val="hidden"') : '')
+    + btn('Delete', 'del', 'clips', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+}
+function renderClips() {
+  var arr = DATA.clips || [], items = filtered('clips', clipStatus);
+  listEl('clips').innerHTML = items.length ? items.map(clipCard).join('') : '<p class="empty">' + (arr.length ? 'No clips in this filter.' : 'No clips uploaded yet.') + '</p>';
+}
+LOADERS.clips = function () {
+  loading('clips');
+  return fetchCol('clips').then(function (arr) {
+    var nw = arr.filter(function (x) { return clipStatus(x.d) === 'new'; }).length;
+    var hd = arr.filter(function (x) { return clipStatus(x.d) === 'hidden'; }).length;
+    setBadge('clips', nw, arr.length);
+    setSum('clips', arr.length + ' clips · ' + nw + ' new · ' + hd + ' hidden');
+    renderClips();
+  }, function () { listEl('clips').innerHTML = ''; });
+};
+
+/* ---------- 3. COMMENTS ---------- */
+LOADERS.comments = function () {
+  loading('comments');
+  return fetchCol('comments').then(function (arr) {
+    setBadge('comments', 0, arr.length);
+    setSum('comments', arr.length + ' comments, newest first');
+    listEl('comments').innerHTML = arr.length ? arr.map(function (item) {
+      var d = item.d, clip = find('clips', d.clipId);
+      return '<div class="item"><p class="body"><b>' + esc(d.name || 'Someone') + ':</b> ' + esc(d.text || '') + '</p>'
+        + '<p class="meta">' + esc(fmtTime(d.createdAt)) + ' · on ' + (clip ? 'clip by ' + esc(clip.d.creatorName || 'creator') : 'clip ' + esc(d.clipId || '—')) + '</p>'
+        + '<div class="acts">' + btn('Delete', 'del', 'comments', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+    }).join('') : '<p class="empty">No comments yet.</p>';
+  }, function () { listEl('comments').innerHTML = ''; });
+};
+
+/* ---------- 4. CREATORS ---------- */
+function crStatus(d) { return d.status === 'approved' ? 'approved' : d.status === 'rejected' ? 'rejected' : 'new'; }
+function renderCreators() {
+  var arr = DATA.creators || [], items = filtered('creators', crStatus);
+  listEl('creators').innerHTML = items.length ? items.map(function (item) {
+    var d = item.d, st = crStatus(d);
+    return '<div class="item"><h3>' + esc(d.name || '—') + pill(st, st === 'approved' ? 'green' : st === 'rejected' ? 'red' : 'pink') + '</h3>'
+      + '<p class="meta">@' + esc(String(d.instagramId || '').replace(/^@/, '')) + ' · WhatsApp ' + esc(d.whatsapp || '—') + ' · ' + esc(d.city || '') + '</p>'
+      + '<p class="body">' + esc((d.contentTypes || []).join(', ')) + (d.followerRange ? ' · ' + esc(d.followerRange) + ' followers' : '') + (d.group ? ' · ' + esc(d.group) : '') + '</p>'
+      + '<p class="meta">UPI ' + esc(d.upiId || '—') + (d.proInterest ? ' · PRO: ' + esc(d.proInterest) : '') + ' · Applied ' + esc(fmtTime(d.createdAt)) + '</p>'
+      + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'creators', item.id, 'btn-ok', ' data-val="approved"') : '')
+      + (st !== 'rejected' ? btn('Reject', 'setStatus', 'creators', item.id, 'btn-bad', ' data-val="rejected"') : '')
+      + '</div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No applications in this filter.' : 'No creator applications yet.') + '</p>';
+}
+LOADERS.creators = function () {
+  loading('creators');
+  return fetchCol('creators').then(function (arr) {
+    var nw = arr.filter(function (x) { return crStatus(x.d) === 'new'; }).length;
+    setBadge('creators', nw, arr.length);
+    setSum('creators', arr.length + ' applications · ' + nw + ' new');
+    renderCreators();
+  }, function () { listEl('creators').innerHTML = ''; });
+};
+
+/* ---------- 5. WITHDRAWALS ---------- */
+function wdStatus(d) { return d.status || 'requested'; }
+function renderWithdrawals() {
+  var arr = DATA.withdrawals || [], items = filtered('withdrawals', wdStatus);
+  listEl('withdrawals').innerHTML = items.length ? items.map(function (item) {
+    var d = item.d, st = wdStatus(d);
+    return '<div class="item"><h3>' + rs(d.amount) + ' — ' + esc(d.creatorName || '—') + pill(st, st === 'paid' ? 'green' : st === 'rejected' ? 'red' : 'pink') + '</h3>'
+      + '<p class="body">UPI: <b class="mono">' + esc(d.upiId || '—') + '</b></p>'
+      + '<p class="meta">Requested ' + esc(fmtTime(d.createdAt)) + (d.paidAt ? ' · Paid ' + esc(fmtTime(d.paidAt)) : '') + (d.rejectedAt ? ' · Rejected ' + esc(fmtTime(d.rejectedAt)) : '') + '</p>'
+      + '<div class="acts">' + (st === 'requested' ? btn('Mark paid', 'wdPaid', 'withdrawals', item.id, 'btn-ok') + btn('Reject', 'wdReject', 'withdrawals', item.id, 'btn-bad') : '')
+      + '</div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No withdrawals in this filter.' : 'No withdrawal requests yet.') + '</p>';
+}
+LOADERS.withdrawals = function () {
+  loading('withdrawals');
+  return fetchCol('withdrawals').then(function (arr) {
+    var req = arr.filter(function (x) { return wdStatus(x.d) === 'requested'; });
+    var owed = req.reduce(function (s, x) { return s + Number(x.d.amount || 0); }, 0);
+    setBadge('withdrawals', req.length, arr.length);
+    setSum('withdrawals', arr.length + ' requests · ' + req.length + ' waiting (' + rs(owed) + ')');
+    renderWithdrawals();
+  }, function () { listEl('withdrawals').innerHTML = ''; });
+};
+
+/* ---------- 6. PAYOUT POSTS ---------- */
+function ppStatus(d) { return d.status === 'approved' ? 'approved' : d.status === 'rejected' ? 'rejected' : 'new'; }
+function renderPayouts() {
+  var arr = DATA.payoutPosts || [], items = filtered('payoutPosts', ppStatus);
+  listEl('payoutPosts').innerHTML = items.length ? items.map(function (item) {
+    var d = item.d, st = ppStatus(d), u = safeUrl(d.postUrl);
+    return '<div class="item"><h3>' + esc(d.creatorName || '—') + pill(st, st === 'approved' ? 'green' : st === 'rejected' ? 'red' : 'pink') + (d.pro ? pill('PRO 1.5×', 'gold') : '') + '</h3>'
+      + '<p class="body">' + Number(d.views || 0).toLocaleString('en-IN') + ' views claimed · ' + esc(d.event || '—') + '</p>'
+      + '<p class="meta">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:var(--gold)">Check the post ↗</a> · ' : esc(d.postUrl || 'no link') + ' · ') + esc(fmtTime(d.createdAt)) + '</p>'
+      + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'payoutPosts', item.id, 'btn-ok', ' data-val="approved"') : '')
+      + (st !== 'rejected' ? btn('Reject', 'setStatus', 'payoutPosts', item.id, 'btn-line', ' data-val="rejected"') : '')
+      + btn('Delete', 'del', 'payoutPosts', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No posts in this filter.' : 'No payout posts yet.') + '</p>';
+}
+LOADERS.payoutPosts = function () {
+  loading('payoutPosts');
+  return fetchCol('payoutPosts').then(function (arr) {
+    var nw = arr.filter(function (x) { return ppStatus(x.d) === 'new'; }).length;
+    setBadge('payoutPosts', nw, arr.length);
+    setSum('payoutPosts', arr.length + ' posts · ' + nw + ' not reviewed');
+    renderPayouts();
+  }, function () { listEl('payoutPosts').innerHTML = ''; });
+};
+
+/* ---------- 7. REPORTS ---------- */
+function rpStatus(d) { return d.status === 'resolved' ? 'resolved' : d.status === 'dismissed' ? 'dismissed' : 'open'; }
+function renderReports() {
+  var arr = DATA.reports || [], items = filtered('reports', rpStatus);
+  listEl('reports').innerHTML = items.length ? items.map(function (item) {
+    var d = item.d, st = rpStatus(d);
+    return '<div class="item"><h3>' + esc(d.reported || d.reportedName || '—') + pill(st, st === 'open' ? 'pink' : st === 'resolved' ? 'green' : '') + '</h3>'
+      + '<p class="body">' + esc(d.reason || 'No reason given') + '</p>'
+      + '<p class="meta">Reported by ' + esc(d.reporterName || d.reporter || '—') + ' · ' + esc(fmtTime(d.createdAt)) + '</p>'
+      + '<div class="acts">' + (st !== 'resolved' ? btn('Resolve', 'setStatus', 'reports', item.id, 'btn-ok', ' data-val="resolved"') : '')
+      + (st !== 'dismissed' ? btn('Dismiss', 'setStatus', 'reports', item.id, 'btn-line', ' data-val="dismissed"') : '')
+      + btn('Block user', 'rpBlock', 'reports', item.id, 'btn-bad') + '</div>'
+      + '<div class="choice" data-choice="' + esc(item.id) + '"></div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No reports in this filter.' : 'No reports yet.') + '</p>';
+}
+LOADERS.reports = function () {
+  loading('reports');
+  return fetchCol('reports').then(function (arr) {
+    var open = arr.filter(function (x) { return rpStatus(x.d) === 'open'; }).length;
+    setBadge('reports', open, arr.length);
+    setSum('reports', arr.length + ' reports · ' + open + ' open');
+    renderReports();
+  }, function () { listEl('reports').innerHTML = ''; });
+};
+
+/* ---------- 8. USERS (profiles) ---------- */
+/* Admin block uses its own field 'adminBlocked' — the existing 'blocked' field
+   is each user's personal Mela Meet block list (array of names). */
+function userLine(d) { return [d.name, d.email, d.phone, d.instagramId, d.city, d.uid].join(' ').toLowerCase(); }
+function renderUsers() {
+  var arr = DATA.profiles || [], q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
+  var items = q ? arr.filter(function (x) { return userLine(x.d).indexOf(q) >= 0; }) : arr;
+  listEl('users').innerHTML = items.length ? items.map(function (item) {
+    var d = item.d, bl = d.adminBlocked === true;
+    return '<div class="item"><h3>' + esc(d.name || '(no name)') + (bl ? pill('Blocked', 'red') : '') + (d.role ? pill(d.role, '') : '') + (d.meetOptIn ? pill('Meet', 'gold') : '') + '</h3>'
+      + '<p class="meta">' + esc(d.email || '') + (d.email && d.phone ? ' · ' : '') + esc(d.phone || '') + (!d.email && !d.phone ? 'No email or phone saved' : '') + '</p>'
+      + '<p class="meta">Sign-in: ' + esc(d.authProvider || '—') + ' · Instagram: ' + (d.instagramId ? '@' + esc(String(d.instagramId).replace(/^@/, '')) : '—') + (d.city ? ' · ' + esc(d.city) : '') + '</p>'
+      + '<p class="meta">Joined ' + esc(fmtTime(d.createdAt || d.updatedAt)) + ' · <span class="mono" style="font-size:11.5px">' + esc(item.id) + '</span></p>'
+      + '<div class="acts">' + (bl ? btn('Unblock', 'unblock', 'profiles', item.id, 'btn-ok') : btn('Block', 'block', 'profiles', item.id, 'btn-bad'))
+      + btn('Message', 'msgUser', 'profiles', item.id, 'btn-line') + '</div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No users match “' + esc(q) + '”.' : 'No user profiles yet.') + '</p>';
+}
+function fillMsgTo() {
+  var sel = document.getElementById('msgTo'), cur = sel.value;
+  var opts = '<option value="all">All users (सभी)</option>';
+  (DATA.profiles || []).slice().sort(function (a, b) { return String(a.d.name || '').localeCompare(String(b.d.name || '')); }).forEach(function (x) {
+    opts += '<option value="' + esc(x.id) + '">' + esc((x.d.name || '(no name)') + ' — ' + (x.d.email || x.d.phone || x.id)) + '</option>';
+  });
+  sel.innerHTML = opts;
+  if (cur && sel.querySelector('option[value="' + (window.CSS && CSS.escape ? CSS.escape(cur) : cur) + '"]')) sel.value = cur;
+}
+LOADERS.users = function () {
+  loading('users');
+  return fetchCol('profiles').then(function (arr) {
+    var bl = arr.filter(function (x) { return x.d.adminBlocked === true; }).length;
+    setBadge('users', 0, arr.length);
+    setSum('users', arr.length + ' users · ' + bl + ' blocked');
+    renderUsers(); fillMsgTo(); if (DATA.messages) renderMessages();
+  }, function () { listEl('users').innerHTML = ''; setBadge('users', 0, null); setSum('users', ''); });
+};
+/* fetchCol writes errors under the collection name; map profiles -> users panel */
+(function () { var e = document.createElement('div'); e.setAttribute('data-err', 'profiles'); e.hidden = true; e.className = 'err'; var p = $q('[data-err="users"]'); p.parentNode.insertBefore(e, p); })();
+
+/* ---------- 9. MESSAGES ---------- */
+function userName(uid) { var u = find('profiles', uid); return u ? (u.d.name || u.d.email || uid) : uid; }
+function renderMessages() {
+  var arr = DATA.messages || [];
+  listEl('messages').innerHTML = arr.length ? arr.map(function (item) {
+    var d = item.d, n = (d.readBy || []).length;
+    return '<div class="item"><h3>' + esc(d.title || '(no title)') + pill(d.to === 'all' ? 'All users' : 'To ' + userName(d.to), d.to === 'all' ? 'gold' : '') + '</h3>'
+      + '<p class="body" style="white-space:pre-wrap">' + esc(d.text || '') + '</p>'
+      + '<p class="meta">Sent ' + esc(fmtTime(d.createdAt)) + ' · read by ' + n + (d.to === 'all' ? ' user' + (n === 1 ? '' : 's') : (n ? ' (read)' : ' (unread)')) + '</p>'
+      + '<div class="acts">' + btn('Delete', 'del', 'messages', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+  }).join('') : '<p class="empty">No messages sent yet.</p>';
+}
+LOADERS.messages = function () {
+  loading('messages');
+  return fetchCol('messages').then(function (arr) {
+    setBadge('messages', 0, arr.length);
+    setSum('messages', arr.length + ' sent');
+    renderMessages();
+  }, function () { listEl('messages').innerHTML = ''; });
+};
+document.getElementById('msgForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var to = document.getElementById('msgTo').value || 'all';
+  var title = document.getElementById('msgTitle').value.trim(), text = document.getElementById('msgText').value.trim();
+  var ok = document.getElementById('msgOk'); ok.hidden = true; setErr('messages', '');
+  if (!title || !text) { setErr('messages', 'Please add a title and a message.'); return; }
+  var who = to === 'all' ? 'ALL users' : userName(to);
+  if (!confirm('Send “' + title + '” to ' + who + '?')) return;
+  var b = document.getElementById('msgSend'); b.disabled = true; b.textContent = 'Sending…';
+  db.collection('messages').add({ to: to, from: 'admin', title: title, text: text, createdAt: nowIso(), readBy: [] }).then(function () {
+    b.disabled = false; b.textContent = 'Send message';
+    document.getElementById('msgTitle').value = ''; document.getElementById('msgText').value = '';
+    ok.textContent = 'Sent to ' + who + '.'; ok.hidden = false;
+    load('messages');
   }).catch(function (err) {
-    btn.disabled = false; btn.textContent = ap ? 'Approve — go live' : 'Reject';
-    var errBox = document.getElementById('evQueueError');
-    errBox.textContent = 'Could not update the event' + (err && err.code ? ' (' + err.code + ')' : '') + '. Only the admin email may change an event status — check the Firestore rules are published.';
-    errBox.style.display = 'block';
+    b.disabled = false; b.textContent = 'Send message';
+    setErr('messages', errText(err, 'send the message'));
   });
 });
+
+/* ---------- WAITLIST ---------- */
+LOADERS.waitlist = function () {
+  loading('waitlist');
+  return fetchCol('waitlist').then(function (arr) {
+    setBadge('waitlist', 0, arr.length);
+    setSum('waitlist', arr.length + ' people on the waitlist');
+    listEl('waitlist').innerHTML = arr.length ? '<table><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Joined</th></tr></thead><tbody>'
+      + arr.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.email) + '</td><td>' + esc(fmtTime(x.d.createdAt)) + '</td></tr>'; }).join('')
+      + '</tbody></table>' : '<p class="empty">No one has joined yet.</p>';
+  }, function () { listEl('waitlist').innerHTML = ''; });
+};
+
+/* ---------- actions ---------- */
+var PANEL_OF = { profiles: 'users' };
+function panelOf(col) { return PANEL_OF[col] || col; }
+function busy(b, on, label) { if (!b) return; if (on) { b.dataset.l = b.textContent; b.disabled = true; b.textContent = label || 'Saving…'; } else { b.disabled = false; if (b.dataset.l) b.textContent = b.dataset.l; } }
+function run(b, col, id, promise, what, after) {
+  busy(b, true);
+  return promise.then(function () {
+    busy(b, false);
+    if (after) after();
+    return load(panelOf(col));
+  }).catch(function (err) {
+    busy(b, false);
+    showItemMsg(id, errText(err, what), false);
+  });
+}
+function setBlocked(b, uid, on, reportId) {
+  var upd = on ? { adminBlocked: true, adminBlockedAt: nowIso() } : { adminBlocked: false, adminUnblockedAt: nowIso() };
+  var msgId = reportId || uid;
+  busy(b, true);
+  return db.collection('profiles').doc(uid).update(upd).then(function () {
+    busy(b, false);
+    var x = find('profiles', uid); if (x) { x.d.adminBlocked = on; }
+    if (reportId) showItemMsg(reportId, (on ? 'Blocked ' : 'Unblocked ') + userName(uid) + '.', true);
+    load('users');
+  }).catch(function (err) {
+    busy(b, false);
+    showItemMsg(msgId, errText(err, on ? 'block this user' : 'unblock this user'), false);
+  });
+}
+function reportBlock(b, rid) {
+  var r = find('reports', rid); if (!r) return;
+  var d = r.d, box = document.querySelector('[data-choice="' + (window.CSS && CSS.escape ? CSS.escape(rid) : rid) + '"]');
+  var uid = d.reportedUid || d.reportedId || '';
+  var go = function (list) {
+    if (!list.length) { showItemMsg(rid, 'No user profile matches “' + (d.reported || uid || '?') + '”. Search for them in the Users tab.', false); return; }
+    if (list.length === 1) {
+      var u = list[0];
+      if (u.d.adminBlocked === true) { showItemMsg(rid, (u.d.name || u.id) + ' is already blocked.', true); return; }
+      if (confirm('Block ' + (u.d.name || u.id) + (u.d.email ? ' (' + u.d.email + ')' : '') + '? They will not be able to upload, create events or use Mela Meet.')) setBlocked(b, u.id, true, rid);
+      return;
+    }
+    box.innerHTML = '<p class="meta" style="width:100%">' + list.length + ' users share this name — pick one to block:</p>' + list.map(function (u) {
+      return '<button type="button" class="btn btn-xs btn-bad" data-act="blockPick" data-col="reports" data-id="' + esc(rid) + '" data-uid="' + esc(u.id) + '">' + esc((u.d.name || u.id) + ' · ' + (u.d.email || u.d.phone || u.d.city || u.id.slice(0, 8))) + '</button>';
+    }).join('');
+  };
+  if (uid) {
+    busy(b, true, 'Looking up…');
+    db.collection('profiles').doc(uid).get().then(function (doc) { busy(b, false); go(doc.exists ? [{ id: doc.id, d: doc.data() || {} }] : []); })
+      .catch(function (err) { busy(b, false); showItemMsg(rid, errText(err, 'look up the user'), false); });
+    return;
+  }
+  var name = String(d.reported || '').trim();
+  if (!name) { showItemMsg(rid, 'This report does not say who was reported.', false); return; }
+  busy(b, true, 'Looking up…');
+  db.collection('profiles').where('name', '==', name).get().then(function (snap) {
+    busy(b, false);
+    var list = []; snap.forEach(function (doc) { list.push({ id: doc.id, d: doc.data() || {} }); });
+    list.forEach(function (u) { if (!find('profiles', u.id)) (DATA.profiles = DATA.profiles || []).push(u); });
+    go(list);
+  }).catch(function (err) { busy(b, false); showItemMsg(rid, errText(err, 'look up the user'), false); });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  var play = t.closest('[data-play]');
+  if (play) {
+    var u = safeUrl(play.getAttribute('data-play'));
+    if (u) { play.removeAttribute('data-play'); play.innerHTML = '<video src="' + esc(u) + '" controls autoplay playsinline></video>'; }
+    return;
+  }
+  var tab = t.closest('#tabs [data-tab]');
+  if (tab) { selectTab(tab.getAttribute('data-tab')); return; }
+  var rf = t.closest('[data-refresh]');
+  if (rf) { load(rf.getAttribute('data-refresh')); return; }
+  var fb = t.closest('[data-filters] [data-f]');
+  if (fb) {
+    var wrap = fb.closest('[data-filters]'), col = wrap.getAttribute('data-filters');
+    FILTER[col] = fb.getAttribute('data-f');
+    wrap.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === fb); });
+    ({ clips: renderClips, creators: renderCreators, withdrawals: renderWithdrawals, payoutPosts: renderPayouts, reports: renderReports })[col]();
+    return;
+  }
+  var b = t.closest('[data-act]'); if (!b) return;
+  var act = b.getAttribute('data-act'), c = b.getAttribute('data-col'), id = b.getAttribute('data-id');
+  var ref = db.collection(c).doc(id);
+  if (act === 'evStatus') {
+    var v = b.getAttribute('data-val');
+    run(b, c, id, ref.update({ status: v, reviewedAt: nowIso() }), 'update the event');
+  } else if (act === 'evSave') {
+    var sel = document.querySelector('[data-evsel="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    run(b, c, id, ref.update({ status: sel.value, reviewedAt: nowIso() }), 'update the event');
+  } else if (act === 'setStatus') {
+    run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
+  } else if (act === 'del') {
+    if (!confirm('Delete this for good? This cannot be undone.')) return;
+    run(b, c, id, ref.delete(), 'delete this item');
+  } else if (act === 'wdPaid') {
+    var w = find('withdrawals', id);
+    if (!confirm('Mark ' + (w ? rs(w.d.amount) + ' to ' + (w.d.upiId || '') : 'this withdrawal') + ' as PAID? Only do this after you have sent the money.')) return;
+    run(b, c, id, ref.update({ status: 'paid', paidAt: nowIso() }), 'mark the withdrawal paid');
+  } else if (act === 'wdReject') {
+    if (!confirm('Reject this withdrawal request?')) return;
+    run(b, c, id, ref.update({ status: 'rejected', rejectedAt: nowIso() }), 'reject the withdrawal');
+  } else if (act === 'block') {
+    var p = find('profiles', id);
+    if (!confirm('Block ' + (p ? (p.d.name || id) : id) + '? They will not be able to upload, create events or use Mela Meet.')) return;
+    setBlocked(b, id, true);
+  } else if (act === 'unblock') {
+    setBlocked(b, id, false);
+  } else if (act === 'msgUser') {
+    selectTab('messages');
+    fillMsgTo();
+    document.getElementById('msgTo').value = id;
+    document.getElementById('msgTitle').focus();
+  } else if (act === 'rpBlock') {
+    reportBlock(b, id);
+  } else if (act === 'blockPick') {
+    var uid = b.getAttribute('data-uid'), pu = find('profiles', uid);
+    if (!confirm('Block ' + (pu ? (pu.d.name || uid) : uid) + '?')) return;
+    setBlocked(b, uid, true, id);
+  }
+});
+document.getElementById('userSearch').addEventListener('input', renderUsers);
+
+/* ---------- tabs ---------- */
+var LOADED = {};
+function selectTab(name) {
+  document.querySelectorAll('#tabs [data-tab]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+  var t = document.querySelector('#tabs [data-tab="' + name + '"]'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+}
+var ORDER = ['events', 'clips', 'comments', 'creators', 'withdrawals', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist'];
+function loadAll() {
+  /* users first so names resolve in messages/reports */
+  return load('users').then(function () { return load('clips'); }).then(function () {
+    ORDER.forEach(function (c) { if (c !== 'users' && c !== 'clips') load(c); });
+  });
+}
+
+/* ---------- sign-in ---------- */
 document.getElementById('signInBtn').addEventListener('click', function () {
   var errBox = document.getElementById('signInErr'); errBox.textContent = '';
   var provider = new firebase.auth.GoogleAuthProvider();
@@ -336,24 +901,22 @@ document.getElementById('signInBtn').addEventListener('click', function () {
 document.getElementById('adminEmailForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var errBox = document.getElementById('signInErr'); errBox.textContent = '';
-  var btn = document.getElementById('admEmailBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+  var b = document.getElementById('admEmailBtn'); b.disabled = true; b.textContent = 'Signing in…';
   var em = document.getElementById('admEmail').value.trim();
   var pw = document.getElementById('admPass').value;
-  auth.signInWithEmailAndPassword(em, pw).then(function(){ location.reload(); }).catch(function (err) {
-    btn.disabled = false; btn.textContent = 'Sign in';
+  auth.signInWithEmailAndPassword(em, pw).then(function () { location.reload(); }).catch(function (err) {
+    b.disabled = false; b.textContent = 'Sign in';
     var c = err && err.code || '';
-    var m = (c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials') ? 'Wrong email or password.'
-      : c==='auth/too-many-requests' ? 'Too many tries. Wait a few minutes.'
-      : c==='auth/operation-not-allowed' ? 'Email sign-in is not enabled in Firebase yet.'
+    errBox.textContent = (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials') ? 'Wrong email or password.'
+      : c === 'auth/too-many-requests' ? 'Too many tries. Wait a few minutes.'
+      : c === 'auth/operation-not-allowed' ? 'Email sign-in is not enabled in Firebase yet.'
       : 'Sign-in failed' + (c ? ' (' + c + ')' : '') + '.';
-    errBox.textContent = m;
   });
 });
 function doSignOut() { auth.signOut(); }
 document.getElementById('signOutBtn').addEventListener('click', doSignOut);
 document.getElementById('signOutBtn2').addEventListener('click', doSignOut);
-document.getElementById('refreshBtn').addEventListener('click', function(){ loadWaitlist(); loadPendingEvents(); });
-document.getElementById('refreshEvBtn').addEventListener('click', loadPendingEvents);
+document.getElementById('refreshAllBtn').addEventListener('click', loadAll);
 auth.onAuthStateChanged(function (user) {
   hide(signedOut); hide(notAdmin); hide(adminView);
   if (!user) { show(signedOut); return; }
@@ -361,8 +924,9 @@ auth.onAuthStateChanged(function (user) {
   if (email === ADMIN_EMAIL) {
     document.getElementById('adminEmail').textContent = user.email;
     show(adminView);
-    loadWaitlist();
-    loadPendingEvents();
+    var h = (location.hash || '').slice(1);
+    selectTab(ORDER.indexOf(h) >= 0 ? h : 'events');
+    loadAll();
   } else {
     document.getElementById('notAdminEmail').textContent = user.email || 'unknown account';
     show(notAdmin);

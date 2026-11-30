@@ -325,7 +325,7 @@ function loadPayoutPosts(){
   if(!db){ list.innerHTML=''; return; }
   db.collection('payoutPosts').orderBy('createdAt','desc').limit(20).get().then(function(snap){
     var html='';
-    snap.forEach(function(d){ var v=d.data()||{};
+    snap.forEach(function(d){ var v=d.data()||{}; if(v.status==='rejected') return;
       html+='<p style="color:var(--muted)">• <b style="color:#fff">'+esc(v.creatorName||'')+'</b> — '+esc(v.event||'')+' — '+(v.views||0).toLocaleString('en-IN')+' verified views'+(v.pro?' · PRO 1.5×':'')+' — <a href="'+esc(v.postUrl||'#')+'" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">post ↗</a></p>';
     });
     list.innerHTML=html||'<p style="color:var(--dim);font-size:13.5px">No payout posts saved yet — be the first.</p>';
@@ -337,7 +337,7 @@ document.getElementById('ppUseTotals').addEventListener('click',function(){
   var myName=document.getElementById('ppName').value.trim();
   db.collection('payoutPosts').get().then(function(snap){
     var total=0, mine=0;
-    snap.forEach(function(d){ var v=d.data()||{}; total+=(v.views||0);
+    snap.forEach(function(d){ var v=d.data()||{}; if(v.status==='rejected') return; total+=(v.views||0);
       if(myName && (v.creatorName||'').trim().toLowerCase()===myName.toLowerCase()) mine+=(v.views||0);
     });
     if(total>0){
@@ -359,7 +359,7 @@ loadPayoutPosts();
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 <script src="/assets/chatbot.js?v=20261130"></script>
 </body>

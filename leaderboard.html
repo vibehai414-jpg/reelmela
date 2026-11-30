@@ -187,7 +187,7 @@ document.getElementById('lbLoad').addEventListener('click',function(){
   list.innerHTML='<p style="color:var(--muted);font-weight:700">Loading…</p>';
   db.collection('payoutPosts').where('event','==',ev).get().then(function(snap){
     var agg={}, proAgg={}, total=0;
-    snap.forEach(function(d){ var v=d.data()||{}; var n=(v.creatorName||'Creator').trim(); agg[n]=(agg[n]||0)+(v.views||0); if(v.pro) proAgg[n]=true; total+=(v.views||0); });
+    snap.forEach(function(d){ var v=d.data()||{}; if(v.status==='rejected') return; var n=(v.creatorName||'Creator').trim(); agg[n]=(agg[n]||0)+(v.views||0); if(v.pro) proAgg[n]=true; total+=(v.views||0); });
     var rows=Object.keys(agg).map(function(n){ return {name:n,views:agg[n]}; }).sort(function(a,b){ return b.views-a.views; });
     if(!rows.length){ list.innerHTML='<div class="plain-card"><h3>No payout posts yet</h3><p style="color:var(--muted)">Be the first — add your payout post on the <a href="earn.html" style="color:#fff;text-decoration:underline">Earn page →</a></p></div>'; return; }
     var html='<div class="plain-card"><h3>'+esc(ev)+' — ₹10,000 pool · '+total.toLocaleString('en-IN')+' total verified views</h3>';
@@ -209,7 +209,7 @@ document.getElementById('lbLoad').addEventListener('click',function(){
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 </body>
 </html>

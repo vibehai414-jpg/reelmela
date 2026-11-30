@@ -205,7 +205,7 @@ document.getElementById('wLoad').addEventListener('click',function(){
   meta.textContent='Loading your payout posts…';
   db.collection('payoutPosts').get().then(function(snap){
     var byEvent={}, totalByEvent={}, proByEvent={};
-    snap.forEach(function(d){ var v=d.data()||{}; var ev2=v.event||'Harda College Fest';
+    snap.forEach(function(d){ var v=d.data()||{}; if(v.status==='rejected') return; var ev2=v.event||'Harda College Fest';
       totalByEvent[ev2]=(totalByEvent[ev2]||0)+(v.views||0);
       if((v.creatorName||'').trim().toLowerCase()===name.toLowerCase()){ byEvent[ev2]=(byEvent[ev2]||0)+(v.views||0); if(v.pro) proByEvent[ev2]=true; }
     });
@@ -241,7 +241,7 @@ function withdrawReq(e){
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 </body>
 </html>

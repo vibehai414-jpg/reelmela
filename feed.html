@@ -189,6 +189,8 @@ function burstConfetti(x,y){
 }
 
 var feedClips=[];
+/* Clips the admin hid or rejected stay out of the public feed; clips with no status still show. */
+function isHiddenClip(c){ var s=String((c&&c.status)||'').toLowerCase(); return s==='hidden'||s==='rejected'; }
 function feedRender(filter){
   var list=document.getElementById('feedList'), note=document.getElementById('feedNote');
   var items=feedClips.filter(function(c){
@@ -285,7 +287,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
   db.collection('clips').orderBy('createdAt','desc').limit(50).get().then(function(snap){
     if(done) return; done=true; clearTimeout(timer);
     feedClips=[];
-    snap.forEach(function(d){ var v=d.data()||{}; v.id=d.id; feedClips.push(v); });
+    snap.forEach(function(d){ var v=d.data()||{}; v.id=d.id; if(!isHiddenClip(v)) feedClips.push(v); });
     feedRender('all');
   }).catch(function(){
     if(done) return; done=true; clearTimeout(timer);
@@ -301,7 +303,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130w" defer></script>
+<script src="/assets/js/site.js?v=20261130x" defer></script>
 
 </body>
 </html>
