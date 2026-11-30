@@ -6,7 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (function(){
-  var ADMIN_EMAIL = "vibehai414@gmail.com"; // only this email can access admin
+  var ADMIN_EMAIL = "agrawalgopal777@gmail.com"; // only this email can access admin
   var cfg={
     apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
     authDomain:"reelmela-82217.firebaseapp.com",
@@ -21,11 +21,11 @@
   firebase.auth().onAuthStateChanged(function(user){
     var body=document.body;
     if(!user){
-      // Not signed in — redirect to auth
-      window.location.replace('/auth.html?next=admin.html');
+      // Not signed in — show the admin sign-in card on this page
+      if(body) body.style.visibility='visible';
       return;
     }
-    if(user.email !== ADMIN_EMAIL){
+    if((user.email||'').toLowerCase() !== ADMIN_EMAIL){
       // Signed in but not admin
       if(body) body.style.visibility='visible';
       document.documentElement.innerHTML='<body style="margin:0;background:#150A26;color:#FFF7EA;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px"><div><h1 style="font-size:48px;color:#FF4D5E;margin:0">403</h1><p style="color:#CDBCEC;margin:16px 0 24px">Access denied. Admin only.</p><a href="/index.html" style="color:#FFB62E">← Go home</a></div></body>';
@@ -150,9 +150,18 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
 
   <div class="card" id="signedOut" style="display:none">
     <h2>Sign in to view</h2>
-    <p class="muted" style="margin-top:6px">Sign in with the Google account that runs ReelMela.</p>
-    <div class="row">
-      <button class="btn btn-accent" id="signInBtn" type="button">Sign in with Google</button>
+    <p class="muted" style="margin-top:6px">Admin sign-in with email and password.</p>
+    <form id="adminEmailForm" style="display:grid;gap:10px;margin-top:14px;max-width:360px" autocomplete="on">
+      <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Email
+        <input id="admEmail" type="email" autocomplete="username" required style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px">
+      </label>
+      <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Password
+        <input id="admPass" type="password" autocomplete="current-password" required style="min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px">
+      </label>
+      <button class="btn btn-accent" id="admEmailBtn" type="submit">Sign in</button>
+    </form>
+    <div class="row" style="margin-top:10px">
+      <button class="btn btn-line" id="signInBtn" type="button">Or sign in with Google</button>
     </div>
     <p class="dim" style="font-size:13px;margin-top:14px" id="signInErr"></p>
   </div>
@@ -209,7 +218,7 @@ footer{padding:34px 0 48px;border-top:1px solid var(--line);color:var(--dim);fon
 /* ADMIN — waitlist viewer. Only the admin email below may read the waitlist;
    the Firestore rule enforces this server-side. This page is not linked
    anywhere on the site and is excluded from search engines. */
-var ADMIN_EMAIL = "vibehai414@gmail.com";
+var ADMIN_EMAIL = "agrawalgopal777@gmail.com";
 var firebaseConfig = {
   apiKey: "AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
   authDomain: "reelmela-82217.firebaseapp.com",
@@ -260,7 +269,7 @@ function loadWaitlist() {
     wlError.style.display = 'block';
   });
 }
-/* PENDING EVENTS — approval queue. Only the admin (this page, vibehai414@gmail.com)
+/* PENDING EVENTS — approval queue. Only the admin (this page, agrawalgopal777@gmail.com)
    may Approve (status -> UPCOMING, live on the public list) or Reject (status ->
    REJECTED, hidden for good). Sorted newest-first in code so no composite
    Firestore index is needed. */
@@ -322,6 +331,22 @@ document.getElementById('signInBtn').addEventListener('click', function () {
     } else {
       errBox.textContent = 'Sign-in failed' + (err && err.code ? ' (' + err.code + ')' : '') + '. Please try again.';
     }
+  });
+});
+document.getElementById('adminEmailForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var errBox = document.getElementById('signInErr'); errBox.textContent = '';
+  var btn = document.getElementById('admEmailBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+  var em = document.getElementById('admEmail').value.trim();
+  var pw = document.getElementById('admPass').value;
+  auth.signInWithEmailAndPassword(em, pw).then(function(){ location.reload(); }).catch(function (err) {
+    btn.disabled = false; btn.textContent = 'Sign in';
+    var c = err && err.code || '';
+    var m = (c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials') ? 'Wrong email or password.'
+      : c==='auth/too-many-requests' ? 'Too many tries. Wait a few minutes.'
+      : c==='auth/operation-not-allowed' ? 'Email sign-in is not enabled in Firebase yet.'
+      : 'Sign-in failed' + (c ? ' (' + c + ')' : '') + '.';
+    errBox.textContent = m;
   });
 });
 function doSignOut() { auth.signOut(); }
