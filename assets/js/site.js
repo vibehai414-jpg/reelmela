@@ -40,7 +40,7 @@
       if (drawer.hidden) return;
       if (e.key === 'Escape') { close(); return; }
       if (e.key === 'Tab') {
-        var f = drawer.querySelectorAll('a[href], button');
+        var f = Array.prototype.filter.call(drawer.querySelectorAll('a[href], button'), function (el) { return el.offsetParent !== null; });
         if (!f.length) return;
         var first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -78,54 +78,224 @@
     }
   }
 
-  /* UNREAD MESSAGES DOT — on pages that already load Firebase Auth + Firestore,
-     count "Messages from ReelMela" (messages where to == uid or to == 'all')
-     the signed-in user has not read yet, and put a small dot on the Profile /
-     account links and the Menu button. Silent if anything fails. */
-  (function () {
-    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) return;
-    var auth, db;
+  /* SIGNED-IN SHELL — one place that knows whether the visitor is signed in.
+     <head> already set html.rm-in / rm-out / rm-pending from localStorage
+     'rm_auth' so nothing flashes; here Firebase Auth confirms it (loading the
+     auth SDK on pages that don't have it), then: avatar menu instead of
+     Sign in, a short nav with "More", folded explanations, unread dot. */
+  var FB_VER = '10.12.2';
+  var FB_CFG = {
+    apiKey: 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M', authDomain: 'reelmela-82217.firebaseapp.com',
+    projectId: 'reelmela-82217', storageBucket: 'reelmela-82217.firebasestorage.app',
+    messagingSenderId: '155518655931', appId: '1:155518655931:web:ca918d139a2c17799c389e'
+  };
+  var root = document.documentElement;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function firstName(n) { n = String(n || '').trim(); return n ? n.split(/\s+/)[0] : ''; }
+  function setState(st) { /* 'in' | 'out' | 'pending' */
+    root.classList.remove('rm-in', 'rm-out', 'rm-pending');
+    root.classList.add('rm-' + st);
+  }
+  function me() {
+    return { name: lsGet('rm_name') || '', email: lsGet('rm_email') || '', photo: lsGet('rm_photo') || '' };
+  }
+  function avHtml(m) {
+    if (m.photo && /^https:\/\//.test(m.photo)) return '<img src="' + esc(m.photo) + '" alt="">';
+    var ch = (m.name || m.email || 'R').trim().charAt(0).toUpperCase() || 'R';
+    return esc(ch);
+  }
+  var authRef = null;
+  function signOut() {
+    lsSet('rm_auth', '0'); lsSet('rm_name', null); lsSet('rm_email', null); lsSet('rm_photo', null);
+    var done = function () { location.href = 'index.html'; };
+    if (authRef) authRef.signOut().then(done, done); else done();
+  }
+
+  /* Header: avatar menu (hidden by CSS unless html.rm-in) */
+  var actions = document.querySelector('.topnav-actions');
+  var meEl = null;
+  if (actions) {
+    meEl = document.createElement('details');
+    meEl.className = 'nav-me rm-member';
+    meEl.innerHTML = '<summary aria-label="Your account menu"><span class="av"></span></summary>' +
+      '<div class="nav-me-menu" role="menu"><div class="nav-me-hi"><b></b><small></small></div>' +
+      '<a href="profile.html" role="menuitem"><span aria-hidden="true">&#128100;</span> My profile</a>' +
+      '<a href="wallet.html" role="menuitem"><span aria-hidden="true">&#128176;</span> My wallet</a>' +
+      '<a href="profile.html#inbox" role="menuitem"><span aria-hidden="true">&#128233;</span> Messages</a>' +
+      '<button type="button" class="rm-signout" role="menuitem"><span aria-hidden="true">&#8617;</span> Sign out</button></div>';
+    actions.appendChild(meEl);
+    meEl.querySelector('.rm-signout').addEventListener('click', signOut);
+    document.addEventListener('click', function (e) {
+      document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { d.open = false; });
+    });
+  }
+
+  /* Desktop: short member nav (Events, Feed, Wallet, More) next to the guest nav */
+  var guestNav = document.querySelector('.primary-nav');
+  if (guestNav) {
+    var mn = document.createElement('nav');
+    mn.className = 'primary-nav member-nav rm-member';
+    mn.setAttribute('aria-label', 'Main navigation');
+    mn.innerHTML = '<a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="wallet.html">Wallet</a>' +
+      '<details class="nav-more"><summary>More</summary><div class="nav-more-menu">' +
+      '<h3>Creators</h3><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="leaderboard.html">Leaderboard</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a>' +
+      '<h3>Business</h3><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="pricing.html">Pricing</a>' +
+      '<h3>Cities</h3><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details>';
+    guestNav.insertAdjacentElement('afterend', mn);
+    mn.querySelectorAll('a').forEach(function (a) { if ((a.getAttribute('href') || '').toLowerCase() === page) a.setAttribute('aria-current', 'page'); });
+  }
+
+  /* Drawer: greeting + App group up top, everything else folded under "More", sign out */
+  if (drawer) {
+    var panel = drawer.querySelector('.drawer-panel');
+    var groups = panel ? panel.querySelectorAll(':scope > .drawer-group') : [];
+    if (panel && groups.length > 2) {
+      var hi = document.createElement('a');
+      hi.href = 'profile.html'; hi.className = 'drawer-me rm-member';
+      hi.innerHTML = '<span class="av"></span><span><b></b><small>Your profile &amp; messages</small></span>';
+      groups[0].insertAdjacentElement('beforebegin', hi);
+      var fold = document.createElement('div');
+      fold.className = 'rm-fold drawer-fold';
+      fold.innerHTML = '<button type="button" class="rm-fold-btn" aria-expanded="false">More — creators, business, cities</button><div class="rm-fold-body"></div>';
+      var body = fold.querySelector('.rm-fold-body');
+      groups[0].insertAdjacentElement('afterend', fold);
+      for (var gi = 1; gi < groups.length - 1; gi++) body.appendChild(groups[gi]);
+      var acct = groups[groups.length - 1];
+      var so = document.createElement('button');
+      so.type = 'button'; so.className = 'drawer-signout rm-member'; so.textContent = 'Sign out';
+      so.addEventListener('click', signOut);
+      acct.appendChild(so);
+    }
+  }
+
+  /* Fold buttons (.rm-fold > .rm-fold-btn + .rm-fold-body) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.rm-fold-btn') : null;
+    if (!b) return;
+    var f = b.parentElement;
+    var open = !f.classList.contains('open');
+    f.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* Footer: signed-in users get the long page list folded behind one tap */
+  var footCols = document.querySelector('.site-footer .foot-cols');
+  if (footCols) {
+    var fb = document.createElement('button');
+    fb.type = 'button'; fb.className = 'rm-fold-btn foot-more'; fb.setAttribute('aria-expanded', 'false');
+    fb.textContent = 'All pages — creators, business, cities';
+    footCols.insertAdjacentElement('beforebegin', fb);
+  }
+
+  function paint() {
+    var m = me();
+    var nm = m.name || (m.email ? m.email.split('@')[0] : '') || 'there';
+    document.querySelectorAll('.nav-me .av, .drawer-me .av').forEach(function (a) {
+      var dot = a.querySelector('.rm-dot');
+      a.innerHTML = avHtml(m);
+      if (dot) a.appendChild(dot);
+    });
+    if (meEl) {
+      meEl.querySelector('.nav-me-hi b').textContent = nm;
+      meEl.querySelector('.nav-me-hi small').textContent = m.email || 'Signed in';
+    }
+    document.querySelectorAll('.drawer-me b').forEach(function (b) { b.textContent = 'Hi, ' + firstName(nm) + '!'; });
+    document.querySelectorAll('[data-rm-firstname]').forEach(function (el) { el.textContent = firstName(nm); });
+    /* Prefill name fields that are still empty (wallet) */
+    if (m.name) ['wName', 'wdName'].forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = m.name; });
+  }
+  if (root.classList.contains('rm-in')) paint();
+
+  /* UNREAD MESSAGES DOT — "Messages from ReelMela" (to == uid or to == 'all')
+     not yet read: a small dot on the avatar, the drawer Profile link and the
+     Menu button. Needs Firestore on the page; silent if anything fails. */
+  var st = document.createElement('style');
+  st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
+  document.head.appendChild(st);
+  var uid = null, db = null;
+  function mark(n) {
+    document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
+    if (!n) return;
+    var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
+    document.querySelectorAll('.nav-me .av, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
+      var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
+      el.appendChild(d);
+    });
+  }
+  function check() {
+    if (!uid || !db) { mark(0); return; }
+    var mine = uid;
+    Promise.all([
+      db.collection('messages').where('to', '==', mine).get(),
+      db.collection('messages').where('to', '==', 'all').get()
+    ]).then(function (res) {
+      if (mine !== uid) return;
+      var n = 0, seen = {};
+      res.forEach(function (snap) { snap.forEach(function (doc) {
+        if (seen[doc.id]) return; seen[doc.id] = 1;
+        var r = (doc.data() || {}).readBy || [];
+        if (r.indexOf(mine) < 0) n++;
+      }); });
+      mark(n);
+    }).catch(function () {});
+  }
+  window.addEventListener('reelmela:messages-read', check);
+
+  function onUser(u) {
+    uid = u ? u.uid : null;
+    if (u) {
+      lsSet('rm_auth', '1');
+      if (u.email) lsSet('rm_email', u.email); else if (u.phoneNumber) lsSet('rm_email', u.phoneNumber);
+      if (!lsGet('rm_name') && u.displayName) lsSet('rm_name', u.displayName);
+      if (!lsGet('rm_photo') && u.photoURL) lsSet('rm_photo', u.photoURL);
+      setState('in'); paint();
+      if (db) {
+        db.collection('profiles').doc(u.uid).get().then(function (d) {
+          if (!d.exists || uid !== u.uid) return;
+          var v = d.data() || {};
+          if (v.name) lsSet('rm_name', v.name);
+          if (v.photoUrl) lsSet('rm_photo', v.photoUrl);
+          paint();
+        }).catch(function () {});
+      }
+    } else {
+      lsSet('rm_auth', '0'); lsSet('rm_name', null); lsSet('rm_email', null); lsSet('rm_photo', null);
+      setState('out');
+    }
+    check();
+    try { window.dispatchEvent(new CustomEvent('reelmela:auth', { detail: { signedIn: !!u } })); } catch (e) {}
+  }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  function startAuth() {
     try {
-      if (!firebase.apps.length) firebase.initializeApp({
-        apiKey: 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M', authDomain: 'reelmela-82217.firebaseapp.com',
-        projectId: 'reelmela-82217', storageBucket: 'reelmela-82217.firebasestorage.app',
-        messagingSenderId: '155518655931', appId: '1:155518655931:web:ca918d139a2c17799c389e'
-      });
-      auth = firebase.auth(); db = firebase.firestore();
-    } catch (e) { return; }
-    var st = document.createElement('style');
-    st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
-    document.head.appendChild(st);
-    function mark(n) {
-      document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
-      if (!n) return;
-      var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
-      document.querySelectorAll('.nav-signin, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
-        var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
-        el.appendChild(d);
-      });
-    }
-    var uid = null;
-    function check() {
-      if (!uid) { mark(0); return; }
-      var me = uid;
-      Promise.all([
-        db.collection('messages').where('to', '==', me).get(),
-        db.collection('messages').where('to', '==', 'all').get()
-      ]).then(function (res) {
-        if (me !== uid) return;
-        var n = 0, seen = {};
-        res.forEach(function (snap) { snap.forEach(function (doc) {
-          if (seen[doc.id]) return; seen[doc.id] = 1;
-          var r = (doc.data() || {}).readBy || [];
-          if (r.indexOf(me) < 0) n++;
-        }); });
-        mark(n);
-      }).catch(function () {});
-    }
-    auth.onAuthStateChanged(function (u) { uid = u ? u.uid : null; check(); });
-    window.addEventListener('reelmela:messages-read', check);
+      if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+      authRef = firebase.auth();
+      if (firebase.firestore) { try { db = firebase.firestore(); } catch (e) { db = null; } }
+      authRef.onAuthStateChanged(onUser);
+    } catch (e) { if (!root.classList.contains('rm-in')) setState('out'); }
+  }
+  (function () {
+    var flag = lsGet('rm_auth');
+    var base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
+    if (typeof firebase !== 'undefined' && firebase.auth) { startAuth(); return; }
+    if (typeof firebase === 'undefined' && flag === '0') { setState('out'); return; } /* known guest on a page without Firebase: no SDK download */
+    var p = typeof firebase === 'undefined'
+      ? loadScript(base + 'firebase-app-compat.js').then(function () { return loadScript(base + 'firebase-auth-compat.js'); })
+      : loadScript(base + 'firebase-auth-compat.js');
+    p.then(startAuth, function () { if (!root.classList.contains('rm-in')) setState('out'); });
   })();
+  /* Never leave the Sign in link invisible if auth is slow or blocked */
+  setTimeout(function () { if (root.classList.contains('rm-pending')) setState('out'); }, 4000);
 
   /* Service worker (installable app, offline shell) */
   if ('serviceWorker' in navigator) {

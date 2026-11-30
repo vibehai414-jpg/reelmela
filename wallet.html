@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130w">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130y">
 
 <meta name="description" content="Your ReelMela wallet: balance and per-event earnings from verified views, capped at ₹3,000, ₹100 minimum, withdraw via UPI.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/wallet.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261130w">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261130y">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261130w">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261130y">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your Wallet — ReelMela Earnings &amp; UPI Withdrawal">
 <meta name="twitter:description" content="Your ReelMela wallet: balance and per-event earnings from verified views, capped at ₹3,000, ₹100 minimum, withdraw via UPI.">
-<link rel="icon" href="/icon.svg?v=20261130w" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261130w" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261130y" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261130y" sizes="192x192" type="image/png">
 <title>Your Wallet — ReelMela Earnings &amp; UPI Withdrawal</title>
 <script type="application/ld+json">
 {
@@ -68,7 +68,8 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130w">
+<script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261130y">
 </head>
 <body>
 <h1 class="sr-h1">Your Earnings Wallet</h1>
@@ -94,7 +95,7 @@
 
 
 <section id="wallet" aria-label="Your Wallet"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Earn</div><h2>Your wallet — money you can see is money you trust.</h2><p>Balance and per-event earnings, computed from your saved payout posts with the verified-views formula: your verified views ÷ total verified views × ₹10,000, capped at ₹3,000 (30%), ₹100 minimum payout.</p></div>
+  <div class="sec-head"><div class="kicker">Earn</div><h2>Your wallet — money you can see is money you trust.</h2><p class="rm-member">Tap below to see what you've earned. &#128176;</p><div class="rm-fold"><button type="button" class="rm-fold-btn" aria-expanded="false">How your balance is worked out</button><div class="rm-fold-body"><p>Balance and per-event earnings, computed from your saved payout posts with the verified-views formula: your verified views ÷ total verified views × ₹10,000, capped at ₹3,000 (30%), ₹100 minimum payout.</p></div></div></div>
 
   <div class="cta-box">
     <div class="field"><label>Your name (as on your payout post)</label><input type="text" id="wName" placeholder="Your name"></div>
@@ -102,7 +103,9 @@
     <div class="result-box" style="margin-top:18px"><div style="color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.06em">BALANCE</div><div class="amt" id="wBalance">₹0</div><div id="wMeta" style="color:var(--muted);font-size:14px;margin-top:6px">Enter your name to load your earnings.</div></div>
     <div id="wEvents" style="margin-top:18px"></div>
   </div>
-  <div class="plain-card" style="margin-top:20px">
+  <div class="plain-card rm-fold" style="margin-top:20px">
+    <button type="button" class="rm-fold-btn" aria-expanded="false">&#128184; Withdraw via UPI</button>
+    <div class="rm-fold-body">
     <h3>Withdraw via UPI</h3>
     <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">Payouts are paid by ReelMela via UPI from the actual pool split. Enter your UPI ID and amount — your request is recorded and paid the same day the pool closes. Minimum withdrawal ₹100.</p>
     <form id="wForm" class="waitlist" onsubmit="withdrawReq(event)">
@@ -113,6 +116,7 @@
     </form>
     <div id="wOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="wErr" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
+    </div>
   </div>
 
 </div></section>
@@ -241,7 +245,7 @@ function withdrawReq(e){
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="wallet.html" data-tab="wallet.html"><span class="ic" aria-hidden="true">&#128176;</span><span class="lbl">Wallet</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130x" defer></script>
+<script src="/assets/js/site.js?v=20261130y" defer></script>
 
 </body>
 </html>
