@@ -423,7 +423,7 @@ main > section:nth-of-type(even){background-image:url("data:image/svg+xml,%3Csvg
 @media(prefers-reduced-motion:reduce){.logo-wheel .lw-spin{animation:none!important}}
 
 
-/* =====================================================================
+/* ==============================================================
    REELMELA REDESIGN — editorial, creator-first shell
    ===================================================================== */
 :root{
@@ -548,3 +548,97 @@ header.hero .sky-strip,header.hero .sky,header.hero .mela-sign,header.hero .ball
 /* CARNIVAL NOIR — ticket punch stamp (Phase 1, 30 Nov 2026) */
 .event{position:relative}
 .ticket-stamp{position:absolute;top:14px;right:14px;transform:rotate(8deg);border:2.5px solid var(--gold);color:var(--gold);background:rgba(21,10,38,.88);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.12em;padding:6px 10px;border-radius:8px;pointer-events:none;z-index:2}
+=======
+/* ==========================================================================
+   SIGNED-IN SHELL (2026-11-30) — <html> gets rm-in / rm-out / rm-pending from a
+   tiny inline script in <head> (localStorage 'rm_auth'), and site.js confirms it
+   with Firebase Auth. Signed in: no Sign in / Create account / waitlist entry
+   points, an avatar menu instead, a short nav with the rest under "More", and
+   long explanations folded behind a tap (.rm-fold). Signed-out pages unchanged.
+   ========================================================================== */
+.rm-in .rm-guest,
+.rm-in .nav-signin,
+.rm-in .drawer-cta,
+.rm-in .drawer-group a[href="signup.html"],
+.rm-in .drawer-group a[href="auth.html"],
+.rm-in .drawer-group a[href="join.html"],
+.rm-in .primary-nav:not(.member-nav){display:none!important}
+html:not(.rm-in) .rm-member{display:none!important}
+.rm-pending .nav-signin{visibility:hidden}
+
+/* Avatar menu */
+.nav-me{position:relative}
+.nav-me>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:2px;border-radius:999px}
+.nav-me>summary::-webkit-details-marker{display:none}
+.nav-me .av{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FF8A3D,#E83E8C);color:#fff;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:18px;border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(255,182,46,.15);overflow:hidden;flex:0 0 auto;position:relative}
+.nav-me .av img{width:100%;height:100%;object-fit:cover}
+.nav-me .av .rm-dot{position:absolute;top:0;right:0;margin:0}
+.nav-me>summary:hover .av,.nav-me[open] .av{box-shadow:0 0 0 4px rgba(255,182,46,.35)}
+.nav-me-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(260px,86vw);background:#1A0C30;border:1px solid rgba(255,182,46,.4);border-radius:16px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:120;animation:meIn .16s ease-out}
+@keyframes meIn{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+.nav-me-hi{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.nav-me-hi b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:18px;line-height:1.2;color:var(--cream);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-me-hi small{color:var(--dim);font-size:12.5px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-me-menu a,.nav-me-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border-radius:10px;font:inherit;font-weight:800;font-size:15px;color:var(--text);background:none;border:0;cursor:pointer;text-align:left}
+.nav-me-menu a:hover,.nav-me-menu button:hover{background:rgba(255,182,46,.1);color:var(--gold)}
+.nav-me-menu .rm-signout{color:#FFB3B8;border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:6px}
+
+/* Desktop member nav with a "More" dropdown */
+.member-nav{gap:2px}
+.nav-more{position:relative}
+.nav-more>summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more>summary:after{content:"▾";font-size:12px}
+.nav-more>summary:hover,.nav-more[open]>summary{color:var(--gold);background:rgba(255,182,46,.08)}
+.nav-more-menu{position:absolute;left:0;top:calc(100% + 8px);min-width:240px;background:#1A0C30;border:1px solid rgba(255,182,46,.4);border-radius:16px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:120;display:grid;gap:2px}
+.nav-more-menu h3{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:8px 10px 2px}
+.nav-more-menu a{display:flex!important;min-height:40px;padding:0 10px!important;border-radius:10px;color:var(--text)}
+.nav-more-menu a:hover{color:var(--gold);background:rgba(255,182,46,.08)}
+
+/* Fold — shows normally for guests; folded behind a tap for signed-in users */
+.rm-fold-btn{display:none}
+.rm-in .rm-fold-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;margin:0;border:1px dashed rgba(255,182,46,.45);border-radius:14px;background:rgba(255,182,46,.06);color:var(--cream);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}
+.rm-in .rm-fold-btn:after{content:"+";font-size:22px;line-height:1;color:var(--gold);transition:transform .2s}
+.rm-in .rm-fold.open>.rm-fold-btn:after{transform:rotate(45deg)}
+.rm-in .rm-fold-btn:hover{background:rgba(255,182,46,.12)}
+.rm-in .rm-fold:not(.open)>.rm-fold-body{display:none}
+.rm-in .rm-fold.open>.rm-fold-body{margin-top:12px;animation:meIn .18s ease-out}
+.rm-in .sec-head .rm-fold{margin-top:14px}
+.rm-in .sec-head .rm-fold-body p{margin-top:0}
+
+/* Drawer when signed in: greeting row + folded "More" + sign out */
+.drawer-me{display:flex;align-items:center;gap:12px;padding:12px;margin:6px 0 4px;border-radius:14px;background:linear-gradient(90deg,rgba(255,159,28,.16),rgba(232,62,140,.12));border:1px solid rgba(255,182,46,.35)}
+.drawer-me .av{width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FF8A3D,#E83E8C);color:#fff;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:19px;border:2px solid var(--gold);overflow:hidden;flex:0 0 auto}
+.drawer-me .av img{width:100%;height:100%;object-fit:cover}
+.drawer-me b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:18px;line-height:1.2}
+.drawer-me small{color:var(--muted);font-weight:700;font-size:13px}
+.drawer-fold{padding:10px 0;border-top:1px solid var(--line)}
+.rm-in .drawer-fold>.rm-fold-body .drawer-group:first-child{border-top:0}
+.drawer-signout{display:flex;align-items:center;width:100%;min-height:44px;padding:0 10px;margin:4px -10px 0;border:0;background:none;border-radius:10px;font:inherit;font-weight:800;font-size:16px;color:#FFB3B8;cursor:pointer;text-align:left}
+.drawer-signout:hover{background:rgba(255,77,94,.1)}
+
+/* Home, signed in */
+.home-me{position:relative;z-index:4;padding:6px 0 10px}
+.home-me h1{font-size:clamp(34px,8vw,58px);line-height:1.02;margin:14px 0 8px}
+.home-me h1 .hl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-me .lead{color:var(--muted);font-weight:700;font-size:17px;margin:0 0 18px}
+.home-me .big-cta{width:100%;max-width:420px;min-height:58px;font-size:17px}
+.me-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+@media(max-width:560px){.me-cards{grid-template-columns:1fr}}
+.me-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);transition:transform .15s,border-color .15s}
+.me-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.me-card .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;background:rgba(255,182,46,.12);border:1px solid rgba(255,182,46,.35)}
+.me-card b{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:19px;line-height:1.15;color:var(--cream)}
+.me-card small{color:var(--muted);font-weight:700;font-size:13.5px}
+.me-card:after{content:"→";margin-left:auto;color:var(--gold);font-weight:900}
+.home-me .rm-fold{margin-top:18px;max-width:720px}
+.home-me .steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.home-me .steps li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-weight:600}
+.home-me .steps b{color:var(--cream)}
+.ev-soon{margin-top:auto;padding:12px 14px;border-radius:14px;border:1px dashed rgba(255,182,46,.45);color:var(--cream);font-weight:800;font-size:14px;text-align:center}
+.rm-in .rm-fold-btn{background:#241040}
+.home-me{padding-bottom:64px}
+@media(max-width:700px){.home-me{padding-bottom:78px}}
+.foot-more{grid-column:1/-1;margin-top:6px!important}
+.rm-in .foot-top:not(.open) .foot-cols{display:none}
+.rm-in .foot-top.open .foot-more:after{transform:rotate(45deg)}
