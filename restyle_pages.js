@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const siteDir = '/Users/gopal/Public/reelmela/site';
+const siteDir = path.join(__dirname, 'site');
 const files = fs.readdirSync(siteDir).filter(f => f.endsWith('.html') && f !== 'index.html' && f !== 'events.html');
 
 const NEW_HEAD = `<!doctype html>

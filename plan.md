@@ -11,7 +11,7 @@ Redesign the existing static Reelmela website in place, preserving its current r
 - **Business**: business overview, organisers, sponsors, hiring creators, shops, and pricing.
 - **Account**: sign-in, create account, profile, and legal pages.
 
-Use the same information scent in the desktop primary navigation, mobile drawer, mobile bottom navigation, and footer. Preserve each existing route and the current menu keyboard/focus behavior. Keep the mobile Upload shortcut clearly identified as a Creator action, and make Creator the route to the complete Creator hub, including Wallet; do not leave Wallet as a standalone App function.
+Use the same information scent in the desktop primary navigation, mobile drawer, mobile bottom navigation, and footer. Preserve each existing route and the current menu keyboard/focus behavior. Keep the mobile Upload shortcut clearly identified as a Creator action, and make Creator the route to the complete Creator hub, including Wallet; do not leave Wallet as a standalone App function. In the Creator menu, show only four choices—Creator hub, Create & publish, Earnings & Wallet, and Creator tools—and nest the remaining links inside those categories.
 
 ## Design system
 

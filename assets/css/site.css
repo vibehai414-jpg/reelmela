@@ -533,3 +533,11 @@ header.hero .sky-strip,header.hero .sky,header.hero .mela-sign,header.hero .ball
 .creator-tools a b{font-size:15px}
 .creator-tools a i{font-style:normal;font-size:12px;color:var(--muted)}
 @media(max-width:560px){.creator-tools{grid-template-columns:1fr}}
+.creator-drawer-group>a:first-of-type{margin-bottom:8px}
+.creator-drawer-option{margin:7px 0;border:1px solid var(--line2);border-radius:14px;background:rgba(255,249,241,.025);overflow:hidden}
+.creator-drawer-option>summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-weight:800;font-size:15px;color:var(--text)}
+.creator-drawer-option>summary::-webkit-details-marker{display:none}
+.creator-drawer-option>summary::after{content:"+";color:var(--gold);font:700 18px "Nunito",sans-serif}
+.creator-drawer-option[open]>summary::after{content:"−"}
+.creator-drawer-links{display:grid;padding:0 8px 8px}
+.creator-drawer-links a{margin:0;min-height:42px;padding-inline:12px;font-size:14px}

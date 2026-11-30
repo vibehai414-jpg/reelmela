@@ -369,7 +369,12 @@ footer a:hover{color:var(--gold)}
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
   <div class="navlinks" id="main-nav" aria-label="Site sections">
     <div class="nav-group"><a href="events.html">Explore</a><div class="nav-submenu"><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></div>
-    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu"><a href="creators.html">Creator hub</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earnings</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div></div>
+    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu creator-nav-submenu">
+        <a href="creators.html">Creator hub</a>
+        <details class="creator-nav-option"><summary>Create &amp; publish</summary><div class="creator-nav-links"><a href="upload.html">Upload a clip</a><a href="how-it-works.html">How it works</a><a href="aftermovie.html">Aftermovie</a></div></details>
+        <details class="creator-nav-option"><summary>Earnings &amp; Wallet</summary><div class="creator-nav-links"><a href="wallet.html">Wallet</a><a href="earn.html">Earnings</a><a href="pro.html">PRO</a></div></details>
+        <details class="creator-nav-option"><summary>Creator tools</summary><div class="creator-nav-links"><a href="meet.html">Mela Meet</a><a href="hindi-studio.html">Hindi Studio</a></div></details>
+      </div></div>
     <div class="nav-group"><a href="business.html">Business</a><div class="nav-submenu"><a href="business.html">Business overview</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div></div>
     <div class="nav-group"><a href="auth.html">Account</a><div class="nav-submenu"><a href="auth.html">Sign in</a><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div></div>
   </div>
@@ -417,7 +422,7 @@ footer a:hover{color:var(--gold)}
   <div class="sec-head"><div class="kicker">Join · 2 minutes</div><h2>Sign up as a creator.</h2><p>Tell us who you are and what you make. We message you on WhatsApp when the next event opens — and when an organiser wants to hire you.</p></div>
   <div class="plain-card">
     <form id="crForm" class="waitlist" onsubmit="saveCreator(event)">
-      <div class="field"><label>Your name</label><input type="text" id="crName" placeholder="e.g. Gopal Agrawal" required></div>
+      <div class="field"><label>Your name</label><input type="text" id="crName" placeholder="Your full name" required></div>
       <div class="field"><label>Instagram ID</label><input type="text" id="crInsta" placeholder="@yourhandle" required></div>
       <div class="field"><label>WhatsApp number</label><input type="tel" id="crWhats" placeholder="+91 98765 43210" required></div>
       <div class="field"><label>Your city</label><select id="crCity"><option>Harda</option><option>Indore</option><option>Bhopal</option><option>Other</option></select></div>

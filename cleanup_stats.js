@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const siteDir = '/Users/gopal/Public/reelmela/site';
+const siteDir = path.join(__dirname, 'site');
 
 const replacements = [
   // aftermovie.html

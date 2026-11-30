@@ -366,7 +366,12 @@ footer a:hover{color:var(--gold)}
   <a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 17 L13 37 M20 17 L27 37" stroke="#51337F" stroke-width="2.5" stroke-linecap="round" fill="none"/><g><animateTransform attributeName="transform" type="rotate" from="0 20 17" to="360 20 17" dur="16s" repeatCount="indefinite"/><circle cx="20" cy="17" r="11" fill="none" stroke="#FFB62E" stroke-width="2.5"/><g stroke="rgba(255,243,214,.65)" stroke-width="1.6"><line x1="20" y1="17" x2="20" y2="6"/><line x1="20" y1="17" x2="29.5" y2="11.5"/><line x1="20" y1="17" x2="29.5" y2="22.5"/><line x1="20" y1="17" x2="20" y2="28"/><line x1="20" y1="17" x2="10.5" y2="22.5"/><line x1="20" y1="17" x2="10.5" y2="11.5"/></g><circle cx="20" cy="17" r="2.6" fill="#FF4D5E"/></g></svg>Reel<i>Mela</i></a>
   <div class="navlinks" id="main-nav" aria-label="Site sections">
     <div class="nav-group"><a href="events.html">Explore</a><div class="nav-submenu"><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></div>
-    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu"><a href="creators.html">Creator hub</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="how-it-works.html">How it works</a><a href="earn.html">Earnings</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a><a href="hindi-studio.html">Hindi Studio</a></div></div>
+    <div class="nav-group"><a href="creators.html">Creator</a><div class="nav-submenu creator-nav-submenu">
+        <a href="creators.html">Creator hub</a>
+        <details class="creator-nav-option"><summary>Create &amp; publish</summary><div class="creator-nav-links"><a href="upload.html">Upload a clip</a><a href="how-it-works.html">How it works</a><a href="aftermovie.html">Aftermovie</a></div></details>
+        <details class="creator-nav-option"><summary>Earnings &amp; Wallet</summary><div class="creator-nav-links"><a href="wallet.html">Wallet</a><a href="earn.html">Earnings</a><a href="pro.html">PRO</a></div></details>
+        <details class="creator-nav-option"><summary>Creator tools</summary><div class="creator-nav-links"><a href="meet.html">Mela Meet</a><a href="hindi-studio.html">Hindi Studio</a></div></details>
+      </div></div>
     <div class="nav-group"><a href="business.html">Business</a><div class="nav-submenu"><a href="business.html">Business overview</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div></div>
     <div class="nav-group"><a href="auth.html">Account</a><div class="nav-submenu"><a href="auth.html">Sign in</a><a href="signup.html">Create account</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div></div>
   </div>
@@ -437,7 +442,7 @@ footer a:hover{color:var(--gold)}
     <p id="evSignedIn" style="display:none;color:var(--muted);font-weight:700;margin:10px 0 4px">Signed in as <b id="evSignedInAs" style="color:#fff"></b> · <button type="button" id="evSignOut" style="background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:700;font-size:14px;padding:0">Sign out</button></p>
     <div id="evFormWrap" style="display:none">
     <form id="evForm" class="waitlist" onsubmit="createEvent(event)">
-      <div class="field"><label>Your name (organiser)</label><input type="text" id="evOrgName" placeholder="e.g. Gopal Agrawal" required></div>
+      <div class="field"><label>Your name (organiser)</label><input type="text" id="evOrgName" placeholder="Your full name" required></div>
       <div class="field"><label>Your email</label><input type="email" id="evOrgEmail" placeholder="you@example.com" readonly required></div>
       <div class="field"><label>Phone / WhatsApp (optional)</label><input type="tel" id="evOrgPhone" placeholder="+91 98765 43210"></div>
       <div class="field"><label>Event type</label><select id="evType"><option>College Fest</option><option>Wedding</option><option>Garba</option><option>Music</option><option>Corporate</option><option>Other</option></select></div>

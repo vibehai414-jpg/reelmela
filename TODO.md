@@ -8,6 +8,7 @@
 
 - [x] “Grup them.. example upload reel / wallet option should be in creator tab /Skill Creator plan accordingly..” The nav, mobile drawer, footer, and bottom bar clearly group creator tasks; Upload and Wallet must be within Creator rather than a generic App group. Preserve existing route behavior. Evidence: both trees group Upload and Wallet under Creator; both Creator hubs now include direct Upload and Wallet cards; no standalone Wallet item remains in the bottom bar.
 - [x] “plan accordingly” Apply the approved information architecture to the primary root tree and separate `/site` mirror without introducing duplicate links, dead ends, or inconsistent group names. Evidence: desktop navigation, mobile drawers, footer groups, and bottom bars use Explore / Creator / Business / Account groupings in both trees.
+- [x] “This creator tab.. give only 3-4 options.. drop reest inside them” Keep the Creator menu to 3–4 visible options and nest the remaining routes inside them. Evidence: both trees show Creator hub plus three expandable categories, preserving all Creator routes.
 
 ## Visual system and conversion hierarchy
 
@@ -18,7 +19,8 @@
 ## Scope and truthful claims
 
 - [x] Preserve existing page routes and working product flows; redesign remains frontend-only. Do not present unresolved backend privacy or payout risks as solved, and do not invent metrics, testimonials, or guarantees. Evidence: local links/assets pass across both trees; homepage sample event content is explicitly illustrative; no backend privacy or payout behavior was changed.
+- [x] Remove the requested personal name from public-facing site copy and sample placeholders. Evidence: current legal pages, grievance messaging, and form placeholders no longer show the name; existing contact details remain. The admin email allowlist was left unchanged because changing it would alter administrator access.
 
 ## Current status
 
-Implementation and validation are complete. Checks passed across 68 HTML pages and local links/assets, changed-page inline scripts, shared JavaScript syntax, CSS brace balance, duplicate legacy Account drawer groups, and `git diff --check`. The redesign does not resolve the separate Mela Meet privacy or payout-validation risks in `UI_UX_AUDIT.md`.
+Implementation and validation are complete. Checks passed across 68 HTML pages and local links/assets, all 33 root and 30 mirror Creator menus, changed-page inline scripts, shared/helper JavaScript syntax, CSS brace balance, visible-name checks, and `git diff --check`. The admin email allowlist remains unchanged because changing it would change who can access admin. The redesign does not resolve the separate Mela Meet privacy or payout-validation risks in `UI_UX_AUDIT.md`.
