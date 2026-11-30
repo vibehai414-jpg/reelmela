@@ -84,6 +84,14 @@
 .form-grp label{display:block;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
 .form-grp input,.form-grp textarea,.form-grp select{width:100%;background:#180C2E;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:#fff;font-family:Nunito,sans-serif;font-size:15px;box-sizing:border-box}
 .form-grp textarea{min-height:90px;resize:vertical}
+/* PHASE 1 — tachometer dials + link preview (30 Nov 2026) */
+.tach{width:120px;height:70px;display:block;margin:2px auto 6px}
+.tier-card{cursor:pointer}
+.tier-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,182,46,.35),0 20px 40px -18px rgba(255,182,46,.45)}
+.link-preview{display:flex;align-items:center;gap:12px;border:1px solid var(--line2);border-radius:12px;background:#180C2E;padding:10px 12px;margin-top:10px}
+.link-preview img{border-radius:8px;background:#fff}
+.link-domain{font-weight:800;font-size:14px}
+.link-note{font-size:12px;color:var(--dim)}
 .form-grp select{appearance:none;cursor:pointer}
 
 .physics-box{background:#180C2E;border:1px dashed rgba(255,182,46,.45);border-radius:14px;padding:20px;margin-top:28px}
@@ -108,19 +116,16 @@
 <div class="drawer" id="siteDrawer" hidden>
   <button type="button" class="drawer-backdrop" data-close aria-label="Close menu" tabindex="-1"></button>
   <nav class="drawer-panel" aria-label="All pages">
-    <div class="drawer-head"><a href="index.html" class="logo" aria-label="ReelMela — home">Reel<i>Mela</i></a><button type="button" class="drawer-close" data-close aria-label="Close menu">&times;</button></div>
-    <div class="drawer-group"><h2>Reel Ka Kuan (Brands)</h2>
-      <a href="reel-ka-kuan.html" style="color:var(--gold);font-weight:800">★ Reel Ka Kuan Swarm</a>
-      <a href="business.html">Business Overview</a>
-      <a href="pricing.html">Pricing &amp; Tiers</a>
-    </div>
+    <div class="drawer-head"><a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 16 L11.5 36.5 M20 16 L28.5 36.5" stroke="#FF7A29" stroke-width="2.8" stroke-linecap="round" fill="none"/><path d="M8 37 H32" stroke="#FFB62E" stroke-width="2.6" stroke-linecap="round"/><g class="lw-spin"><circle cx="20" cy="16" r="11.5" fill="none" stroke="#FFB62E" stroke-width="3"/><g stroke="#FFF3D6" stroke-width="1.7" stroke-linecap="round"><line x1="20" y1="16" x2="25.2" y2="7.1"/><line x1="20" y1="16" x2="30.3" y2="16"/><line x1="20" y1="16" x2="25.2" y2="24.9"/><line x1="20" y1="16" x2="14.9" y2="24.9"/><line x1="20" y1="16" x2="9.7" y2="16"/><line x1="20" y1="16" x2="14.8" y2="7.1"/></g><circle cx="20" cy="4.5" r="2.7" fill="#FF4D5E" stroke="#150A26" stroke-width=".9"/><circle cx="30" cy="10.2" r="2.7" fill="#2ED3B7" stroke="#150A26" stroke-width=".9"/><circle cx="30" cy="21.8" r="2.7" fill="#FF5DA2" stroke="#150A26" stroke-width=".9"/><circle cx="20" cy="27.5" r="2.7" fill="#FFF3D6" stroke="#150A26" stroke-width=".9"/><circle cx="10" cy="21.8" r="2.7" fill="#FF7A29" stroke="#150A26" stroke-width=".9"/><circle cx="10" cy="10.2" r="2.7" fill="#2ED3B7" stroke="#150A26" stroke-width=".9"/></g><circle cx="20" cy="16" r="2.8" fill="#FFD97A" stroke="#150A26" stroke-width="1"/></svg>Reel<i>Mela</i></a><button type="button" class="drawer-close" data-close aria-label="Close menu">&times;</button></div>
+    <div class="drawer-group"><h2>Explore</h2><a href="index.html">Home</a><details class="drawer-option"><summary>Discover</summary><div class="drawer-links"><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></details></div>
     <div class="drawer-group creator-drawer-group"><h2>Creator</h2>
       <a href="creators.html">Creator hub</a>
       <details class="creator-drawer-option"><summary>Create &amp; publish</summary><div class="creator-drawer-links"><a href="upload.html">Upload a clip</a><a href="how-it-works.html">How it works</a><a href="aftermovie.html">Aftermovie</a></div></details>
       <details class="creator-drawer-option"><summary>Earnings &amp; Wallet</summary><div class="creator-drawer-links"><a href="wallet.html">Wallet</a><a href="earn.html">Earnings</a><a href="pro.html">PRO</a></div></details>
+      <details class="creator-drawer-option"><summary>Creator tools</summary><div class="creator-drawer-links"><a href="meet.html">Mela Meet</a><a href="hindi-studio.html">Hindi Studio</a></div></details>
     </div>
-    <div class="drawer-group"><h2>Explore</h2><a href="index.html">Home</a><details class="drawer-option"><summary>Discover</summary><div class="drawer-links"><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div></details></div>
-    <div class="drawer-group"><h2>Account</h2><a href="signup.html">Create account</a><a href="auth.html">Sign in</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div>
+    <div class="drawer-group"><h2>Business</h2><a href="reel-ka-kuan.html" style="color:var(--gold);font-weight:800">Reel Ka Kuan 🔥</a><a href="business.html">Business overview</a><details class="drawer-option"><summary>Grow your event</summary><div class="drawer-links"><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="pricing.html">Pricing</a></div></details><details class="drawer-option"><summary>Sponsors &amp; shops</summary><div class="drawer-links"><a href="sponsors.html">Sponsors</a><a href="shops.html">Shops</a></div></details></div>
+    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="signup.html">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
   </nav>
 </div>
 
@@ -158,7 +163,8 @@
       </div>
 
       <div class="kuan-tiers">
-        <div class="tier-card">
+        <div class="tier-card" data-tier="200cc">
+          <svg class="tach" viewBox="0 0 120 70" aria-hidden="true"><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8" stroke-linecap="round"/><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#2ED3B7" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="118"/><line x1="60" y1="65" x2="60" y2="24" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round" transform="rotate(-45 60 65)"/><circle cx="60" cy="65" r="6" fill="#FFB62E" stroke="#150A26" stroke-width="2"/></svg>
           <div class="tier-cc">200 CC • SINGLE STUNT</div>
           <div class="tier-price">₹2,999</div>
           <div class="tier-nodes">25 Creator Nodes</div>
@@ -170,8 +176,9 @@
           </ul>
         </div>
 
-        <div class="tier-card hot">
+        <div class="tier-card hot selected" data-tier="350cc">
           <div class="badge-live" style="position:absolute;top:14px;right:14px;font-size:10px">POPULAR</div>
+          <svg class="tach" viewBox="0 0 120 70" aria-hidden="true"><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8" stroke-linecap="round"/><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#FFB62E" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="70"/><line x1="60" y1="65" x2="60" y2="24" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round" transform="rotate(10 60 65)"/><circle cx="60" cy="65" r="6" fill="#FFB62E" stroke="#150A26" stroke-width="2"/></svg>
           <div class="tier-cc">350 CC • TWIN RIDERS</div>
           <div class="tier-price">₹9,999</div>
           <div class="tier-nodes">100 Creator Nodes</div>
@@ -184,7 +191,8 @@
           </ul>
         </div>
 
-        <div class="tier-card">
+        <div class="tier-card" data-tier="maruti">
+          <svg class="tach" viewBox="0 0 120 70" aria-hidden="true"><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8" stroke-linecap="round"/><path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="#FF4D5E" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="24"/><line x1="60" y1="65" x2="60" y2="24" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round" transform="rotate(60 60 65)"/><circle cx="60" cy="65" r="6" fill="#FFB62E" stroke="#150A26" stroke-width="2"/></svg>
           <div class="tier-cc">MARUTI • FULL ARENA</div>
           <div class="tier-price">₹29,999</div>
           <div class="tier-nodes">350–500 Nodes</div>
@@ -208,6 +216,12 @@
         <div class="form-grp">
           <label for="prodLink">1. Product URL / Instagram Page</label>
           <input type="url" id="prodLink" placeholder="https://amazon.in/dp/... or @yourshop" required>
+          <div id="linkPreview" class="link-preview" hidden>
+            <img id="linkFavicon" alt="" width="32" height="32">
+            <div><div id="linkDomain" class="link-domain"></div><div class="link-note">Title &amp; image are confirmed by you — auto-fetch needs a server.</div></div>
+          </div>
+          <label for="prodName" style="margin-top:12px">Product name (from your link)</label>
+          <input type="text" id="prodName" placeholder="e.g. College Rain-Proof Bag — ₹299">
         </div>
 
         <div class="form-grp">
@@ -229,7 +243,7 @@
           <input type="tel" id="contactInfo" placeholder="e.g. 9876543210" required>
         </div>
 
-        <button type="submit" class="btn btn-accent" style="width:100%;margin-top:8px;font-size:16px">
+        <button type="submit" id="kuanSubmitBtn" class="btn btn-accent" style="width:100%;margin-top:8px;font-size:16px">
           Inject Into Kuan — ₹9,999
         </button>
       </form>
@@ -288,13 +302,78 @@
 
 <script src="/assets/js/site.js?v=20261130x" defer></script>
 <script>
+/* PHASE 1 — tachometer select, link preview, confetti (30 Nov 2026) */
+var carnivalReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burstConfetti(x, y){
+  if(carnivalReduced) return;
+  var colors=['#FF4D5E','#FFB62E','#2ED3B7','#FF5DA2','#FFF3D6','#FF7A29'];
+  for(var i=0;i<28;i++){
+    var s=document.createElement('span'); s.className='confetti';
+    s.style.background=colors[i%colors.length]; s.style.left=x+'px'; s.style.top=y+'px';
+    document.body.appendChild(s);
+    var ang=Math.random()*Math.PI*2, v=90+Math.random()*170;
+    var dx=Math.cos(ang)*v, dy=Math.sin(ang)*v-130;
+    var anim=s.animate([
+      {transform:'translate(0,0) rotate(0deg)',opacity:1},
+      {transform:'translate('+dx+'px,'+(dy+330)+'px) rotate('+(Math.random()*560-280)+'deg)',opacity:0}
+    ],{duration:1150+Math.random()*550,easing:'cubic-bezier(.2,.7,.3,1)'});
+    (function(el,a){ a.onfinish=function(){ el.remove(); }; })(s,anim);
+  }
+}
+var TIER_PRICE={'200cc':'₹2,999','350cc':'₹9,999','maruti':'₹29,999'};
+function selectTier(v){
+  var sel=document.getElementById('tierSelect'); if(sel) sel.value=v;
+  var btn=document.getElementById('kuanSubmitBtn'); if(btn) btn.textContent='Inject Into Kuan — '+TIER_PRICE[v];
+  document.querySelectorAll('.tier-card').forEach(function(c){
+    c.classList.toggle('selected', c.getAttribute('data-tier')===v);
+  });
+}
+document.querySelectorAll('.tier-card').forEach(function(c){
+  c.addEventListener('click', function(){ selectTier(c.getAttribute('data-tier')); });
+  c.setAttribute('tabindex','0');
+  c.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); selectTier(c.getAttribute('data-tier')); } });
+});
+document.getElementById('tierSelect').addEventListener('change', function(){ selectTier(this.value); });
+function previewLink(){
+  var input=document.getElementById('prodLink');
+  var box=document.getElementById('linkPreview');
+  var raw=(input.value||'').trim();
+  if(!raw){ box.hidden=true; return; }
+  var host='', name='';
+  if(raw.charAt(0)==='@'){
+    host='instagram.com'; name=raw;
+  } else {
+    var u=raw;
+    if(!/^https?:\/\//i.test(u)) u='https://'+u;
+    try{
+      var parsed=new URL(u);
+      host=parsed.hostname.replace(/^www\./,'');
+      var parts=parsed.pathname.split('/').filter(Boolean);
+      if(parts.length){
+        var last=decodeURIComponent(parts[parts.length-1]).replace(/[-_]+/g,' ').replace(/\.[a-z0-9]+$/i,'');
+        name=last.replace(/\b\w/g,function(ch){ return ch.toUpperCase(); });
+      }
+    }catch(err){ box.hidden=true; return; }
+  }
+  if(!host){ box.hidden=true; return; }
+  document.getElementById('linkDomain').textContent=host;
+  document.getElementById('linkFavicon').src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=64';
+  var nameInput=document.getElementById('prodName');
+  if(name && !nameInput.value) nameInput.value=name;
+  box.hidden=false;
+}
+document.getElementById('prodLink').addEventListener('input', previewLink);
+document.getElementById('prodLink').addEventListener('change', previewLink);
 function handleKuanSubmit(e){
   e.preventDefault();
   var link = document.getElementById('prodLink').value;
+  var pname = document.getElementById('prodName').value;
   var hook = document.getElementById('prodHook').value;
   var tier = document.getElementById('tierSelect').value;
   var ph = document.getElementById('contactInfo').value;
-  var msg = "Hi ReelMela! I want to launch Reel Ka Kuan for my brand.\nProduct: " + link + "\nHook: " + hook + "\nTier: " + tier + "\nPhone: " + ph;
+  var btn = document.getElementById('kuanSubmitBtn');
+  if(btn){ var r=btn.getBoundingClientRect(); burstConfetti(r.left+r.width/2, r.top); }
+  var msg = "Hi ReelMela! I want to launch Reel Ka Kuan for my brand.\nProduct: " + (pname ? pname + ' — ' : '') + link + "\nHook: " + hook + "\nTier: " + tier + "\nPhone: " + ph;
   window.open("https://wa.me/919926800000?text=" + encodeURIComponent(msg), "_blank");
 }
 </script>

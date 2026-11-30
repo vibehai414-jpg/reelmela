@@ -6,6 +6,9 @@
   --orange:#FF7A29; --pink:#FF5DA2; --purple:#8B5CFF; --green:#3ED97A; --gold:#FFB62E;
   --red:#FF4D5E; --teal:#2ED3B7; --cream:#FFF3D6;
   --grad:linear-gradient(90deg,#FF7A29,#FF4D5E 55%,#FF5DA2);
+  /* Carnival Noir tokens (blueprint Phase 1, 30 Nov 2026) */
+  --void:#0C0517; --surface0:#0C0517; --surface1:#160B29; --surface2:#231240;
+  --kuan:linear-gradient(135deg,#FF7A29,#FF4D5E); --mint:#2ED3B7;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -541,3 +544,7 @@ header.hero .sky-strip,header.hero .sky,header.hero .mela-sign,header.hero .ball
 .creator-drawer-option[open]>summary::after,.drawer-option[open]>summary::after{content:"−"}
 .creator-drawer-links,.drawer-links{display:grid;padding:0 8px 8px}
 .creator-drawer-links a,.drawer-links a{margin:0;min-height:42px;padding-inline:12px;font-size:14px}
+
+/* CARNIVAL NOIR — ticket punch stamp (Phase 1, 30 Nov 2026) */
+.event{position:relative}
+.ticket-stamp{position:absolute;top:14px;right:14px;transform:rotate(8deg);border:2.5px solid var(--gold);color:var(--gold);background:rgba(21,10,38,.88);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.12em;padding:6px 10px;border-radius:8px;pointer-events:none;z-index:2}

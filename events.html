@@ -105,7 +105,8 @@
         <p>Main Ground, Harda · Dance, music &amp; the annual fest crowd. The pilot event — this is where ReelMela proves itself.</p>
         <div class="ev-meta"><div><b><span id="cardClips">—</span> clips</b><small>Uploaded</small></div><div><b><span id="cardCreators">—</span> creators</b><small>Joined</small></div><div><b>₹10,000</b><small>Prize pool</small></div><div><b>Today · 4 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="Harda College Fest"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:auto">Upload your clip</a>
+        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Upload your clip</a>
         <a href="#harda" class="btn btn-line" style="width:100%;margin-top:10px">View event details ↓</a>
         <a href="join.html" style="display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--muted);font-weight:700;margin-top:6px">Join the waitlist →</a>
       </div>
@@ -116,7 +117,8 @@
         <p>Indore · 2,000 people in one circle, 2,000 phones up. One reel that actually feels like being inside it.</p>
         <div class="ev-meta"><div><b>Open</b><small>Waitlist</small></div><div><b>— clips</b><small>Opens at gates</small></div><div><b>₹15,000</b><small>Prize pool</small></div><div><b>Friday · 7 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="Indore Garba Night"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <a href="join.html" class="btn btn-line" style="width:100%;margin-top:auto">Join — Garba Night</a>
+        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="join.html" class="btn btn-line" style="width:100%;margin-top:10px">Join — Garba Night</a>
       </div>
     </article>
     <article class="event" aria-label="Bhopal Music Fest — upcoming ReelMela event in Bhopal, 25,000 rupee prize pool">
@@ -125,7 +127,8 @@
         <p>Bhopal · Two stages, local bands, lake-side crowd. Organizer gets a free aftermovie + one reel promoted by every creator there.</p>
         <div class="ev-meta"><div><b>Open</b><small>Waitlist</small></div><div><b>— clips</b><small>Opens at gates</small></div><div><b>₹25,000</b><small>Prize pool</small></div><div><b>Next Sat · 5 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="Bhopal Music Fest"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <a href="join.html" class="btn btn-line" style="width:100%;margin-top:auto">Join — Bhopal Music Fest</a>
+        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="join.html" class="btn btn-line" style="width:100%;margin-top:10px">Join — Bhopal Music Fest</a>
       </div>
     </article>
   </div>
@@ -289,6 +292,17 @@ function burstConfetti(x,y){
   }
 }
 
+/* Ticket punch (Phase 1, 30 Nov 2026): stamp the card + confetti */
+function punchCard(btn){
+  var card=btn.closest ? btn.closest('.event') : null;
+  if(card && !card.querySelector('.ticket-stamp')){
+    var st=document.createElement('div'); st.className='ticket-stamp'; st.textContent='PUNCHED ★';
+    card.appendChild(st);
+  }
+  var r=btn.getBoundingClientRect(); burstConfetti(r.left+r.width/2, r.top);
+  btn.textContent='Punched ✓'; btn.disabled=true;
+}
+
 /* EVENTS LIST + CREATE — Firestore 'events' (project reelmela-82217) */
 var BUILTIN=[
   {name:'Harda College Fest',date:'Today · 4 PM',venue:'Main Ground, Harda',pool:10000,status:'LIVE'},
@@ -307,6 +321,7 @@ function evCard(v){
     +'<div><b>₹'+Number(v.pool||0).toLocaleString('en-IN')+'</b><small>Prize pool</small></div>'
     +'<div><b>'+esc(v.visibility||'public')+'</b><small>Access</small></div></div>'
     +rateRow(v.name)
+    +'<button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>'
     +'<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Upload your clip</a></div></article>';
 }
 function loadEvents(){
