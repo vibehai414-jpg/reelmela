@@ -215,10 +215,10 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
     <p class="muted" style="margin-top:6px">Admin sign-in with email and password.</p>
     <form id="adminEmailForm" style="display:grid;gap:10px;margin-top:14px;max-width:360px" autocomplete="on">
       <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Email
-        <input id="admEmail" type="email" autocomplete="username" required class="inp">
+        <input id="admEmail" name="admin-email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required class="inp">
       </label>
       <label style="display:grid;gap:4px;font-size:13px;color:var(--muted)">Password
-        <input id="admPass" type="password" autocomplete="current-password" required class="inp">
+        <input id="admPass" name="admin-password" type="password" autocomplete="current-password" required class="inp">
       </label>
       <button class="btn btn-accent" id="admEmailBtn" type="submit">Sign in</button>
     </form>
@@ -240,7 +240,9 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
     <div class="topbar">
       <p class="dim" style="font-size:13px">Signed in as <strong style="color:#fff" id="adminEmail"></strong></p>
       <form id="setPwForm" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center">
-        <input id="newAdmPw" type="password" autocomplete="new-password" placeholder="Set login password (8+ chars)" minlength="8" required style="min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px;flex:1;min-width:180px">
+        <!-- username for password managers, so the new password is saved against the admin email and not as a blank-username login that pops into every password box on the site -->
+        <input id="setPwUser" name="admin-email" type="email" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="display:none">
+        <input id="newAdmPw" name="admin-new-password" type="password" autocomplete="new-password" placeholder="Set login password (8+ chars)" minlength="8" required style="min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:16px;flex:1;min-width:180px">
         <button class="btn btn-line" type="submit" id="setPwBtn">Save password</button>
         <span class="dim" id="setPwMsg" style="font-size:13px;width:100%"></span>
       </form>
@@ -938,6 +940,7 @@ auth.onAuthStateChanged(function (user) {
   var email = (user.email || '').toLowerCase();
   if (email === ADMIN_EMAIL) {
     document.getElementById('adminEmail').textContent = user.email;
+    document.getElementById('setPwUser').value = user.email || '';
     show(adminView);
     var h = (location.hash || '').slice(1);
     selectTab(ORDER.indexOf(h) >= 0 ? h : 'events');

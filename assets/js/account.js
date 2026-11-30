@@ -8,6 +8,24 @@
   var CONSENT_VERSION = 'terms-privacy-2026-11';
   var $ = function (id) { return document.getElementById(id); };
 
+  /* Where to go after signing in: ?next=<same-site page> if given, else the signed-in home.
+     Only plain same-site .html paths are accepted (no other hosts, no auth/signup/admin loops). */
+  function safeNext() {
+    var n = '';
+    try { n = new URLSearchParams(location.search).get('next') || ''; } catch (e) {}
+    n = n.replace(/^\/+/, '');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._\-\/]*\.html(?:[?#][^\s]*)?$/.test(n)) return '';
+    if (/(^|\/)(auth|signup|admin)\.html/i.test(n) || n.indexOf('//') >= 0 || n.indexOf('..') >= 0) return '';
+    return n;
+  }
+  var NEXT = safeNext();
+  var HOME = NEXT || 'index.html';
+  function withNext(u) { return NEXT ? u + (u.indexOf('?') < 0 ? '?' : '&') + 'next=' + encodeURIComponent(NEXT) : u; }
+  document.querySelectorAll('.acct-alt a, .msg a').forEach(function (a) {
+    var h = a.getAttribute('href');
+    if (h === 'auth.html' || h === 'signup.html') a.setAttribute('href', withNext(h));
+  });
+
   var firebaseConfig = {
     apiKey: "AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
     authDomain: "reelmela-82217.firebaseapp.com",
@@ -37,9 +55,9 @@
       case 'auth/invalid-login-credentials':
         return 'That email and password don\u2019t match. Try again, or tap \u201cForgot password?\u201d';
       case 'auth/user-not-found':
-        return 'No ReelMela account uses this email yet. <a href="signup.html">Create an account</a>';
+        return 'No ReelMela account uses this email yet. <a href="' + withNext('signup.html') + '">Create an account</a>';
       case 'auth/email-already-in-use':
-        return 'This email already has a ReelMela account. <a href="auth.html' + (em ? '?email=' + encodeURIComponent(em) : '') + '">Sign in instead</a>';
+        return 'This email already has a ReelMela account. <a href="' + withNext('auth.html' + (em ? '?email=' + encodeURIComponent(em) : '')) + '">Sign in instead</a>';
       case 'auth/weak-password': return 'Please choose a stronger password \u2014 at least 8 characters.';
       case 'auth/invalid-email': return 'That email address doesn\u2019t look right. Please check it.';
       case 'auth/missing-password': return 'Please enter your password.';
@@ -126,8 +144,14 @@
   /* ---------- small helpers ---------- */
   function busy(btn, on, label) {
     if (!btn) return;
-    if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.textContent = label || 'Please wait\u2026'; }
-    else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+    if (on) {
+      if (!btn.hasAttribute('data-html')) btn.setAttribute('data-html', btn.innerHTML);
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = '<span class="spin" aria-hidden="true"></span>' + esc(label || 'Please wait\u2026');
+    } else {
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+      if (btn.hasAttribute('data-html')) { btn.innerHTML = btn.getAttribute('data-html'); btn.removeAttribute('data-html'); }
+    }
   }
   function fieldErr(id, text) {
     var input = $(id), line = $(id + 'Err');
@@ -135,7 +159,7 @@
     if (line) line.textContent = text || '';
     return !text;
   }
-  function show(id) { ['stepStart', 'stepOtp', 'stepVerify', 'stepReset'].forEach(function (s) { var el = $(s); if (el) el.hidden = (s !== id); }); }
+  function show(id) { ['stepStart', 'stepSignedIn', 'stepOtp', 'stepVerify', 'stepReset'].forEach(function (s) { var el = $(s); if (el) el.hidden = (s !== id); }); }
   function cleanPhone() {
     var cc = $('cc') ? $('cc').value : '+91';
     var raw = ($('phone').value || '').replace(/[^\d]/g, '');
@@ -164,31 +188,56 @@
     });
   });
 
-  /* tabs: email | phone */
+  /* Method chooser: Google is the main path; mobile number and email open their own form. */
   var method = 'email';
+  var pickBox = $('methodPick'), formsBox = $('methodForms');
   function setMethod(m) {
     method = m;
-    document.querySelectorAll('.tabs [role=tab]').forEach(function (t) {
-      var on = t.getAttribute('data-m') === m;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-    });
     document.querySelectorAll('[data-method]').forEach(function (p) {
       var on = p.getAttribute('data-method') === m;
       p.hidden = !on;
       p.querySelectorAll('input,select').forEach(function (i) { i.disabled = !on; });
     });
     var sb = $('submitBtn');
-    if (sb) sb.textContent = PAGE === 'signup' ? (m === 'phone' ? 'Send OTP' : m === 'finish' ? 'Finish sign-up' : 'Create account') : (m === 'phone' ? 'Send OTP' : 'Sign in');
+    if (sb && PAGE === 'signup') sb.textContent = m === 'phone' ? 'Send code' : m === 'finish' ? 'Finish sign-up' : 'Create account';
     hush();
   }
-  document.querySelectorAll('.tabs [role=tab]').forEach(function (t, i, all) {
-    t.addEventListener('click', function () { setMethod(t.getAttribute('data-m')); });
-    t.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length];
-      n.focus(); n.click();
-    });
+  function pick(m, noFocus) {
+    setMethod(m);
+    if (pickBox) pickBox.hidden = true;
+    if (formsBox) formsBox.hidden = false;
+    if ($('backToPick')) $('backToPick').hidden = false;
+    if (noFocus) return;
+    var first = PAGE === 'signup' ? $('name') : document.querySelector('[data-method="' + m + '"] input:not([disabled])');
+    if (first && first.value && m === 'email' && $('password')) first = $('password');
+    if (first) try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); }
+  }
+  function unpick() {
+    hush();
+    document.querySelectorAll('.err-line').forEach(function (l) { l.textContent = ''; });
+    document.querySelectorAll('[aria-invalid=true]').forEach(function (i) { i.setAttribute('aria-invalid', 'false'); });
+    if (formsBox) formsBox.hidden = true;
+    if (pickBox) pickBox.hidden = false;
+    if ($('googleBtn')) $('googleBtn').focus();
+  }
+  document.querySelectorAll('[data-pick]').forEach(function (b) {
+    b.addEventListener('click', function () { pick(b.getAttribute('data-pick')); });
+  });
+  if ($('backToPick')) $('backToPick').addEventListener('click', unpick);
+
+  /* Already signed in when the page opens: say so and let them continue or switch,
+     instead of silently carrying an existing session (e.g. an admin session) into the public sign-in. */
+  function showSignedIn(u) {
+    $('signedWho').textContent = u.email || u.phoneNumber || u.displayName || 'your account';
+    show('stepSignedIn'); hush();
+  }
+  if ($('continueBtn')) $('continueBtn').addEventListener('click', function () {
+    var u = auth.currentUser; if (!u) { show('stepStart'); return; }
+    flow = true; busy(this, true, 'Opening\u2026'); routeSignedIn(u, false);
+  });
+  if ($('switchAcct')) $('switchAcct').addEventListener('click', function () {
+    try { localStorage.setItem('rm_auth', '0'); localStorage.removeItem('rm_name'); localStorage.removeItem('rm_email'); localStorage.removeItem('rm_photo'); } catch (e) {}
+    auth.signOut().then(function () { flow = false; show('stepStart'); unpick(); say('info', 'Signed out. Choose how to sign in.'); });
   });
 
   /* ---------- phone OTP ---------- */
@@ -233,7 +282,7 @@
 
   /* ---------- email verification ---------- */
   var verifyCooldown = null;
-  function verifySettings() { return { url: SITE + '/auth.html?verified=1' }; }
+  function verifySettings() { return { url: SITE + '/' + withNext('auth.html?verified=1') }; }
   function showVerify(user) {
     $('verifyTo').textContent = user.email || '';
     show('stepVerify');
@@ -260,24 +309,27 @@
       if (!cu.emailVerified) { busy(b, false); say('info', 'Not verified yet. Open the email from ReelMela and tap the link, then come back and tap this button.'); return; }
       return cu.getIdToken(true).then(function () { return saveProfile(cu, {}); }).then(function (r) {
         say('ok', 'Email verified \u2014 welcome to ReelMela!');
-        go(PAGE === 'signup' ? 'welcome.html' : (r && r.existed ? 'profile.html' : 'signup.html'));
-      }).catch(function () { say('ok', 'Email verified!'); go('welcome.html'); });
+        go(PAGE === 'signup' ? (NEXT || 'welcome.html') : (r && r.existed ? HOME : withNext('signup.html')));
+      }).catch(function () { say('ok', 'Email verified!'); go(NEXT || 'welcome.html'); });
     }).catch(function (err) { busy(b, false); say('err', friendly(err, 'email')); });
   });
   if ($('otherEmail')) $('otherEmail').addEventListener('click', function () {
-    auth.signOut().then(function () { show('stepStart'); setMethod('email'); hush(); });
+    auth.signOut().then(function () { flow = false; busy($('emailSubmit'), false); show('stepStart'); pick('email'); });
   });
 
   /* ---------- Google ---------- */
   var flow = false; // true once the user starts a sign-in on this page
   function google() {
     hush(); flow = true;
+    var gb = $('googleBtn'); busy(gb, true, 'Opening Google\u2026');
     var provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     auth.signInWithPopup(provider).then(function (r) {
+      busy(gb, false);
       afterGoogle(r.user, r.additionalUserInfo && r.additionalUserInfo.isNewUser);
     }).catch(function (err) {
       if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) { auth.signInWithRedirect(provider); return; }
-      flow = false;
+      flow = false; busy(gb, false);
       say('err', friendly(err, 'google'));
     });
   }
@@ -310,8 +362,8 @@
     if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.focus) el.focus(); }
   }
   function enterFinish(user) {
-    setMethod('finish');
-    $('methodPick').hidden = true;
+    pick('finish', true);
+    if ($('backToPick')) $('backToPick').hidden = true;
     $('finishNote').hidden = false;
     $('finishWho').textContent = user.email || user.phoneNumber || 'your account';
     if (!$('name').value && user.displayName) $('name').value = user.displayName;
@@ -320,7 +372,7 @@
   function afterGoogle(user, isNew) {
     if (PAGE === 'signin') return routeSignedIn(user, isNew);
     getProfile(user).then(function (p) {
-      if (p && !isNew) { say('ok', 'You already have an account \u2014 welcome back! Taking you to your profile\u2026'); go('profile.html'); }
+      if (p && !isNew) { say('ok', 'You already have an account \u2014 welcome back!'); go(HOME, 700); }
       else { enterFinish(user); say('info', 'Signed in with Google. Add a few details to finish.'); }
     }).catch(function () { enterFinish(user); });
   }
@@ -328,7 +380,7 @@
   if (PAGE === 'signup') {
     setMethod('email');
     var params = new URLSearchParams(location.search);
-    if (params.get('method') === 'phone') setMethod('phone');
+    if (params.get('method') === 'phone' || params.get('method') === 'email') pick(params.get('method'), true);
 
     $('acctForm').addEventListener('submit', function (e) {
       e.preventDefault(); hush();
@@ -367,11 +419,11 @@
         var p = u.displayName ? Promise.resolve() : u.updateProfile({ displayName: common.name });
         p.then(function () { return saveProfile(u, common); }).then(function () {
           say('ok', 'You\u2019re in \u2014 welcome to ReelMela, ' + esc(common.name) + '!');
-          go('welcome.html');
+          go(NEXT || 'welcome.html');
         }).catch(function (err) {
           busy(btn, false);
           say('info', 'Signed in, but your details didn\u2019t save (' + esc(err && err.code || 'error') + '). Taking you on \u2014 you can add them on your profile.');
-          go('welcome.html', 2600);
+          go(NEXT || 'welcome.html', 2600);
         });
       }
     });
@@ -388,11 +440,11 @@
         var common = readCommon() || {};
         var p = r.user.displayName || !common.name ? Promise.resolve() : r.user.updateProfile({ displayName: common.name });
         return p.then(function () { return saveProfile(r.user, common); }).then(function (res) {
-          if (isNew || !res.existed) { say('ok', 'Number verified \u2014 welcome to ReelMela!'); go('welcome.html'); }
-          else { say('ok', 'This number already had an account \u2014 welcome back!'); go('profile.html'); }
+          if (isNew || !res.existed) { say('ok', 'Number verified \u2014 welcome to ReelMela!'); go(NEXT || 'welcome.html'); }
+          else { say('ok', 'This number already had an account \u2014 welcome back!'); go(HOME); }
         }, function (err) {
           say('info', 'Number verified, but your details didn\u2019t save (' + esc(err && err.code || 'error') + '). You can add them on your profile.');
-          go(isNew ? 'welcome.html' : 'profile.html', 2600);
+          go(isNew ? (NEXT || 'welcome.html') : HOME, 2600);
         });
       }).catch(function (err) { busy(btn, false); say('err', friendly(err, 'phone')); });
     });
@@ -404,7 +456,7 @@
         if (flow) return;
         if (providerOf(u) === 'password' && !u.emailVerified) { showVerify(u); say('info', 'Your email isn\u2019t verified yet.'); return; }
         getProfile(u).then(function (p) {
-          if (p && p.consentAt) { say('ok', 'You\u2019re already signed in. Taking you to your profile\u2026'); go('profile.html', 1400); }
+          if (p && p.consentAt) showSignedIn(u);
           else { enterFinish(u); if (p) { if (p.city) $('city').value = p.city; if (p.instagramId) $('insta').value = p.instagramId; if (p.role) { var r = document.querySelector('input[name=role][value="' + p.role + '"]'); if (r) r.checked = true; } } }
         }).catch(function () { enterFinish(u); });
       }, 900);
@@ -419,40 +471,44 @@
       return;
     }
     getProfile(user).then(function (p) {
-      if (!p || isNew) { say('ok', 'Signed in! Add a few details to finish your account\u2026'); go('signup.html'); return; }
+      if (!p || isNew) { say('ok', 'Signed in! Add a few details to finish your account\u2026'); go(withNext('signup.html')); return; }
       var upd = { updatedAt: TS() };
       if (user.email) upd.emailVerified = !!user.emailVerified;
       if (providerOf(user) === 'phone') upd.phoneVerified = true;
       db.collection('profiles').doc(user.uid).set(upd, { merge: true }).catch(function () {});
-      say('ok', 'Welcome back' + (p.name ? ', ' + esc(p.name) : '') + '! Taking you to your profile\u2026');
-      go('profile.html');
-    }).catch(function () { say('ok', 'Signed in! Taking you to your profile\u2026'); go('profile.html'); });
+      say('ok', 'Welcome back' + (p.name ? ', ' + esc(p.name.split(' ')[0]) : '') + '! Taking you in\u2026');
+      go(HOME, 600);
+    }).catch(function () { say('ok', 'Signed in! Taking you in\u2026'); go(HOME, 600); });
   }
 
   if (PAGE === 'signin') {
     setMethod('email');
     var q = new URLSearchParams(location.search);
-    if (q.get('email')) $('email').value = q.get('email');
-    if (q.get('verified') === '1') say('ok', 'Email verified. Sign in to continue.');
-    if (q.get('reset') === '1') say('ok', 'Password changed. Sign in with your new password.');
+    /* Only ever prefill the email the person typed themselves (carried in the link from sign-up / reset). */
+    var qEmail = (q.get('email') || '').trim();
+    if (qEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(qEmail)) { $('email').value = qEmail; pick('email', true); }
+    else if (q.get('method') === 'phone' || q.get('method') === 'email') pick(q.get('method'), true);
+    if (q.get('verified') === '1') { pick('email', true); say('ok', 'Email verified. Sign in to continue.'); }
+    if (q.get('reset') === '1') { pick('email', true); say('ok', 'Password changed. Sign in with your new password.'); }
 
-    $('acctForm').addEventListener('submit', function (e) {
+    $('emailForm').addEventListener('submit', function (e) {
       e.preventDefault(); hush();
-      var btn = $('submitBtn');
-      if (method === 'email') {
-        var em = $('email').value.trim(), pw = $('password').value;
-        var a = fieldErr('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? '' : 'Please enter a valid email address.');
-        var b = fieldErr('password', pw ? '' : 'Please enter your password.');
-        if (!a || !b) return;
-        flow = true; busy(btn, true, 'Signing in\u2026');
-        auth.signInWithEmailAndPassword(em, pw).then(function (cred) {
-          busy(btn, false); routeSignedIn(cred.user, false);
-        }).catch(function (err) { flow = false; busy(btn, false); say('err', friendly(err, 'email')); });
-      } else {
-        var phone = cleanPhone();
-        if (!fieldErr('phone', phone ? '' : 'Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9).')) return;
-        flow = true; sendOtp(phone, btn);
-      }
+      var btn = $('emailSubmit');
+      var em = $('email').value.trim(), pw = $('password').value;
+      var a = fieldErr('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? '' : 'Please enter a valid email address.');
+      var b = fieldErr('password', pw ? '' : 'Please enter your password.');
+      if (!a) { $('email').focus(); return; }
+      if (!b) { $('password').focus(); return; }
+      flow = true; busy(btn, true, 'Signing in\u2026');
+      auth.signInWithEmailAndPassword(em, pw).then(function (cred) {
+        routeSignedIn(cred.user, false);
+      }).catch(function (err) { flow = false; busy(btn, false); say('err', friendly(err, 'email')); });
+    });
+    $('phoneForm').addEventListener('submit', function (e) {
+      e.preventDefault(); hush();
+      var phone = cleanPhone();
+      if (!fieldErr('phone', phone ? '' : ($('cc').value === '+91' ? 'Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9).' : 'Enter a valid mobile number.'))) { $('phone').focus(); return; }
+      flow = true; sendOtp(phone, $('phoneSubmit'));
     });
     $('otpForm').addEventListener('submit', function (e) {
       e.preventDefault(); hush();
@@ -476,7 +532,7 @@
       var em = $('resetEmail').value.trim();
       if (!fieldErr('resetEmail', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) ? '' : 'Please enter a valid email address.')) return;
       var btn = $('resetBtn'); busy(btn, true, 'Sending\u2026');
-      auth.sendPasswordResetEmail(em, { url: SITE + '/auth.html?reset=1&email=' + encodeURIComponent(em) }).then(function () {
+      auth.sendPasswordResetEmail(em, { url: SITE + '/' + withNext('auth.html?reset=1&email=' + encodeURIComponent(em)) }).then(function () {
         busy(btn, false);
         say('ok', 'If an account uses <b>' + esc(em) + '</b>, a reset link is on its way. Check your inbox and Spam folder.');
       }).catch(function (err) { busy(btn, false); say('err', friendly(err, 'email')); });
@@ -484,7 +540,7 @@
 
     auth.onAuthStateChanged(function (u) {
       if (!u) return;
-      setTimeout(function () { if (!flow) { flow = true; routeSignedIn(u, false); } }, 1000);
+      setTimeout(function () { if (!flow) showSignedIn(u); }, 1000);
     });
   }
 })();

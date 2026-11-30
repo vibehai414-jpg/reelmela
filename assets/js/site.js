@@ -15,6 +15,17 @@
     document.querySelectorAll('.nav-signin').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
   }
 
+  /* Sign-in / create-account links carry the page you were on (?next=), so after signing in
+     you land back where you started instead of on a marketing page. Done at click time so
+     the plain href stays as-is for the CSS that hides these links when signed in. */
+  if (page !== 'auth.html' && page !== 'signup.html' && page !== 'index.html' && page !== 'admin.html' && page !== '404.html') {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href="auth.html"], a[href="signup.html"], a[href="/auth.html"]');
+      if (!a) return;
+      a.setAttribute('href', a.getAttribute('href').replace(/^\//, '') + '?next=' + encodeURIComponent(page + location.search));
+    }, true);
+  }
+
   /* Menu drawer */
   var toggle = document.getElementById('menuToggle');
   var drawer = document.getElementById('siteDrawer');
