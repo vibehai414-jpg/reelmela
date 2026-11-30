@@ -256,6 +256,7 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
       <button type="button" role="tab" data-tab="comments">Comments <i class="badge" data-badge="comments">–</i></button>
       <button type="button" role="tab" data-tab="creators">Creators <i class="badge" data-badge="creators">–</i></button>
       <button type="button" role="tab" data-tab="withdrawals">Withdrawals <i class="badge" data-badge="withdrawals">–</i></button>
+      <button type="button" role="tab" data-tab="ledger">Ledger <i class="badge" data-badge="ledger">–</i></button>
       <button type="button" role="tab" data-tab="payoutPosts">Payout posts <i class="badge" data-badge="payoutPosts">–</i></button>
       <button type="button" role="tab" data-tab="reports">Reports <i class="badge" data-badge="reports">–</i></button>
       <button type="button" role="tab" data-tab="users">Users <i class="badge" data-badge="users">–</i></button>
@@ -314,6 +315,14 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
       <div class="note">“Mark paid” only records the payment here — send the money yourself by UPI first.</div>
     </div>
 
+    <!-- LEDGER -->
+    <div class="panel" data-panel="ledger" hidden>
+      <div class="phead"><div><h2>Ledger <span class="hi">· खाता</span></h2><p class="muted sum" data-sum="ledger"></p></div><button class="btn btn-line btn-sm" data-refresh="ledger" type="button">Refresh</button></div>
+      <div class="err" data-err="ledger" hidden></div>
+      <div data-list="ledger"></div>
+      <div class="note">Double-entry, integer paise. Every “Mark paid” writes one disbursement here (ReelMela pool → creator) in the same atomic batch as the payment — so the ledger and the withdrawal can never disagree. Amounts are recorded in paise, never floats. There is no automatic UPI yet: you still send the money yourself, then mark it paid.</div>
+    </div>
+
     <!-- PAYOUT POSTS -->
     <div class="panel" data-panel="payoutPosts" hidden>
       <div class="phead"><div><h2>Payout posts <span class="hi">· व्यूज़</span></h2><p class="muted sum" data-sum="payoutPosts"></p></div><button class="btn btn-line btn-sm" data-refresh="payoutPosts" type="button">Refresh</button></div>
@@ -322,7 +331,7 @@ h1 .hi{display:block;font-size:.5em;margin-top:6px}
         <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="rejected">Rejected</button>
       </div>
       <div data-list="payoutPosts"></div>
-      <div class="note">Rejected posts stop counting on Earn, Leaderboard and Wallet. New posts still count until you reject them.</div>
+      <div class="note">Rejected posts stop counting on Earn, Leaderboard and Wallet. New posts still count until you reject them. The ⚠️ flags (duplicate link, no views, extreme views) are a review aid for you — they are not an automated fraud score.</div>
     </div>
 
     <!-- REPORTS -->
@@ -597,7 +606,7 @@ function renderWithdrawals() {
     var d = item.d, st = wdStatus(d);
     return '<div class="item"><h3>' + rs(d.amount) + ' — ' + esc(d.creatorName || '—') + pill(st, st === 'paid' ? 'green' : st === 'rejected' ? 'red' : 'pink') + '</h3>'
       + '<p class="body">UPI: <b class="mono">' + esc(d.upiId || '—') + '</b></p>'
-      + '<p class="meta">Requested ' + esc(fmtTime(d.createdAt)) + (d.paidAt ? ' · Paid ' + esc(fmtTime(d.paidAt)) : '') + (d.rejectedAt ? ' · Rejected ' + esc(fmtTime(d.rejectedAt)) : '') + '</p>'
+      + '<p class="meta">Requested ' + esc(fmtTime(d.createdAt)) + (d.paidAt ? ' · Paid ' + esc(fmtTime(d.paidAt)) : '') + (d.rejectedAt ? ' · Rejected ' + esc(fmtTime(d.rejectedAt)) : '') + (d.upiTxn ? ' · UPI txn <b class="mono">' + esc(d.upiTxn) + '</b>' : '') + '</p>'
       + '<div class="acts">' + (st === 'requested' ? btn('Mark paid', 'wdPaid', 'withdrawals', item.id, 'btn-ok') + btn('Reject', 'wdReject', 'withdrawals', item.id, 'btn-bad') : '')
       + '</div>' + itemMsg(item.id) + '</div>';
   }).join('') : '<p class="empty">' + (arr.length ? 'No withdrawals in this filter.' : 'No withdrawal requests yet.') + '</p>';
@@ -613,13 +622,51 @@ LOADERS.withdrawals = function () {
   }, function () { listEl('withdrawals').innerHTML = ''; });
 };
 
+/* ---------- LEDGER (Phase 3, 30 Nov 2026) ---------- */
+function renderLedger() {
+  var arr = DATA.ledger || [];
+  var totalPaise = 0;
+  arr.forEach(function (x) { totalPaise += Number((x.d || {}).amountPaise) || 0; });
+  setSum('ledger', arr.length + ' entries · ' + rs(totalPaise / 100) + ' paid out');
+  setBadge('ledger', 0, arr.length);
+  listEl('ledger').innerHTML = arr.length ? arr.map(function (item) {
+    var d = item.d;
+    return '<div class="item"><h3>' + rs((Number(d.amountPaise) || 0) / 100) + ' — ' + esc(String(d.to || '').replace(/^creator:/, '')) + pill(d.kind || 'disbursement', 'gold') + '</h3>'
+      + '<p class="body">' + esc(d.from || '') + ' → ' + esc(d.to || '') + '</p>'
+      + '<p class="meta">' + esc(fmtTime(d.createdAt)) + (d.upiTxn ? ' · UPI txn <b class="mono">' + esc(d.upiTxn) + '</b>' : '') + (d.ref ? ' · ref ' + esc(d.ref) : '') + '</p>'
+      + '</div>';
+  }).join('') : '<p class="empty">No ledger entries yet. Mark a withdrawal paid and it lands here automatically.</p>';
+}
+LOADERS.ledger = function () {
+  loading('ledger');
+  return fetchCol('ledger').then(function () { renderLedger(); }, function () { listEl('ledger').innerHTML = ''; });
+};
+
 /* ---------- 6. PAYOUT POSTS ---------- */
 function ppStatus(d) { return d.status === 'approved' ? 'approved' : d.status === 'rejected' ? 'rejected' : 'new'; }
+/* Payout anomaly flags (Phase 3, 30 Nov 2026) — a review aid, NOT an automated
+   fraud score. ReelMela does not collect IP clusters, saves or retention curves,
+   so a real Entropy Density Score cannot be computed here. These three checks
+   only flag posts worth a human look: same link twice, no views, extreme views. */
+function ppAnomaly(d, arr) {
+  var flags = [];
+  var views = Number(d.views || 0);
+  if (!views) flags.push('no views');
+  if (views > 1000000) flags.push('extreme views');
+  var url = String(d.postUrl || '').trim().toLowerCase();
+  if (url) {
+    var n = 0;
+    (arr || []).forEach(function (x) { if (String((x.d || {}).postUrl || '').trim().toLowerCase() === url) n++; });
+    if (n > 1) flags.push('duplicate link');
+  }
+  return flags;
+}
 function renderPayouts() {
   var arr = DATA.payoutPosts || [], items = filtered('payoutPosts', ppStatus);
   listEl('payoutPosts').innerHTML = items.length ? items.map(function (item) {
     var d = item.d, st = ppStatus(d), u = safeUrl(d.postUrl);
-    return '<div class="item"><h3>' + esc(d.creatorName || '—') + pill(st, st === 'approved' ? 'green' : st === 'rejected' ? 'red' : 'pink') + (d.pro ? pill('PRO 1.5×', 'gold') : '') + '</h3>'
+    var flags = ppAnomaly(d, arr);
+    return '<div class="item"><h3>' + esc(d.creatorName || '—') + pill(st, st === 'approved' ? 'green' : st === 'rejected' ? 'red' : 'pink') + (d.pro ? pill('PRO 1.5×', 'gold') : '') + (flags.length ? pill('⚠️ ' + flags.join(' · '), 'red') : '') + '</h3>'
       + '<p class="body">' + Number(d.views || 0).toLocaleString('en-IN') + ' views claimed · ' + esc(d.event || '—') + '</p>'
       + '<p class="meta">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:var(--gold)">Check the post ↗</a> · ' : esc(d.postUrl || 'no link') + ' · ') + esc(fmtTime(d.createdAt)) + '</p>'
       + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'payoutPosts', item.id, 'btn-ok', ' data-val="approved"') : '')
@@ -849,8 +896,23 @@ document.addEventListener('click', function (e) {
     run(b, c, id, ref.delete(), 'delete this item');
   } else if (act === 'wdPaid') {
     var w = find('withdrawals', id);
-    if (!confirm('Mark ' + (w ? rs(w.d.amount) + ' to ' + (w.d.upiId || '') : 'this withdrawal') + ' as PAID? Only do this after you have sent the money.')) return;
-    run(b, c, id, ref.update({ status: 'paid', paidAt: nowIso() }), 'mark the withdrawal paid');
+    if (!w) return;
+    if (!confirm('Mark ' + rs(w.d.amount) + ' to ' + (w.d.upiId || '') + ' as PAID? Only do this after you have sent the money.')) return;
+    var txn = (prompt('UPI transaction ID (optional — leave blank if you do not have it):', '') || '').trim();
+    var batch = db.batch();
+    var upd = { status: 'paid', paidAt: nowIso() };
+    if (txn) upd.upiTxn = txn;
+    batch.update(ref, upd);
+    batch.set(db.collection('ledger').doc(), {
+      kind: 'disbursement',
+      from: 'ReelMela pool',
+      to: 'creator:' + (w.d.creatorName || ''),
+      amountPaise: Math.round(Number(w.d.amount || 0) * 100),
+      ref: id,
+      upiTxn: txn,
+      createdAt: nowIso()
+    });
+    run(b, c, id, batch.commit(), 'mark the withdrawal paid and record it in the ledger', function () { load('ledger'); });
   } else if (act === 'wdReject') {
     if (!confirm('Reject this withdrawal request?')) return;
     run(b, c, id, ref.update({ status: 'rejected', rejectedAt: nowIso() }), 'reject the withdrawal');
@@ -883,7 +945,7 @@ function selectTab(name) {
   var t = document.querySelector('#tabs [data-tab="' + name + '"]'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['events', 'clips', 'comments', 'creators', 'withdrawals', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist'];
+var ORDER = ['events', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   return load('users').then(function () { return load('clips'); }).then(function () {

@@ -180,6 +180,19 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ---------- ledger (admin.html Ledger tab — double-entry, integer paise) ----------
+    // Admin-only. Amounts are integer paise (Math.round in the admin's code);
+    // each entry moves money from one account to another (from -> to).
+    // Reads are admin-only: the wallet is name-based (no sign-in), so it cannot
+    // securely read a creator's entries — it shows the entitlement from payoutPosts.
+    match /ledger/{id} {
+      allow create: if isAdmin()
+        && data().amountPaise is number && data().amountPaise > 0
+        && str(data().kind, 50)
+        && str(data().from, 200) && str(data().to, 200);
+      allow read, update, delete: if isAdmin();
+    }
+
     // ---------- admin: full access to everything ----------
     match /{document=**} {
       allow read, write: if isAdmin();
