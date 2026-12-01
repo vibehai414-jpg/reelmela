@@ -4,8 +4,12 @@ rules_version = '2';
 // Publish: Firebase console → Firestore Database → Rules → paste this file → Publish.
 // This file is NOT deployed automatically from the repo.
 //
-// Admin = the account signed in as agrawalgopal777@gmail.com (email/password or
-// Google). The admin can read and write every collection (catch-all at the end).
+// Admin (Auth v2, Dec 2026) = a signed-in user with a VERIFIED email AND either
+//   - a document at admins/{uid}  (created by hand in the Firebase console), or
+//   - the transition email agrawalgopal777@gmail.com  (TODO: remove once
+//     admins/{Gopal's uid} exists — see docs/AUTH.md).
+// The admin can read and write every collection (catch-all at the end) except
+// events_log (append-only analytics) and admins (console-only).
 //
 // Moderation fields only the admin can set:
 //   events.status (other than PENDING on create), clips.status, comments.status,
@@ -20,8 +24,11 @@ service cloud.firestore {
     // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email == "agrawalgopal777@gmail.com";
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && (exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+            // TODO(transition): remove this email fallback once admins/{uid} exists.
+            || request.auth.token.email == "agrawalgopal777@gmail.com");
     }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function data() { return request.resource.data; }
@@ -98,7 +105,10 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // ---------- withdrawals (wallet.html — no sign-in today) ----------
+    // ---------- withdrawals (wallet.html — sign-in required on the page since Auth v2) ----------
+    // Money collections (withdrawals, payoutPosts, ledger) are read-only for users:
+    // users can only ADD a request/post; status, paid/rejected and every update or
+    // delete is admin-only. Ledger is admin-only end to end.
     // Private (UPI): only the admin reads them. New requests must be 'requested'.
     match /withdrawals/{id} {
       allow create: if data().status == 'requested'
@@ -128,10 +138,13 @@ service cloud.firestore {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin() || (signedIn() && resource.data.meetOptIn == true);
       // Owner writes, but can never set or change the admin block.
+      // Admin rights never come from a profile: nobody can set role 'admin' or an admin flag on themselves.
       allow create: if isOwner(uid)
-        && noKeys(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt']);
+        && noKeys(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt', 'admin', 'isAdmin'])
+        && data().get('role', '') != 'admin';
       allow update: if isOwner(uid)
-        && !data().diff(resource.data).affectedKeys().hasAny(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt']);
+        && !data().diff(resource.data).affectedKeys().hasAny(['adminBlocked', 'adminBlockedAt', 'adminUnblockedAt', 'admin', 'isAdmin'])
+        && (!data().diff(resource.data).affectedKeys().hasAny(['role']) || data().get('role', '') != 'admin');
       allow delete: if isOwner(uid) || isAdmin();
     }
 
@@ -193,9 +206,39 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // ---------- admin: full access to everything ----------
-    match /{document=**} {
-      allow read, write: if isAdmin();
+    // ---------- admins/{uid} (Auth v2) ----------
+    // Who is an admin. Created ONLY by hand in the Firebase console (doc id = the
+    // admin's Auth uid). A user may read their own doc (admin.html uses it to show
+    // the dashboard); nobody can list it or write it from the client.
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+
+    // ---------- events_log (assets/js/track.js — first-party funnel analytics) ----------
+    // Append-only. Anyone may add one small event of a known name; only the admin
+    // reads (admin.html Insights). No updates or deletes, not even by the admin.
+    match /events_log/{id} {
+      allow create: if data().keys().hasOnly(['name', 'page', 'uid', 'ts', 'day', 'device', 'ref', 'utm', 'props'])
+        && data().keys().hasAll(['name', 'page', 'uid', 'ts', 'day', 'device'])
+        && data().name in ['page_view', 'auth_view', 'signup_start', 'signup_complete', 'login_success',
+                           'login_error', 'upload_start', 'upload_complete', 'event_create', 'waitlist_join', 'organiser_lead']
+        && str(data().page, 120)
+        && (data().uid == null || (signedIn() && data().uid == request.auth.uid))
+        && data().ts == request.time
+        && data().day is string && data().day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data().device in ['mobile', 'desktop']
+        && (!('ref' in data()) || str(data().ref, 100))
+        && (!('utm' in data()) || str(data().utm, 150))
+        && (!('props' in data()) || (data().props is map && data().props.size() <= 5));
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // ---------- admin: full access to everything else ----------
+    // events_log stays append-only and admins stays console-only, even for the admin.
+    match /{coll}/{document=**} {
+      allow read, write: if isAdmin() && !(coll in ['events_log', 'admins']);
     }
   }
 }
