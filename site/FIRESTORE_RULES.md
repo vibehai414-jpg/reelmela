@@ -1,3 +1,5 @@
+> **Superseded (Dec 2026) — do not publish the rules below.** Admin-by-`profiles.role` lets any user make themselves admin, because profiles are owner-writable. Use the repo-root `firestore.rules` (admins/{uid} + verified email) and see `docs/AUTH.md`.
+
 # ReelMela — Firestore Security Rules
 
 Deploy these rules in the Firebase Console → Firestore Database → Rules.

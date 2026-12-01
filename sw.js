@@ -1,7 +1,9 @@
 /* ReelMela app shell service worker.
    Pages: network-first (so a new deploy shows up on the next visit), cache as offline fallback.
+   Auth-sensitive pages (auth, signup, welcome, admin, admin-login, /site/*) are never
+   served from or written to the cache — always the network (Auth v2, Dec 2026).
    CSS/JS/images: stale-while-revalidate. Bump CACHE when the shell changes. */
-var CACHE = 'reelmela-shell-v6';
+var CACHE = 'reelmela-shell-v9';
 var SHELL = [
   '/', '/index.html', '/404.html', '/manifest.json',
   '/assets/css/site.css', '/assets/js/site.js',
@@ -37,6 +39,9 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
   var isPage = e.request.mode === 'navigate' || (e.request.headers.get('accept') || '').indexOf('text/html') !== -1;
+  if (/^\/(auth|signup|welcome|admin|admin-login)(\.html)?$/.test(url.pathname) || url.pathname.indexOf('/site/') === 0) {
+    return; /* browser default: straight to the network, nothing cached by us */
+  }
   if (isPage) {
     e.respondWith(
       fetch(e.request).then(function (res) { return put(e.request, res); })

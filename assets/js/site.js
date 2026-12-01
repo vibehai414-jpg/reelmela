@@ -15,6 +15,26 @@
     document.querySelectorAll('.nav-signin').forEach(function (a) { a.setAttribute('aria-current', 'page'); });
   }
 
+  /* Sign-in / create-account links carry the page you were on (?next=), so after signing in
+     you land back where you started. Done at click time so the plain href stays as-is
+     for the CSS that hides these links when signed in. */
+  if (page !== 'auth.html' && page !== 'signup.html' && page !== 'index.html' && page !== 'admin.html' && page !== '404.html' && page !== 'welcome.html') {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="auth.html"], a[href^="/auth.html"], a[href^="signup.html"]');
+      if (!a || /[?&]next=/.test(a.getAttribute('href'))) return;
+      var h = a.getAttribute('href').replace(/^\//, '');
+      a.setAttribute('href', '/' + h + (h.indexOf('?') < 0 ? '?' : '&') + 'next=' + encodeURIComponent('/' + page + location.search));
+    }, true);
+  }
+
+  /* Organiser / business leads: a tap on email or WhatsApp on the business pages */
+  if (/^(organisers|business|hire-creators|sponsors|pricing|shops|aftermovie)\.html$/.test(page)) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="mailto:"], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
+      if (a && window.track) track('organiser_lead', { via: /^mailto:/.test(a.getAttribute('href')) ? 'email' : 'whatsapp', from: page.replace('.html', '') });
+    }, true);
+  }
+
   /* Menu drawer */
   var toggle = document.getElementById('menuToggle');
   var drawer = document.getElementById('siteDrawer');
@@ -40,7 +60,7 @@
       if (drawer.hidden) return;
       if (e.key === 'Escape') { close(); return; }
       if (e.key === 'Tab') {
-        var f = drawer.querySelectorAll('a[href], button');
+        var f = Array.prototype.filter.call(drawer.querySelectorAll('a[href], button'), function (el) { return el.offsetParent !== null; });
         if (!f.length) return;
         var first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -78,54 +98,233 @@
     }
   }
 
-  /* UNREAD MESSAGES DOT — on pages that already load Firebase Auth + Firestore,
-     count "Messages from ReelMela" (messages where to == uid or to == 'all')
-     the signed-in user has not read yet, and put a small dot on the Profile /
-     account links and the Menu button. Silent if anything fails. */
-  (function () {
-    if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) return;
-    var auth, db;
-    try {
-      if (!firebase.apps.length) firebase.initializeApp({
-        apiKey: 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M', authDomain: 'reelmela-82217.firebaseapp.com',
-        projectId: 'reelmela-82217', storageBucket: 'reelmela-82217.firebasestorage.app',
-        messagingSenderId: '155518655931', appId: '1:155518655931:web:ca918d139a2c17799c389e'
-      });
-      auth = firebase.auth(); db = firebase.firestore();
-    } catch (e) { return; }
-    var st = document.createElement('style');
-    st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
-    document.head.appendChild(st);
-    function mark(n) {
-      document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
-      if (!n) return;
-      var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
-      document.querySelectorAll('.nav-signin, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
-        var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
-        el.appendChild(d);
-      });
+  /* SIGNED-IN SHELL — one place that knows whether the visitor is signed in.
+     <head> already set html.rm-in / rm-out / rm-pending from localStorage
+     'rm_auth' so nothing flashes; here Firebase Auth confirms it (loading the
+     auth SDK on pages that don't have it), then: avatar menu instead of
+     Sign in, a short nav with "More", folded explanations, unread dot. */
+  var FB_VER = '10.12.2';
+  var FB_CFG = {
+    apiKey: 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M', authDomain: 'reelmela-82217.firebaseapp.com',
+    projectId: 'reelmela-82217', storageBucket: 'reelmela-82217.firebasestorage.app',
+    messagingSenderId: '155518655931', appId: '1:155518655931:web:ca918d139a2c17799c389e'
+  };
+  var root = document.documentElement;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function firstName(n) { n = String(n || '').trim(); return n ? n.split(/\s+/)[0] : ''; }
+  function setState(st) { /* 'in' | 'out' | 'pending' */
+    root.classList.remove('rm-in', 'rm-out', 'rm-pending');
+    root.classList.add('rm-' + st);
+  }
+  function me() {
+    return { name: lsGet('rm_name') || '', email: lsGet('rm_email') || '', photo: lsGet('rm_photo') || '' };
+  }
+  function avHtml(m) {
+    if (m.photo && /^https:\/\//.test(m.photo)) return '<img src="' + esc(m.photo) + '" alt="">';
+    var ch = (m.name || m.email || 'R').trim().charAt(0).toUpperCase() || 'R';
+    return esc(ch);
+  }
+  function signOut() {
+    if (window.RM) { RM.signOut('/index.html'); return; }
+    ['rm_auth', 'rm_name', 'rm_email', 'rm_photo', 'rm_uid'].forEach(function (k) { lsSet(k, null); }); lsSet('rm_auth', '0');
+    location.href = '/index.html';
+  }
+
+  /* Header: avatar menu (hidden by CSS unless html.rm-in) */
+  var actions = document.querySelector('.topnav-actions');
+  var meEl = null;
+  if (actions) {
+    meEl = document.createElement('details');
+    meEl.className = 'nav-me rm-member';
+    meEl.innerHTML = '<summary aria-label="Your account menu"><span class="av"></span></summary>' +
+      '<div class="nav-me-menu" role="menu"><div class="nav-me-hi"><b></b><small></small></div>' +
+      '<a href="profile.html" role="menuitem"><span aria-hidden="true">&#128100;</span> My profile</a>' +
+      '<a href="wallet.html" role="menuitem"><span aria-hidden="true">&#128176;</span> My wallet</a>' +
+      '<a href="profile.html#inbox" role="menuitem"><span aria-hidden="true">&#128233;</span> Messages</a>' +
+      '<button type="button" class="rm-signout" role="menuitem"><span aria-hidden="true">&#8617;</span> Sign out</button></div>';
+    actions.appendChild(meEl);
+    meEl.querySelector('.rm-signout').addEventListener('click', signOut);
+    document.addEventListener('click', function (e) {
+      document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { d.open = false; });
+    });
+  }
+
+  /* Desktop: short member nav (Events, Feed, Wallet, More) next to the guest nav */
+  var guestNav = document.querySelector('.primary-nav');
+  if (guestNav) {
+    var mn = document.createElement('nav');
+    mn.className = 'primary-nav member-nav rm-member';
+    mn.setAttribute('aria-label', 'Main navigation');
+    mn.innerHTML = '<a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="wallet.html">Wallet</a>' +
+      '<details class="nav-more"><summary>More</summary><div class="nav-more-menu">' +
+      '<h3>Creators</h3><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="leaderboard.html">Leaderboard</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a>' +
+      '<h3>Business</h3><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="pricing.html">Pricing</a>' +
+      '<h3>Cities</h3><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details>';
+    guestNav.insertAdjacentElement('afterend', mn);
+    mn.querySelectorAll('a').forEach(function (a) { if ((a.getAttribute('href') || '').toLowerCase() === page) a.setAttribute('aria-current', 'page'); });
+  }
+
+  /* Drawer: greeting + App group up top, everything else folded under "More", sign out */
+  if (drawer) {
+    var panel = drawer.querySelector('.drawer-panel');
+    var groups = panel ? panel.querySelectorAll(':scope > .drawer-group') : [];
+    if (panel && groups.length > 2) {
+      var hi = document.createElement('a');
+      hi.href = 'profile.html'; hi.className = 'drawer-me rm-member';
+      hi.innerHTML = '<span class="av"></span><span><b></b><small>Your profile &amp; messages</small></span>';
+      groups[0].insertAdjacentElement('beforebegin', hi);
+      var fold = document.createElement('div');
+      fold.className = 'rm-fold drawer-fold';
+      fold.innerHTML = '<button type="button" class="rm-fold-btn" aria-expanded="false">More — creators, business, cities</button><div class="rm-fold-body"></div>';
+      var body = fold.querySelector('.rm-fold-body');
+      groups[0].insertAdjacentElement('afterend', fold);
+      for (var gi = 1; gi < groups.length - 1; gi++) body.appendChild(groups[gi]);
+      var acct = groups[groups.length - 1];
+      var so = document.createElement('button');
+      so.type = 'button'; so.className = 'drawer-signout rm-member'; so.textContent = 'Sign out';
+      so.addEventListener('click', signOut);
+      acct.appendChild(so);
     }
-    var uid = null;
-    function check() {
-      if (!uid) { mark(0); return; }
-      var me = uid;
-      Promise.all([
-        db.collection('messages').where('to', '==', me).get(),
-        db.collection('messages').where('to', '==', 'all').get()
-      ]).then(function (res) {
-        if (me !== uid) return;
-        var n = 0, seen = {};
-        res.forEach(function (snap) { snap.forEach(function (doc) {
-          if (seen[doc.id]) return; seen[doc.id] = 1;
-          var r = (doc.data() || {}).readBy || [];
-          if (r.indexOf(me) < 0) n++;
-        }); });
-        mark(n);
-      }).catch(function () {});
+  }
+
+  /* Fold buttons (.rm-fold > .rm-fold-btn + .rm-fold-body) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.rm-fold-btn') : null;
+    if (!b) return;
+    var f = b.parentElement;
+    var open = !f.classList.contains('open');
+    f.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  /* Footer: signed-in users get the long page list folded behind one tap */
+  var footCols = document.querySelector('.site-footer .foot-cols');
+  if (footCols) {
+    var fb = document.createElement('button');
+    fb.type = 'button'; fb.className = 'rm-fold-btn foot-more'; fb.setAttribute('aria-expanded', 'false');
+    fb.textContent = 'All pages — creators, business, cities';
+    footCols.insertAdjacentElement('beforebegin', fb);
+  }
+
+  function paint() {
+    var m = me();
+    var nm = m.name || (m.email ? m.email.split('@')[0] : '') || 'there';
+    document.querySelectorAll('.nav-me .av, .drawer-me .av').forEach(function (a) {
+      var dot = a.querySelector('.rm-dot');
+      a.innerHTML = avHtml(m);
+      if (dot) a.appendChild(dot);
+    });
+    if (meEl) {
+      meEl.querySelector('.nav-me-hi b').textContent = nm;
+      meEl.querySelector('.nav-me-hi small').textContent = m.email || 'Signed in';
     }
-    auth.onAuthStateChanged(function (u) { uid = u ? u.uid : null; check(); });
-    window.addEventListener('reelmela:messages-read', check);
+    document.querySelectorAll('.drawer-me b').forEach(function (b) { b.textContent = 'Hi, ' + firstName(nm) + '!'; });
+    document.querySelectorAll('[data-rm-firstname]').forEach(function (el) { el.textContent = firstName(nm); });
+    /* Prefill name fields that are still empty (wallet) */
+    if (m.name) ['wName', 'wdName', 'upName'].forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = m.name; });
+  }
+  if (root.classList.contains('rm-in')) paint();
+
+  /* UNREAD MESSAGES DOT — "Messages from ReelMela" (to == uid or to == 'all')
+     not yet read: a small dot on the avatar, the drawer Profile link and the
+     Menu button. Needs Firestore on the page; silent if anything fails. */
+  var st = document.createElement('style');
+  st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
+  document.head.appendChild(st);
+  var uid = null, db = null;
+  function mark(n) {
+    document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
+    if (!n) return;
+    var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
+    document.querySelectorAll('.nav-me .av, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
+      var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
+      el.appendChild(d);
+    });
+  }
+  function check() {
+    if (!uid || !db) { mark(0); return; }
+    var mine = uid;
+    Promise.all([
+      db.collection('messages').where('to', '==', mine).get(),
+      db.collection('messages').where('to', '==', 'all').get()
+    ]).then(function (res) {
+      if (mine !== uid) return;
+      var n = 0, seen = {};
+      res.forEach(function (snap) { snap.forEach(function (doc) {
+        if (seen[doc.id]) return; seen[doc.id] = 1;
+        var r = (doc.data() || {}).readBy || [];
+        if (r.indexOf(mine) < 0) n++;
+      }); });
+      mark(n);
+    }).catch(function () {});
+  }
+  window.addEventListener('reelmela:messages-read', check);
+
+  /* One auth listener for the whole site lives in account.js (window.RM); the shell
+     just subscribes. On pages without Firebase, the SDK + account.js are loaded lazily
+     unless we already know this browser is signed out (no SDK download for guests). */
+  var lastUid = null;
+  function onUser(u) {
+    uid = u ? u.uid : null;
+    if (!db && window.RM) db = RM.db();
+    if (u) {
+      setState('in'); paint();
+      if (db && lastUid !== u.uid) {
+        lastUid = u.uid;
+        db.collection('profiles').doc(u.uid).get().then(function (d) {
+          if (!d.exists || uid !== u.uid) return;
+          if (window.RM) RM.setHintProfile(d.data() || {});
+          paint();
+        }).catch(function () {});
+      }
+    } else { lastUid = null; setState('out'); }
+    check();
+  }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  var V = '20261201a';
+  (function boot() {
+    var flag = lsGet('rm_auth');
+    var start = function () { if (window.RM) RM.onUser(onUser); else if (!root.classList.contains('rm-in')) setState('out'); };
+    if (window.RM) { start(); return; }
+    if (typeof firebase === 'undefined' && flag === '0') { setState('out'); return; }
+    var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var p = typeof firebase === 'undefined' ? loadScript(base + 'firebase-app-compat.js') : Promise.resolve();
+    p.then(function () { return firebase.auth ? null : loadScript(base + 'firebase-auth-compat.js'); })
+      .then(function () { return window.RM ? null : loadScript('/assets/js/account.js?v=' + V); })
+      .then(start, function () { if (!root.classList.contains('rm-in')) setState('out'); });
   })();
+  /* Never leave the Sign in link invisible if auth is slow or blocked */
+  setTimeout(function () { if (root.classList.contains('rm-pending')) setState('out'); }, 4000);
+
+  /* First-party funnel analytics (assets/js/track.js): page_view once per page per session */
+  if (!window.track && page !== 'admin.html') loadScript('/assets/js/track.js?v=' + V).catch(function () {});
+
+  /* OPTIONAL third-party monitoring — placeholders, OFF until Gopal pastes real values.
+     See docs/ANALYTICS.md. Never commit made-up tokens.
+     - Cloudflare Web Analytics: dash.cloudflare.com → Analytics & Logs → Web Analytics →
+       Add site reelmela.overc.in → copy the token from the JS snippet.
+     - Sentry: sentry.io → Project → Settings → Client Keys (DSN) → "Loader Script" → copy
+       the key from https://js.sentry-cdn.com/<KEY>.min.js */
+  var CF_BEACON_TOKEN = '';   /* TODO(Gopal): Cloudflare Web Analytics token */
+  var SENTRY_LOADER_KEY = ''; /* TODO(Gopal): Sentry loader key */
+  if (CF_BEACON_TOKEN) {
+    var cf = document.createElement('script'); cf.defer = true; cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cf.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON_TOKEN })); document.head.appendChild(cf);
+  }
+  if (SENTRY_LOADER_KEY) {
+    var se = document.createElement('script'); se.src = 'https://js.sentry-cdn.com/' + SENTRY_LOADER_KEY + '.min.js'; se.crossOrigin = 'anonymous';
+    document.head.appendChild(se);
+  }
 
   /* Service worker (installable app, offline shell) */
   if ('serviceWorker' in navigator) {

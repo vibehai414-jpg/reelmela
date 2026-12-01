@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130w">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261201a">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="ReelMela admin dashboard.">
 <title>Admin dashboard | ReelMela</title>
@@ -133,87 +133,200 @@ textarea.inp{resize:vertical;min-height:90px}
 .compose{display:grid;gap:12px;margin-top:16px;max-width:640px}
 .compose label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:700}
 .legend{font-size:12px;color:var(--dim);margin-top:8px;font-family:"JetBrains Mono",monospace}
+/* ===== ADMIN v2 (Dec 2026): sidebar on desktop, bottom tabs on mobile, Insights ===== */
+:root{--mela:linear-gradient(110deg,#FFB62E 0%,#FF7A29 52%,#F04B69 100%)}
+body.adm-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body.adm-body{padding-bottom:0}}
+.hi{color:var(--gold);font-weight:700}
+.muted{color:var(--muted)}.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{margin-top:16px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(255,182,46,.06);border-radius:8px;color:var(--muted);font-size:13.5px}
+.btn-xs{min-height:38px;padding:6px 12px;font-size:13px;border-radius:9px}
+.btn-ok{background:rgba(46,211,120,.14);border-color:rgba(46,211,120,.55);color:#A7F3C4}
+.btn-ok:hover{background:rgba(46,211,120,.24);color:#fff}
+.btn-line.btn-xs{border-color:var(--line2)}
+.adm-top{position:sticky;top:0;z-index:70;background:rgba(10,5,20,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.adm-top:after{content:"";display:block;height:3px;background:var(--mela)}
+.adm-top-in{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 16px;max-width:1400px;margin:0 auto}
+.adm-logo{display:flex;align-items:center;gap:8px;font:800 21px "Baloo 2",sans-serif;color:var(--text);margin-right:auto}
+.adm-logo i{font-style:normal;color:var(--gold)}
+.adm-who{font:600 12.5px "JetBrains Mono",monospace;color:var(--muted);max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:620px){.adm-who,.adm-top .hide-sm{display:none}}
+.adm-gate-wrap{padding:24px 16px}
+.adm-gate-wrap .admin-auth-box{margin:40px auto}
+.admin-auth-box p{margin-top:8px}
+.adm-shell{display:block;max-width:1400px;margin:0 auto}
+@media(min-width:900px){.adm-shell{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0}}
+.adm-side{display:none}
+@media(min-width:900px){
+  .adm-side{display:block;position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow-y:auto;border-right:1px solid var(--line);padding:16px 10px}
+}
+.adm-side h2{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:14px 10px 6px}
+.adm-side h2:first-child{margin-top:0}
+.adm-tab{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 10px;border:1px solid transparent;border-radius:11px;background:none;color:var(--muted);font:700 14px Nunito,sans-serif;cursor:pointer;text-align:left}
+.adm-tab .ic{width:22px;text-align:center;font-size:16px;flex:0 0 auto}
+.adm-tab .badge{margin-left:auto}
+.adm-tab:hover{background:rgba(255,249,240,.05);color:#fff}
+.adm-tab[aria-selected=true]{background:linear-gradient(110deg,rgba(255,182,46,.16),rgba(240,75,105,.12));border-color:rgba(255,182,46,.45);color:#fff}
+.adm-tab[aria-selected=true] .badge{background:var(--gold);color:#1A0826}
+.adm-main{min-width:0;padding:12px 14px 30px}
+@media(min-width:900px){.adm-main{padding:18px 26px 40px}}
+.adm-main .panel{margin-top:0;padding:18px 16px}
+@media(min-width:620px){.adm-main .panel{padding:22px 24px}}
+.adm-main .panel+.panel{margin-top:16px}
+.phead h2{font-size:22px}
+.adm-bottom{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(14,7,26,.97);border-top:1px solid var(--line2);padding:4px 4px calc(4px + env(safe-area-inset-bottom));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+@media(min-width:900px){.adm-bottom{display:none}}
+.adm-bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:none;color:#9D88C9;font:800 10.5px Nunito,sans-serif;border-radius:12px;cursor:pointer;position:relative}
+.adm-bottom button .ic{font-size:20px;line-height:1}
+.adm-bottom button[aria-selected=true]{color:var(--gold)}
+.adm-bottom button[aria-selected=true]:before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:var(--mela)}
+.adm-bottom .badge{position:absolute;top:4px;right:calc(50% - 22px);min-width:16px;height:16px;font-size:9.5px;padding:0 4px}
+.adm-more{position:fixed;inset:0;z-index:90;background:rgba(6,3,10,.7);display:flex;align-items:flex-end}
+.adm-more[hidden]{display:none}
+.adm-more-sheet{width:100%;background:#140A24;border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:sheetUp .18s ease-out}
+.adm-more-sheet h2{grid-column:1/-1;font:800 15px "Baloo 2",sans-serif;margin:2px 4px 6px;display:flex;justify-content:space-between;align-items:center}
+.adm-more-sheet .adm-tab{flex-direction:column;justify-content:center;gap:4px;min-height:72px;text-align:center;border:1px solid var(--line);background:var(--panel);font-size:12.5px}
+.adm-more-sheet .adm-tab .badge{margin:0}
+@keyframes sheetUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+/* search + filters */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.toolbar .inp{flex:1 1 220px;min-height:44px}
+.toolbar select.inp{flex:0 0 auto;width:auto}
+/* empty states */
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-weight:700;margin-top:14px;padding:26px 16px;text-align:center;background:rgba(255,249,240,.02);border:1px dashed var(--line2);border-radius:14px}
+.empty:before{content:"\2728";font-size:26px;line-height:1}
+.empty.loading:before{content:"";width:22px;height:22px;border-radius:50%;border:3px solid var(--gold);border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* INSIGHTS */
+.ins-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.seg{display:inline-grid;grid-auto-flow:column;gap:3px;background:#0E0619;border:1px solid var(--line2);border-radius:999px;padding:3px}
+.seg button{min-height:34px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--muted);font:800 13px Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mela);color:#1A0826}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line2);border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(255,182,46,.07),transparent 55%),#0E0619;min-height:96px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.kpi:hover{border-color:rgba(255,182,46,.5)}
+.kpi .lab{display:block;padding-right:26px;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi .num{font:800 30px/1.1 "Baloo 2",sans-serif;margin-top:8px;color:#fff}
+.kpi .sub{font-size:12px;color:var(--dim);font-weight:700}
+.kpi .ic{position:absolute;right:10px;top:8px;font-size:20px;opacity:.85}
+.kpi.warn .num{color:#FFB3B8}
+.kpi .num.sk{color:transparent;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:8px;width:60%}
+@keyframes sk{to{background-position:-200% 0}}
+.ins-grid{display:grid;gap:14px;margin-top:14px}
+@media(min-width:1000px){.ins-grid{grid-template-columns:1.15fr .85fr}}
+.ins-card{border:1px solid var(--line2);border-radius:16px;background:#0E0619;padding:16px}
+.ins-card h3{font:800 17px "Baloo 2",sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ins-card h3 small{font:700 11px "JetBrains Mono",monospace;color:var(--dim);letter-spacing:.04em}
+.funnel{display:grid;gap:10px;margin-top:14px}
+.fstep{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;align-items:center;font-size:13px}
+@media(max-width:420px){.fstep{grid-template-columns:92px 1fr 52px}}
+.fstep .fl{font-weight:800;color:var(--text);line-height:1.15}
+.fstep .fl small{display:block;color:var(--dim);font-weight:700;font-size:11px}
+.fbar{height:30px;border-radius:9px;background:rgba(255,249,240,.05);overflow:hidden;position:relative}
+.fbar i{display:block;height:100%;border-radius:9px;background:var(--mela);min-width:3px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.fbar b{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:800 13px "JetBrains Mono",monospace;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.fstep .fd{font:700 12px "JetBrains Mono",monospace;text-align:right;color:var(--muted)}
+.fstep .fd.bad{color:#FF8A96}
+.chart{margin-top:14px;width:100%;height:auto;display:block}
+.chart text{font:700 13px "JetBrains Mono",monospace;fill:#A995CD}
+.chart .bar{fill:url(#barGrad)}
+.chart .bar:hover{opacity:.8}
+.toplist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.toplist li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;position:relative;padding:8px 10px;border-radius:10px;background:rgba(255,249,240,.03);overflow:hidden;font-size:13.5px}
+.toplist li:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:rgba(255,182,46,.1)}
+.toplist li span{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.toplist li b{position:relative;font:800 13px "JetBrains Mono",monospace;color:var(--gold)}
+.ins-foot{margin-top:12px;font-size:12px;color:var(--dim)}
+/* confirm dialog */
+dialog.adm-dlg{border:1px solid var(--line2);border-radius:18px;background:#160B28;color:var(--text);padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
+.adm-dlg form{padding:22px 20px 18px}
+.adm-dlg h2{font:800 22px "Baloo 2",sans-serif}
+.adm-dlg p{margin-top:8px;color:var(--muted);font-size:14.5px;overflow-wrap:anywhere}
+.adm-dlg .inp{margin-top:12px}
+.adm-dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.adm-dlg .acts .btn{min-height:44px}
 </style>
 
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261130w">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261130w">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 </head>
-<body>
-<nav aria-label="Main navigation"><div class="wrap nav-in">
-  <div class="nav-user"><a href="profile.html" class="avatar" aria-label="Your profile">👤</a><a href="auth.html">Sign in</a></div>
-  <a href="index.html" class="logo" aria-label="ReelMela — home">Reel<i>Mela</i></a>
-  <a href="index.html" class="btn btn-line" style="min-height:42px;padding:9px 18px">Back to site</a>
-</div></nav>
+<body class="adm-body">
+<header class="adm-top"><div class="adm-top-in">
+  <a href="index.html" class="adm-logo" aria-label="ReelMela — back to the site"><span>Reel<i>Mela</i></span><span class="admin-badge">Admin</span></a>
+  <span class="adm-who" id="adminEmail"></span>
+  <button class="btn btn-line btn-sm" id="refreshAllBtn" type="button" title="Reload every list">&#8635;<span class="hide-sm">&nbsp;Sync</span></button>
+  <button class="btn btn-bad btn-sm" id="signOutBtn" type="button">Sign out</button>
+</div></header>
 
-<section aria-label="Admin dashboard"><div class="wrap">
-  <div class="kicker">Admin only</div>
-  <h1 style="margin-top:14px">Admin dashboard <span class="hi">नियंत्रण कक्ष</span></h1>
-  <p class="muted" style="margin-top:10px;max-width:620px">Approve or deny everything people send to ReelMela, and message users. Only you can see this page — it is not linked anywhere on the site.</p>
-
-  <div class="admin-auth-box" id="signedOut" style="display:none">
-    <div class="kicker" style="margin-bottom:12px">Access Gate</div>
-    <h2>Admin Mission Control</h2>
-    <p class="muted" style="margin-top:6px;font-size:14px">Authenticate with authorized admin credentials (<code>agrawalgopal777@gmail.com</code>).</p>
-    <form id="adminEmailForm" style="display:grid;gap:12px;margin-top:18px" autocomplete="on">
-      <label style="display:grid;gap:6px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gold);text-transform:uppercase">Admin Email
-        <input id="admEmail" type="email" autocomplete="username" placeholder="agrawalgopal777@gmail.com" required class="inp">
-      </label>
-      <label style="display:grid;gap:6px;font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--gold);text-transform:uppercase">Password
-        <input id="admPass" type="password" autocomplete="current-password" placeholder="••••••••" required class="inp">
-      </label>
-      <button class="btn btn-accent" id="admEmailBtn" type="submit" style="width:100%;margin-top:4px">Authenticate &amp; Enter</button>
-    </form>
-    <div style="margin-top:14px;text-align:center">
-      <button class="btn btn-line" id="signInBtn" type="button" style="width:100%;font-size:13.5px">Or Sign In with Google</button>
-    </div>
-    <p class="dim" style="font-size:13px;margin-top:14px;color:#FF8A96" id="signInErr"></p>
+<div class="adm-gate-wrap" id="gateBox">
+  <div class="admin-auth-box" id="gChecking"><div class="kicker">Admin</div><h2 style="margin-top:12px">Checking access…</h2><p class="muted">One moment.</p></div>
+  <div class="admin-auth-box" id="signedOut" hidden>
+    <div class="kicker">Admin sign in</div>
+    <h2 style="margin-top:12px">Sign in to continue</h2>
+    <p class="muted">Admins sign in with Google on the main ReelMela sign-in page. There is no separate admin password.</p>
+    <a class="btn btn-accent" style="width:100%;margin-top:18px" href="/auth.html?next=%2Fadmin.html">Continue with Google</a>
   </div>
-
-  <div class="admin-auth-box" id="notAdmin" style="display:none;border-color:rgba(255,61,82,0.4)">
-    <div class="kicker" style="background:rgba(255,61,82,0.15);border-color:rgba(255,61,82,0.4);color:#FF8A96;margin-bottom:12px">Access Restricted</div>
-    <h2 style="color:#FF3D52">403 Unauthorized</h2>
-    <p class="muted" style="margin-top:8px;font-size:14px">Signed in as <strong style="color:#fff" id="notAdminEmail"></strong>. This command terminal is restricted strictly to the verified platform administrator.</p>
-    <div style="margin-top:20px;display:flex;gap:10px">
-      <button class="btn btn-bad" id="signOutBtn2" type="button" style="flex:1">Switch Account</button>
-      <a href="/index.html" class="btn btn-line" style="flex:1">Exit to Site</a>
+  <div class="admin-auth-box" id="notAdmin" hidden style="border-color:rgba(255,61,82,0.4)">
+    <div class="kicker" style="background:rgba(255,61,82,0.15);border-color:rgba(255,61,82,0.4);color:#FF8A96">Not authorised</div>
+    <h2 style="margin-top:12px">Not authorised</h2>
+    <p class="muted">Signed in as <strong style="color:#fff" id="notAdminEmail"></strong>. <span id="notAdminWhy"></span></p>
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-bad" id="signOutBtn2" type="button" style="flex:1">Use a different account</button>
+      <a href="/index.html" class="btn btn-line" style="flex:1">Back to site</a>
     </div>
   </div>
+</div>
 
-  <div id="adminView" style="display:none">
-    <div class="mission-topbar">
-      <div>
-        <div class="kicker" style="font-size:10px;padding:3px 10px">Terminal Active</div>
-        <p style="font-size:13px;color:var(--muted);margin-top:4px">Admin Session: <strong style="color:var(--hud-blue);font-family:'JetBrains Mono',monospace" id="adminEmail"></strong></p>
+<div id="adminView" class="adm-shell" style="display:none">
+  <nav class="adm-side" aria-label="Admin sections"><div role="tablist" id="tabs" aria-orientation="vertical">
+      <h2>Overview</h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
+      <h2>Moderate</h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge="events">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge="clips">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge="creators">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge="reports">–</i></button>
+      <h2>Money</h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge="withdrawals">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="payoutPosts" aria-selected="false"><span class="ic" aria-hidden="true">&#129534;</span><span>Payout posts</span> <i class="badge" data-badge="payoutPosts">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="ledger" aria-selected="false"><span class="ic" aria-hidden="true">&#128210;</span><span>Ledger</span> <i class="badge" data-badge="ledger">–</i></button>
+      <h2>People</h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="users" aria-selected="false"><span class="ic" aria-hidden="true">&#128101;</span><span>Users</span> <i class="badge" data-badge="users">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="messages" aria-selected="false"><span class="ic" aria-hidden="true">&#9993;&#65039;</span><span>Messages</span> <i class="badge" data-badge="messages">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="waitlist" aria-selected="false"><span class="ic" aria-hidden="true">&#128221;</span><span>Waitlist</span> <i class="badge" data-badge="waitlist">–</i></button>
+      <h2>Admin</h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="settings" aria-selected="false"><span class="ic" aria-hidden="true">&#9881;&#65039;</span><span>Settings</span></button>
+  </div></nav>
+  <main class="adm-main" id="main">
+    <!-- INSIGHTS -->
+    <div class="panel" data-panel="insights">
+      <div class="phead ins-head"><div><h2>Insights <span class="hi">· आँकड़े</span></h2><p class="muted sum" id="insSum">Loading…</p></div>
+        <div class="row"><div class="seg" role="group" aria-label="Date range"><button type="button" data-range="7" aria-pressed="true">7 days</button><button type="button" data-range="30" aria-pressed="false">30 days</button></div><button class="btn btn-line btn-sm" id="insRefresh" type="button">&#8635; Refresh</button></div></div>
+      <div class="err" data-err="insights" hidden></div>
+      <div class="kpis">
+        <button type="button" class="kpi" data-kpi="users" data-goto="users"><span class="ic" aria-hidden="true">&#128101;</span><span class="lab">Total users</span><div class="num sk">0</div><span class="sub">all time</span></button>
+        <button type="button" class="kpi" data-kpi="new7" data-goto="users"><span class="ic" aria-hidden="true">&#127881;</span><span class="lab">New users</span><div class="num sk">0</div><span class="sub">last 7 days</span></button>
+        <button type="button" class="kpi" data-kpi="uploads7" data-goto="clips"><span class="ic" aria-hidden="true">&#127909;</span><span class="lab">Uploads</span><div class="num sk">0</div><span class="sub">last 7 days</span></button>
+        <button type="button" class="kpi" data-kpi="live" data-goto="events"><span class="ic" aria-hidden="true">&#127914;</span><span class="lab">Events live</span><div class="num sk">0</div><span class="sub">live + upcoming</span></button>
+        <button type="button" class="kpi" data-kpi="waitlist" data-goto="waitlist"><span class="ic" aria-hidden="true">&#128221;</span><span class="lab">Waitlist</span><div class="num sk">0</div><span class="sub">sign-ups</span></button>
+        <button type="button" class="kpi" data-kpi="payouts" data-goto="withdrawals"><span class="ic" aria-hidden="true">&#128184;</span><span class="lab">Payouts pending</span><div class="num sk">0</div><span class="sub">requested</span></button>
       </div>
-      <form id="setPwForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0">
-        <input id="newAdmPw" type="password" autocomplete="new-password" placeholder="Set login password (8+ chars)" minlength="8" required class="inp" style="min-height:36px;padding:6px 12px;font-size:13px;width:200px">
-        <button class="btn btn-line btn-sm" type="submit" id="setPwBtn">Save PW</button>
-        <span class="dim" id="setPwMsg" style="font-size:12px;width:100%"></span>
-      </form>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-line btn-sm" id="refreshAllBtn" type="button" style="border-color:var(--hud-blue);color:var(--hud-blue)">↻ Sync All</button>
-        <button class="btn btn-bad btn-sm" id="signOutBtn" type="button">Sign out</button>
+      <div class="ins-grid">
+        <div class="ins-card"><h3>Funnel <small id="funRange">last 7 days</small></h3><div class="funnel" id="funnel"></div><p class="ins-foot">Visits → auth page → sign-up started → signed up → first upload. % = drop from the step above. First-party events (events_log), from 1 Dec 2026.</p></div>
+        <div class="ins-card"><h3>Sign-ups per day <small id="chartTotal"></small></h3><div id="chart"></div><p class="ins-foot">New profiles by day (IST), from the Users list.</p></div>
+        <div class="ins-card"><h3>Top pages <small>visits</small></h3><ol class="toplist" id="topPages"></ol><p class="ins-foot" id="topNote"></p></div>
+        <div class="ins-card"><h3>Top login errors <small>by code</small></h3><ol class="toplist" id="topErrors"></ol></div>
       </div>
     </div>
-
-    <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs">
-      <button type="button" role="tab" data-tab="events" aria-selected="true">Events <i class="badge" data-badge="events">–</i></button>
-      <button type="button" role="tab" data-tab="clips">Clips <i class="badge" data-badge="clips">–</i></button>
-      <button type="button" role="tab" data-tab="comments">Comments <i class="badge" data-badge="comments">–</i></button>
-      <button type="button" role="tab" data-tab="creators">Creators <i class="badge" data-badge="creators">–</i></button>
-      <button type="button" role="tab" data-tab="withdrawals">Withdrawals <i class="badge" data-badge="withdrawals">–</i></button>
-      <button type="button" role="tab" data-tab="ledger">Ledger <i class="badge" data-badge="ledger">–</i></button>
-      <button type="button" role="tab" data-tab="payoutPosts">Payout posts <i class="badge" data-badge="payoutPosts">–</i></button>
-      <button type="button" role="tab" data-tab="reports">Reports <i class="badge" data-badge="reports">–</i></button>
-      <button type="button" role="tab" data-tab="users">Users <i class="badge" data-badge="users">–</i></button>
-      <button type="button" role="tab" data-tab="messages">Messages <i class="badge" data-badge="messages">–</i></button>
-      <button type="button" role="tab" data-tab="waitlist">Waitlist <i class="badge" data-badge="waitlist">–</i></button>
-    </div>
-    <p class="dim legend">Badge = items waiting for you (pink) or total (gold).</p>
 
     <!-- EVENTS -->
     <div class="panel" data-panel="events">
@@ -298,7 +411,7 @@ textarea.inp{resize:vertical;min-height:90px}
     <div class="panel" data-panel="users" hidden>
       <div class="phead"><div><h2>Users <span class="hi">· यूज़र</span></h2><p class="muted sum" data-sum="users"></p></div><button class="btn btn-line btn-sm" data-refresh="users" type="button">Refresh</button></div>
       <div class="err" data-err="users" hidden></div>
-      <input type="search" id="userSearch" class="inp" placeholder="Search name, email, phone, Instagram, city…" aria-label="Search users" style="margin-top:14px;width:100%">
+      <div class="toolbar"><input type="search" id="userSearch" class="inp" placeholder="Search name, email, phone, Instagram, city…" aria-label="Search users" autocomplete="off"><select id="userRole" class="inp" aria-label="Filter users"><option value="all">Everyone</option><option value="creator">Creators</option><option value="organiser">Organisers</option><option value="prefer-not-to-say">Prefer not to say</option><option value="incomplete">Profile incomplete</option><option value="blocked">Blocked</option></select></div>
       <div data-list="users"></div>
     </div>
 
@@ -327,19 +440,63 @@ textarea.inp{resize:vertical;min-height:90px}
     <div class="panel" data-panel="waitlist" hidden>
       <div class="phead"><div><h2>Waitlist <span class="hi">· प्रतीक्षा</span></h2><p class="muted sum" data-sum="waitlist"></p></div><button class="btn btn-line btn-sm" data-refresh="waitlist" type="button">Refresh</button></div>
       <div class="err" data-err="waitlist" hidden></div>
+      <div class="row" style="margin-top:4px"><button class="btn btn-line btn-sm" id="waitlistExport" type="button">&#11015; Export CSV</button></div>
       <div data-list="waitlist"></div>
     </div>
-  </div>
-</div></section>
 
-<footer><div class="wrap"><span><strong style="color:#fff">ReelMela</strong> — admin dashboard. Not linked anywhere on the site.</span></div></footer>
+    <!-- SETTINGS -->
+    <div class="panel" data-panel="settings" hidden>
+      <div class="phead"><div><h2>Settings <span class="hi">· सेटिंग</span></h2><p class="muted sum">Who is an admin, and how to add one.</p></div></div>
+      <div class="item"><h3>Your admin account</h3>
+        <p class="meta">Signed in with Google as <b id="adminEmail2"></b></p>
+        <p class="meta">Your Firebase uid: <span class="mono" id="myUid">—</span> <button type="button" class="btn btn-line btn-xs" id="copyUid">Copy</button></p>
+      </div>
+      <div class="note"><b style="color:#fff">How admin access works.</b> An admin is a Google-verified account with a document at <span class="mono">admins/&lt;uid&gt;</span> in Firestore. The app can't create or change that collection — add a document in the Firebase console (Firestore → Data → <span class="mono">admins</span> → Add document, Document ID = the uid above, any field e.g. <span class="mono">role: "owner"</span>). The email <span class="mono">agrawalgopal777@gmail.com</span> is still allowed as a temporary fallback until that document exists. Profiles can never make someone an admin.</div>
+    </div>
+  </main>
+  <nav class="adm-bottom" aria-label="Admin sections (mobile)">
+    <button type="button" class="adm-tab-m" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span>Insights</button>
+    <button type="button" class="adm-tab-m" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span>Events<i class="badge" data-badge-m="events" hidden></i></button>
+    <button type="button" class="adm-tab-m" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span>Clips<i class="badge" data-badge-m="clips" hidden></i></button>
+    <button type="button" class="adm-tab-m" data-tab="users" aria-selected="false"><span class="ic" aria-hidden="true">&#128101;</span>Users</button>
+    <button type="button" id="moreBtn" aria-haspopup="dialog"><span class="ic" aria-hidden="true">&#9776;</span>More</button>
+  </nav>
+  <div class="adm-more" id="admMore" hidden role="dialog" aria-label="All admin sections">
+    <div class="adm-more-sheet"><h2>All sections <button type="button" class="btn btn-line btn-xs" data-close-more>Close</button></h2>
+      <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge-m="events">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge-m="clips">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge-m="creators">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge-m="reports">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge-m="withdrawals">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="payoutPosts" aria-selected="false"><span class="ic" aria-hidden="true">&#129534;</span><span>Payout posts</span> <i class="badge" data-badge-m="payoutPosts">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="ledger" aria-selected="false"><span class="ic" aria-hidden="true">&#128210;</span><span>Ledger</span> <i class="badge" data-badge-m="ledger">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="users" aria-selected="false"><span class="ic" aria-hidden="true">&#128101;</span><span>Users</span> <i class="badge" data-badge-m="users">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="messages" aria-selected="false"><span class="ic" aria-hidden="true">&#9993;&#65039;</span><span>Messages</span> <i class="badge" data-badge-m="messages">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="waitlist" aria-selected="false"><span class="ic" aria-hidden="true">&#128221;</span><span>Waitlist</span> <i class="badge" data-badge-m="waitlist">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="settings" aria-selected="false"><span class="ic" aria-hidden="true">&#9881;&#65039;</span><span>Settings</span></button>
+    </div>
+  </div>
+</div>
+
+<dialog class="adm-dlg" id="confirmDlg"><form method="dialog">
+  <h2 id="dlgTitle">Are you sure?</h2>
+  <p id="dlgText"></p>
+  <input class="inp" id="dlgInput" hidden autocomplete="off">
+  <div class="acts"><button class="btn btn-line" value="cancel" id="dlgCancel">Cancel</button><button class="btn btn-bad" value="ok" id="dlgOk">Confirm</button></div>
+</form></dialog>
+
+
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/js/account.js?v=20261201a"></script>
 <script>
-/* ADMIN DASHBOARD — only ADMIN_EMAIL may use it; the Firestore rules in
-   /firestore.rules enforce the same thing server-side. Not linked anywhere on
+/* ADMIN DASHBOARD (v2) — sign-in happens on /auth.html (Google only); this page
+   checks admins/{uid} (or the transition email) via RM.isAdmin and shows
+   "Not authorised" otherwise. The Firestore rules enforce the same thing server-side. Not linked anywhere on
    the site and excluded from search engines. Every list is read fresh from
    Firestore and sorted newest-first in code (no composite indexes needed). */
 var ADMIN_EMAIL = "agrawalgopal777@gmail.com";
@@ -398,9 +555,11 @@ function setErr(col, msg) {
 }
 function setSum(col, text) { var el = $q('[data-sum="' + col + '"]'); if (el) el.textContent = text; }
 function setBadge(col, pending, total) {
-  var b = $q('[data-badge="' + col + '"]'); if (!b) return;
-  if (pending > 0) { b.textContent = pending; b.classList.add('hot'); b.title = pending + ' waiting'; }
-  else { b.textContent = total == null ? '–' : total; b.classList.remove('hot'); b.title = (total == null ? '' : total + ' total'); }
+  document.querySelectorAll('[data-badge="' + col + '"], [data-badge-m="' + col + '"]').forEach(function (b) {
+    var mobileBar = !!b.closest('.adm-bottom');
+    if (pending > 0) { b.textContent = pending; b.classList.add('hot'); b.title = pending + ' waiting'; b.hidden = false; }
+    else { b.textContent = total == null ? '–' : total; b.classList.remove('hot'); b.title = (total == null ? '' : total + ' total'); b.hidden = mobileBar; }
+  });
 }
 function listEl(name) { return $q('[data-list="' + name + '"]'); }
 function pill(text, tone) { return '<span class="pill ' + (tone || '') + '">' + esc(text) + '</span>'; }
@@ -431,7 +590,7 @@ function fetchCol(col) {
     throw err;
   });
 }
-function loading(name) { var el = listEl(name); if (el) el.innerHTML = '<p class="empty">Loading…</p>'; }
+function loading(name) { var el = listEl(name); if (el) el.innerHTML = '<p class="empty loading">Loading…</p>'; }
 var LOADERS = {};
 function load(col) {
   var fn = LOADERS[col]; if (!fn) return Promise.resolve();
@@ -665,16 +824,22 @@ LOADERS.reports = function () {
 function userLine(d) { return [d.name, d.email, d.phone, d.instagramId, d.city, d.uid].join(' ').toLowerCase(); }
 function renderUsers() {
   var arr = DATA.profiles || [], q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
-  var items = q ? arr.filter(function (x) { return userLine(x.d).indexOf(q) >= 0; }) : arr;
+  var rf = (document.getElementById('userRole') || {}).value || 'all';
+  var items = arr.filter(function (x) {
+    if (q && userLine(x.d).indexOf(q) < 0) return false;
+    if (rf === 'blocked') return x.d.adminBlocked === true;
+    if (rf === 'incomplete') return !(x.d.name && x.d.role && x.d.age18 === true);
+    return rf === 'all' || x.d.role === rf;
+  });
   listEl('users').innerHTML = items.length ? items.map(function (item) {
     var d = item.d, bl = d.adminBlocked === true;
-    return '<div class="item"><h3>' + esc(d.name || '(no name)') + (bl ? pill('Blocked', 'red') : '') + (d.role ? pill(d.role, '') : '') + (d.meetOptIn ? pill('Meet', 'gold') : '') + '</h3>'
+    return '<div class="item"><h3>' + esc(d.name || '(no name)') + (bl ? pill('Blocked', 'red') : '') + (d.role ? pill(d.role, '') : '') + (d.meetOptIn ? pill('Meet', 'gold') : '') + (d.age18 === true ? pill('18+', 'green') : pill('incomplete', 'pink')) + '</h3>'
       + '<p class="meta">' + esc(d.email || '') + (d.email && d.phone ? ' · ' : '') + esc(d.phone || '') + (!d.email && !d.phone ? 'No email or phone saved' : '') + '</p>'
       + '<p class="meta">Sign-in: ' + esc(d.authProvider || '—') + ' · Instagram: ' + (d.instagramId ? '@' + esc(String(d.instagramId).replace(/^@/, '')) : '—') + (d.city ? ' · ' + esc(d.city) : '') + '</p>'
       + '<p class="meta">Joined ' + esc(fmtTime(d.createdAt || d.updatedAt)) + ' · <span class="mono" style="font-size:11.5px">' + esc(item.id) + '</span></p>'
       + '<div class="acts">' + (bl ? btn('Unblock', 'unblock', 'profiles', item.id, 'btn-ok') : btn('Block', 'block', 'profiles', item.id, 'btn-bad'))
       + btn('Message', 'msgUser', 'profiles', item.id, 'btn-line') + '</div>' + itemMsg(item.id) + '</div>';
-  }).join('') : '<p class="empty">' + (arr.length ? 'No users match “' + esc(q) + '”.' : 'No user profiles yet.') + '</p>';
+  }).join('') : '<p class="empty">' + (arr.length ? 'No users match' + (q ? ' “' + esc(q) + '”' : ' this filter') + '. Try clearing the search.' : 'No user profiles yet. They appear here after people sign up.') + '</p>';
 }
 function fillMsgTo() {
   var sel = document.getElementById('msgTo'), cur = sel.value;
@@ -724,7 +889,7 @@ document.getElementById('msgForm').addEventListener('submit', function (e) {
   var ok = document.getElementById('msgOk'); ok.hidden = true; setErr('messages', '');
   if (!title || !text) { setErr('messages', 'Please add a title and a message.'); return; }
   var who = to === 'all' ? 'ALL users' : userName(to);
-  if (!confirm('Send “' + title + '” to ' + who + '?')) return;
+  var fm = this; if (!confirmed(document.getElementById('msgSend'), 'Send this message?', '“' + title + '” to ' + who + '.', 'Send', { danger: false })) return;
   var b = document.getElementById('msgSend'); b.disabled = true; b.textContent = 'Sending…';
   db.collection('messages').add({ to: to, from: 'admin', title: title, text: text, createdAt: nowIso(), readBy: [] }).then(function () {
     b.disabled = false; b.textContent = 'Send message';
@@ -787,7 +952,7 @@ function reportBlock(b, rid) {
     if (list.length === 1) {
       var u = list[0];
       if (u.d.adminBlocked === true) { showItemMsg(rid, (u.d.name || u.id) + ' is already blocked.', true); return; }
-      if (confirm('Block ' + (u.d.name || u.id) + (u.d.email ? ' (' + u.d.email + ')' : '') + '? They will not be able to upload, create events or use Mela Meet.')) setBlocked(b, u.id, true, rid);
+      askConfirm('Block ' + (u.d.name || u.id) + '?', (u.d.email ? u.d.email + ' · ' : '') + 'They will not be able to upload, create events or use Mela Meet.', 'Block').then(function (r) { if (r.ok) setBlocked(b, u.id, true, rid); });
       return;
     }
     box.innerHTML = '<p class="meta" style="width:100%">' + list.length + ' users share this name — pick one to block:</p>' + list.map(function (u) {
@@ -818,8 +983,8 @@ document.addEventListener('click', function (e) {
     if (u) { play.removeAttribute('data-play'); play.innerHTML = '<video src="' + esc(u) + '" controls autoplay playsinline></video>'; }
     return;
   }
-  var tab = t.closest('#tabs [data-tab]');
-  if (tab) { selectTab(tab.getAttribute('data-tab')); return; }
+  var tab = t.closest('.adm-tab[data-tab], .adm-tab-m[data-tab]');
+  if (tab) { selectTab(tab.getAttribute('data-tab')); openMore(false); return; }
   var rf = t.closest('[data-refresh]');
   if (rf) { load(rf.getAttribute('data-refresh')); return; }
   var fb = t.closest('[data-filters] [data-f]');
@@ -842,13 +1007,14 @@ document.addEventListener('click', function (e) {
   } else if (act === 'setStatus') {
     run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
   } else if (act === 'del') {
-    if (!confirm('Delete this for good? This cannot be undone.')) return;
+    if (!confirmed(b, 'Delete this for good?', 'This cannot be undone.', 'Delete')) return;
     run(b, c, id, ref.delete(), 'delete this item');
   } else if (act === 'wdPaid') {
     var w = find('withdrawals', id);
     if (!w) return;
-    if (!confirm('Mark ' + rs(w.d.amount) + ' to ' + (w.d.upiId || '') + ' as PAID? Only do this after you have sent the money.')) return;
-    var txn = (prompt('UPI transaction ID (optional — leave blank if you do not have it):', '') || '').trim();
+    var cw = confirmed(b, 'Mark ' + rs(w.d.amount) + ' as paid?', 'To ' + (w.d.upiId || '?') + '. Only do this after you have sent the money by UPI.', 'Mark paid', { danger: false, input: 'UPI transaction ID (optional)' });
+    if (!cw) return;
+    var txn = (cw.value || '').trim();
     var batch = db.batch();
     var upd = { status: 'paid', paidAt: nowIso() };
     if (txn) upd.upiTxn = txn;
@@ -864,11 +1030,11 @@ document.addEventListener('click', function (e) {
     });
     run(b, c, id, batch.commit(), 'mark the withdrawal paid and record it in the ledger', function () { load('ledger'); });
   } else if (act === 'wdReject') {
-    if (!confirm('Reject this withdrawal request?')) return;
+    if (!confirmed(b, 'Reject this withdrawal?', 'The creator will see it as rejected.', 'Reject')) return;
     run(b, c, id, ref.update({ status: 'rejected', rejectedAt: nowIso() }), 'reject the withdrawal');
   } else if (act === 'block') {
     var p = find('profiles', id);
-    if (!confirm('Block ' + (p ? (p.d.name || id) : id) + '? They will not be able to upload, create events or use Mela Meet.')) return;
+    if (!confirmed(b, 'Block ' + (p ? (p.d.name || id) : id) + '?', 'They will not be able to upload, create events or use Mela Meet.', 'Block')) return;
     setBlocked(b, id, true);
   } else if (act === 'unblock') {
     setBlocked(b, id, false);
@@ -881,7 +1047,7 @@ document.addEventListener('click', function (e) {
     reportBlock(b, id);
   } else if (act === 'blockPick') {
     var uid = b.getAttribute('data-uid'), pu = find('profiles', uid);
-    if (!confirm('Block ' + (pu ? (pu.d.name || uid) : uid) + '?')) return;
+    if (!confirmed(b, 'Block ' + (pu ? (pu.d.name || uid) : uid) + '?', 'They will not be able to upload, create events or use Mela Meet.', 'Block')) return;
     setBlocked(b, uid, true, id);
   }
 });
@@ -890,100 +1056,259 @@ document.getElementById('userSearch').addEventListener('input', renderUsers);
 /* ---------- tabs ---------- */
 var LOADED = {};
 function selectTab(name) {
-  document.querySelectorAll('#tabs [data-tab]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  document.querySelectorAll('.adm-tab[data-tab], .adm-tab-m[data-tab]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
+  var mb = document.getElementById('moreBtn'); if (mb) mb.setAttribute('aria-selected', ['insights', 'events', 'clips', 'users'].indexOf(name) < 0 ? 'true' : 'false');
   document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
-  var t = document.querySelector('#tabs [data-tab="' + name + '"]'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (name === 'settings') document.getElementById('adminEmail2').textContent = document.getElementById('adminEmail').textContent;
+  if (name === 'insights' && DATA.profiles) renderSignupChart();
+  window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['events', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist'];
+var ORDER = ['insights', 'events', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
-  return load('users').then(function () { return load('clips'); }).then(function () {
-    ORDER.forEach(function (c) { if (c !== 'users' && c !== 'clips') load(c); });
+  loadInsights();
+  return load('users').then(function () { renderSignupChart(); return load('clips'); }).then(function () {
+    ORDER.forEach(function (c) { if (c !== 'users' && c !== 'clips' && c !== 'insights') load(c); });
   });
 }
 
-/* ---------- sign-in ---------- */
-document.getElementById('signInBtn').addEventListener('click', function () {
-  var errBox = document.getElementById('signInErr'); errBox.textContent = '';
-  var provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).catch(function (err) {
-    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user')) {
-      auth.signInWithRedirect(provider);
-    } else {
-      errBox.textContent = 'Sign-in failed' + (err && err.code ? ' (' + err.code + ')' : '') + '. Please try again.';
-    }
+/* ================= ADMIN v2 — shell, gate, confirm dialog, Insights ================= */
+/* ---------- confirm dialog (replaces window.confirm / prompt) ---------- */
+function askConfirm(title, text, okLabel, opts) {
+  opts = opts || {};
+  var dlg = document.getElementById('confirmDlg');
+  if (!dlg || typeof dlg.showModal !== 'function') {
+    var ok = window.confirm(title + (text ? '\n\n' + text : ''));
+    return Promise.resolve(ok ? { ok: true, value: ok && opts.input ? (window.prompt(opts.input, '') || '') : '' } : { ok: false });
+  }
+  document.getElementById('dlgTitle').textContent = title;
+  document.getElementById('dlgText').textContent = text || '';
+  var okB = document.getElementById('dlgOk'), inp = document.getElementById('dlgInput');
+  okB.textContent = okLabel || 'Confirm';
+  okB.className = 'btn ' + (opts.danger === false ? 'btn-accent' : 'btn-bad');
+  inp.hidden = !opts.input; inp.value = ''; inp.placeholder = opts.input || '';
+  return new Promise(function (res) {
+    function done(v) { dlg.removeEventListener('close', onClose); res(v); }
+    function onClose() { done(dlg.returnValue === 'ok' ? { ok: true, value: inp.value.trim() } : { ok: false }); }
+    dlg.addEventListener('close', onClose);
+    dlg.returnValue = '';
+    dlg.showModal();
+    (opts.input ? inp : document.getElementById('dlgCancel')).focus();
   });
-});
-document.getElementById('adminEmailForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var errBox = document.getElementById('signInErr'); errBox.textContent = '';
-  var b = document.getElementById('admEmailBtn'); b.disabled = true; b.textContent = 'Signing in…';
-  var em = document.getElementById('admEmail').value.trim();
-  var pw = document.getElementById('admPass').value;
-  auth.signInWithEmailAndPassword(em, pw).then(function () { location.reload(); }).catch(function (err) {
-    b.disabled = false; b.textContent = 'Sign in';
-    var c = err && err.code || '';
-    errBox.textContent = (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials') ? 'Wrong email or password.'
-      : c === 'auth/too-many-requests' ? 'Too many tries. Wait a few minutes.'
-      : c === 'auth/operation-not-allowed' ? 'Email sign-in is not enabled in Firebase yet.'
-      : 'Sign-in failed' + (c ? ' (' + c + ')' : '') + '.';
-  });
-});
-document.getElementById('setPwForm').addEventListener('submit', function (e) {
-  e.preventDefault();
-  var u = auth.currentUser, msg = document.getElementById('setPwMsg'), pw = document.getElementById('newAdmPw').value;
-  if (!u) return;
-  msg.textContent = 'Saving…';
-  var hasPw = (u.providerData || []).some(function (p) { return p.providerId === 'password'; });
-  var job = hasPw ? u.updatePassword(pw) : u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw));
-  job.then(function () { msg.textContent = 'Password saved. You can now sign in with email + password.'; document.getElementById('newAdmPw').value=''; })
-    .catch(function (err) { var c = err && err.code || ''; msg.textContent = c === 'auth/requires-recent-login' ? 'Sign out, sign in again with Google, then retry.' : c === 'auth/weak-password' ? 'Use at least 8 characters.' : 'Could not save' + (c ? ' (' + c + ')' : '') + '.'; });
-});
-function doSignOut() { auth.signOut(); }
+}
+/* Re-dispatch pattern: a destructive button asks first, then clicks itself again with the answer. */
+function confirmed(el, title, text, okLabel, opts) {
+  if (el.__confirmed) { var v = el.__confirmed; el.__confirmed = null; return v; }
+  askConfirm(title, text, okLabel, opts).then(function (r) { if (r.ok) { el.__confirmed = r; el.click(); } });
+  return null;
+}
+
+/* ---------- shell: sidebar / bottom tabs / More sheet ---------- */
+function openMore(on) { var m = document.getElementById('admMore'); if (m) m.hidden = !on; }
+document.getElementById('admMore').addEventListener('click', function (e) { if (e.target === this || e.target.closest('[data-close-more]')) openMore(false); });
+document.getElementById('moreBtn').addEventListener('click', function () { openMore(true); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openMore(false); });
+
+/* ---------- gate: Google sign-in on /auth only; admin = admins/{uid} or transition email ---------- */
+var gate = { checking: document.getElementById('gChecking'), out: document.getElementById('signedOut'), no: document.getElementById('notAdmin') };
+function gateShow(which) {
+  Object.keys(gate).forEach(function (k) { gate[k].hidden = k !== which; });
+  document.getElementById('gateBox').hidden = !which;
+  adminView.style.display = which ? 'none' : '';
+}
+function doSignOut() { RM.signOut('/auth.html?next=%2Fadmin.html'); }
 document.getElementById('signOutBtn').addEventListener('click', doSignOut);
 document.getElementById('signOutBtn2').addEventListener('click', doSignOut);
-document.getElementById('refreshAllBtn').addEventListener('click', loadAll);
-auth.onAuthStateChanged(function (user) {
-  hide(signedOut); hide(notAdmin); hide(adminView);
-  if (!user) { show(signedOut); return; }
-  var email = (user.email || '').toLowerCase();
-  if (email === ADMIN_EMAIL) {
-    document.getElementById('adminEmail').textContent = user.email;
-    show(adminView);
+document.getElementById('refreshAllBtn').addEventListener('click', function () { INS_CACHE = {}; loadAll(); });
+var entered = false;
+RM.onUser(function (user) {
+  if (!user) { entered = false; document.getElementById('adminEmail').textContent = ''; gateShow('out'); return; }
+  gateShow('checking');
+  RM.isAdmin(user).then(function (ok) {
+    if (!ok) {
+      document.getElementById('notAdminEmail').textContent = user.email || user.phoneNumber || 'unknown account';
+      document.getElementById('notAdminWhy').textContent = !user.emailVerified ? 'This account\u2019s email is not verified.' : 'This account is not on the admin list.';
+      gateShow('no'); return;
+    }
+    document.getElementById('adminEmail').textContent = user.email || '';
+    document.getElementById('myUid').textContent = user.uid;
+    gateShow(null);
+    if (entered) return; entered = true;
     var h = (location.hash || '').slice(1);
-    selectTab(ORDER.indexOf(h) >= 0 ? h : 'events');
+    selectTab(ORDER.indexOf(h) >= 0 ? h : 'insights');
     loadAll();
-  } else {
-    document.getElementById('notAdminEmail').textContent = user.email || 'unknown account';
-    show(notAdmin);
-  }
+  });
 });
-auth.getRedirectResult().catch(function () {});
+
+/* ---------- users: search + role filter ---------- */
+document.getElementById('userRole').addEventListener('change', renderUsers);
+
+/* ---------- waitlist CSV export ---------- */
+document.getElementById('waitlistExport').addEventListener('click', function () {
+  var rows = [['name', 'email_or_phone', 'createdAt']].concat((DATA.waitlist || []).map(function (x) { return [x.d.name || '', x.d.email || '', fmtTime(x.d.createdAt)]; }));
+  var csv = rows.map(function (r) { return r.map(function (v) { v = String(v).replace(/"/g, '""'); return /[",\n]/.test(v) ? '"' + v + '"' : v; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'reelmela-waitlist-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+});
+document.getElementById('copyUid').addEventListener('click', function () {
+  var t = document.getElementById('myUid').textContent, b = this;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () {});
+});
+
+/* ================= INSIGHTS ================= */
+/* Counts use Firestore aggregation (runAggregationQuery over REST with the admin's
+   ID token — 1 read per 1,000 matched entries), so the dashboard stays cheap on
+   the Spark plan. Results are cached for 5 minutes in this tab. */
+var INS_RANGE = 7, INS_CACHE = {};
+var FS_BASE = 'https://firestore.googleapis.com/v1/projects/reelmela-82217/databases/(default)/documents';
+function fsVal(v) {
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (typeof v === 'number') return { integerValue: String(v) };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  return { stringValue: String(v) };
+}
+function fEq(f, v) { return { fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: fsVal(v) } }; }
+function fIn(f, arr) { return { fieldFilter: { field: { fieldPath: f }, op: 'IN', value: { arrayValue: { values: arr.map(fsVal) } } } }; }
+function fGte(f, v) { return { fieldFilter: { field: { fieldPath: f }, op: 'GREATER_THAN_OR_EQUAL', value: fsVal(v) } }; }
+function countQ(col, filters) {
+  var key = col + JSON.stringify(filters || []);
+  var hit = INS_CACHE[key]; if (hit && Date.now() - hit.t < 300000) return Promise.resolve(hit.v);
+  var sq = { from: [{ collectionId: col }] };
+  if (filters && filters.length) sq.where = filters.length === 1 ? filters[0] : { compositeFilter: { op: 'AND', filters: filters } };
+  return auth.currentUser.getIdToken().then(function (tok) {
+    return fetch(FS_BASE + ':runAggregationQuery', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok },
+      body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: sq, aggregations: [{ alias: 'n', count: {} }] } })
+    });
+  }).then(function (r) {
+    return r.json().then(function (j) {
+      if (!r.ok) { var e = new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); e.code = j && j.error && j.error.status; throw e; }
+      var row = (Array.isArray(j) ? j : [j]).filter(function (x) { return x.result; })[0];
+      var n = row ? Number(row.result.aggregateFields.n.integerValue || 0) : 0;
+      INS_CACHE[key] = { t: Date.now(), v: n };
+      return n;
+    });
+  });
+}
+function istDay(ms) { return new Date(ms + 330 * 60000).toISOString().slice(0, 10); }
+function rangeDays(n) { var out = [], now = Date.now(); for (var i = n - 1; i >= 0; i--) out.push(istDay(now - i * 86400000)); return out; }
+function fmtN(n) { return n == null ? '—' : Number(n).toLocaleString('en-IN'); }
+function kpi(id, n, sub) {
+  var el = document.querySelector('[data-kpi="' + id + '"]'); if (!el) return;
+  var num = el.querySelector('.num'); num.classList.remove('sk'); num.textContent = fmtN(n);
+  if (sub != null) el.querySelector('.sub').textContent = sub;
+}
+function insErr(msg) { setErr('insights', msg); }
+function loadInsights() {
+  insErr('');
+  var since7 = new Date(Date.now() - 7 * 86400000);
+  document.querySelectorAll('.kpi .num').forEach(function (n) { n.classList.add('sk'); });
+  var errs = [];
+  function safe(p, fb) { return p.catch(function (e) { errs.push(e); return typeof fb === 'function' ? fb() : null; }); }
+  var tasks = [
+    safe(countQ('profiles'), function () { return DATA.profiles ? DATA.profiles.length : null; }).then(function (n) { kpi('users', n); }),
+    safe(countQ('profiles', [fGte('createdAt', since7)])).then(function (n) { kpi('new7', n); }),
+    safe(countQ('clips', [fGte('createdAt', since7.toISOString())])).then(function (n) { kpi('uploads7', n); }),
+    safe(countQ('events', [fIn('status', ['LIVE', 'UPCOMING'])])).then(function (n) { kpi('live', n); }),
+    safe(countQ('waitlist'), function () { return DATA.waitlist ? DATA.waitlist.length : null; }).then(function (n) { kpi('waitlist', n); }),
+    safe(countQ('withdrawals', [fEq('status', 'requested')])).then(function (n) {
+      kpi('payouts', n); var k = document.querySelector('[data-kpi="payouts"]'); if (k) k.classList.toggle('warn', n > 0);
+    }),
+    loadFunnel().catch(function (e) { errs.push(e); }),
+    loadTop().catch(function (e) { errs.push(e); })
+  ];
+  renderSignupChart();
+  return Promise.all(tasks).then(function () {
+    document.getElementById('insSum').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }) + ' IST · last ' + INS_RANGE + ' days';
+    if (errs.length) {
+      var e = errs[0], m = String(e && e.message || e);
+      insErr(/permission|PERMISSION/.test(m) ? 'Some numbers need the new Firestore rules (events_log + admins). Publish firestore.rules from the repo, then Refresh.'
+        : /index/i.test(m) ? 'Firestore asked for an index: ' + m : 'Some numbers could not load (' + m.slice(0, 140) + ').');
+    }
+  });
+}
+var FUNNEL = [['page_view', 'Visits', 'page views'], ['auth_view', 'Auth page', 'opened sign-in'], ['signup_start', 'Sign-up start', 'chose a method'], ['signup_complete', 'Signed up', 'account made'], ['upload_complete', 'Uploaded', 'first clip']];
+function loadFunnel() {
+  var days = rangeDays(INS_RANGE);
+  document.getElementById('funRange').textContent = 'last ' + INS_RANGE + ' days';
+  var box = document.getElementById('funnel');
+  box.innerHTML = '<p class="empty loading">Counting…</p>';
+  return Promise.all(FUNNEL.map(function (f) { return countQ('events_log', [fEq('name', f[0]), fIn('day', days)]); })).then(function (ns) {
+    var top = Math.max.apply(null, ns.concat([1]));
+    if (!ns[0] && !ns[1]) { box.innerHTML = '<p class="empty">No visits logged yet. Numbers appear here as soon as people browse the site (tracking started with Auth v2).</p>'; return; }
+    box.innerHTML = FUNNEL.map(function (f, i) {
+      var n = ns[i], prev = i ? ns[i - 1] : null;
+      var drop = prev ? Math.round((1 - n / prev) * 100) : null;
+      return '<div class="fstep"><span class="fl">' + f[1] + '<small>' + f[2] + '</small></span>'
+        + '<span class="fbar"><i style="width:' + Math.max(1, Math.round(n / top * 100)) + '%"></i><b>' + fmtN(n) + '</b></span>'
+        + '<span class="fd' + (drop != null && drop >= 60 ? ' bad' : '') + '">' + (drop == null ? '100%' : (prev ? (drop >= 0 ? '−' + drop + '%' : '+' + (-drop) + '%') : '—')) + '</span></div>';
+    }).join('');
+  });
+}
+function renderSignupChart() {
+  var box = document.getElementById('chart');
+  var days = rangeDays(INS_RANGE), counts = {}; days.forEach(function (d) { counts[d] = 0; });
+  var arr = DATA.profiles;
+  if (!arr) { box.innerHTML = '<p class="empty loading">Loading users…</p>'; return; }
+  arr.forEach(function (x) { var ms = tsMs(x.d.createdAt); if (ms) { var d = istDay(ms); if (d in counts) counts[d]++; } });
+  var vals = days.map(function (d) { return counts[d]; }), total = vals.reduce(function (a, b) { return a + b; }, 0);
+  document.getElementById('chartTotal').textContent = total + ' in ' + INS_RANGE + ' days';
+  var W = 420, H = 170, pad = 26, bw = (W - pad) / days.length, max = Math.max.apply(null, vals.concat([1]));
+  var svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + (H + 24) + '" role="img" aria-label="Sign-ups per day, last ' + INS_RANGE + ' days, total ' + total + '">'
+    + '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB62E"/><stop offset="1" stop-color="#F04B69"/></linearGradient></defs>'
+    + '<line x1="' + pad + '" y1="' + H + '" x2="' + W + '" y2="' + H + '" stroke="#3D2066"/>'
+    + '<text x="0" y="12">' + max + '</text><text x="0" y="' + H + '">0</text>';
+  vals.forEach(function (v, i) {
+    var h = Math.round(v / max * (H - 18)), x = pad + i * bw + bw * 0.18, w = Math.max(2, bw * 0.64);
+    svg += '<rect class="bar" x="' + x.toFixed(1) + '" y="' + (H - h) + '" width="' + w.toFixed(1) + '" height="' + Math.max(h, v ? 2 : 0) + '" rx="3"><title>' + days[i] + ': ' + v + '</title></rect>';
+    if (v && bw > 14) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - h - 4) + '" text-anchor="middle">' + v + '</text>';
+    var every = INS_RANGE > 7 ? 5 : 1;
+    if (i % every === 0 || i === vals.length - 1) svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H + 16) + '" text-anchor="middle">' + days[i].slice(8) + '/' + days[i].slice(5, 7) + '</text>';
+  });
+  svg += '</svg>';
+  box.innerHTML = total ? svg : '<p class="empty">No new sign-ups in the last ' + INS_RANGE + ' days.</p>' ;
+  if (!total) box.insertAdjacentHTML('beforeend', '');
+}
+function topList(el, pairs, empty) {
+  var max = pairs.length ? pairs[0][1] : 1;
+  el.innerHTML = pairs.length ? pairs.map(function (p) { return '<li style="--w:' + Math.round(p[1] / max * 100) + '%"><span title="' + esc(p[0]) + '">' + esc(p[0]) + '</span><b>' + fmtN(p[1]) + '</b></li>'; }).join('') : '<li class="empty" style="display:flex">' + empty + '</li>';
+}
+function loadTop() {
+  var days = rangeDays(INS_RANGE), key = 'top' + INS_RANGE;
+  var hit = INS_CACHE[key];
+  var p = hit && Date.now() - hit.t < 300000 ? Promise.resolve(hit.v) : Promise.all([
+    db.collection('events_log').where('name', '==', 'page_view').where('day', 'in', days).limit(800).get(),
+    db.collection('events_log').where('name', '==', 'login_error').where('day', 'in', days).limit(300).get()
+  ]).then(function (res) {
+    var pages = {}, errs = {}, nPv = 0;
+    res[0].forEach(function (d) { var v = d.data() || {}; nPv++; pages[v.page || '/'] = (pages[v.page || '/'] || 0) + 1; });
+    res[1].forEach(function (d) { var v = d.data() || {}; var c = (v.props && v.props.code) || 'unknown'; errs[c] = (errs[c] || 0) + 1; });
+    var out = { pages: pages, errs: errs, nPv: nPv };
+    INS_CACHE[key] = { t: Date.now(), v: out };
+    return out;
+  });
+  return p.then(function (o) {
+    var sort = function (m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8); };
+    topList(document.getElementById('topPages'), sort(o.pages), 'No page views logged yet.');
+    topList(document.getElementById('topErrors'), sort(o.errs), 'No login errors \u2014 nice.');
+    document.getElementById('topNote').textContent = o.nPv >= 800 ? 'Based on a sample of 800 visits (keeps reads low on the free plan).' : '';
+  });
+}
+document.querySelectorAll('[data-range]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    INS_RANGE = Number(b.getAttribute('data-range'));
+    document.querySelectorAll('[data-range]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    loadInsights();
+  });
+});
+document.getElementById('insRefresh').addEventListener('click', function () { INS_CACHE = {}; loadInsights(); });
+document.querySelectorAll('[data-goto]').forEach(function (k) { k.addEventListener('click', function () { selectTab(k.getAttribute('data-goto')); }); });
+LOADERS.insights = loadInsights;
 </script>
 
-<style>
-/* APP SHELL — bottom tab bar, mobile only */
-.appbar{position:sticky;top:auto;bottom:0;z-index:90;display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:6px;height:64px;background:rgba(21,10,38,.98);border-top:2px solid rgba(255,182,46,.5);padding:6px 8px;padding-bottom:calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.45)}
-.appbar a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9D88C9;font-size:10px;font-weight:800;padding:6px 2px;border-radius:12px;min-height:52px;text-decoration:none;flex:1}
-.appbar a .ic{font-size:22px;line-height:1}
-.appbar a.active{color:#FFB62E}
-.appbar a.upload-tab .ic{width:46px;height:46px;border-radius:50%;background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 6px 18px rgba(255,77,94,.55);border:3px solid #150A26}
-@media(min-width:900px){.appbar{display:none}}
-@media(max-width:899px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}}
-</style>
-<nav class="appbar" aria-label="App navigation">
-  <a href="index.html" data-tab="index.html"><span class="ic">&#8962;</span>Home</a>
-  <a href="events.html" data-tab="events.html"><span class="ic">&#127914;</span>Events</a>
-  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic">+</span>Upload</a>
-  <a href="wallet.html" data-tab="wallet.html"><span class="ic">&#128176;</span>Wallet</a>
-</nav>
-<script>
-/* APP SHELL — highlight the active tab */
-(function(){var p=(location.pathname.split('/').pop()||'index.html');document.querySelectorAll('.appbar a').forEach(function(a){if(a.getAttribute('data-tab')===p)a.classList.add('active');});})();
-/* APP SHELL — service worker (installable app, offline shell) */
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}
-</script>
-
+<script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}</script>
 </body>
 </html>
