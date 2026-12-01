@@ -1,3 +1,5 @@
+> **Implemented as Auth v2 (Dec 2026)** in the live root pages — see `docs/AUTH.md`. Changes from this plan: no auto-navigation for returning users (they get "Signed in as X · Continue · Use a different account"), the 18+ / DPDP / role step moved to `welcome.html` for every new account (Google included), and admin is Google-only via `/auth.html?next=/admin.html`.
+
 # ReelMela — Login / Signup System Plan
 
 ## Goals
