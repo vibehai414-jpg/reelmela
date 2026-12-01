@@ -16,13 +16,22 @@
   }
 
   /* Sign-in / create-account links carry the page you were on (?next=), so after signing in
-     you land back where you started instead of on a marketing page. Done at click time so
-     the plain href stays as-is for the CSS that hides these links when signed in. */
-  if (page !== 'auth.html' && page !== 'signup.html' && page !== 'index.html' && page !== 'admin.html' && page !== '404.html') {
+     you land back where you started. Done at click time so the plain href stays as-is
+     for the CSS that hides these links when signed in. */
+  if (page !== 'auth.html' && page !== 'signup.html' && page !== 'index.html' && page !== 'admin.html' && page !== '404.html' && page !== 'welcome.html') {
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href="auth.html"], a[href="signup.html"], a[href="/auth.html"]');
-      if (!a) return;
-      a.setAttribute('href', a.getAttribute('href').replace(/^\//, '') + '?next=' + encodeURIComponent(page + location.search));
+      var a = e.target.closest && e.target.closest('a[href^="auth.html"], a[href^="/auth.html"], a[href^="signup.html"]');
+      if (!a || /[?&]next=/.test(a.getAttribute('href'))) return;
+      var h = a.getAttribute('href').replace(/^\//, '');
+      a.setAttribute('href', '/' + h + (h.indexOf('?') < 0 ? '?' : '&') + 'next=' + encodeURIComponent('/' + page + location.search));
+    }, true);
+  }
+
+  /* Organiser / business leads: a tap on email or WhatsApp on the business pages */
+  if (/^(organisers|business|hire-creators|sponsors|pricing|shops|aftermovie)\.html$/.test(page)) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="mailto:"], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
+      if (a && window.track) track('organiser_lead', { via: /^mailto:/.test(a.getAttribute('href')) ? 'email' : 'whatsapp', from: page.replace('.html', '') });
     }, true);
   }
 
@@ -117,11 +126,10 @@
     var ch = (m.name || m.email || 'R').trim().charAt(0).toUpperCase() || 'R';
     return esc(ch);
   }
-  var authRef = null;
   function signOut() {
-    lsSet('rm_auth', '0'); lsSet('rm_name', null); lsSet('rm_email', null); lsSet('rm_photo', null);
-    var done = function () { location.href = 'index.html'; };
-    if (authRef) authRef.signOut().then(done, done); else done();
+    if (window.RM) { RM.signOut('/index.html'); return; }
+    ['rm_auth', 'rm_name', 'rm_email', 'rm_photo', 'rm_uid'].forEach(function (k) { lsSet(k, null); }); lsSet('rm_auth', '0');
+    location.href = '/index.html';
   }
 
   /* Header: avatar menu (hidden by CSS unless html.rm-in) */
@@ -218,7 +226,7 @@
     document.querySelectorAll('.drawer-me b').forEach(function (b) { b.textContent = 'Hi, ' + firstName(nm) + '!'; });
     document.querySelectorAll('[data-rm-firstname]').forEach(function (el) { el.textContent = firstName(nm); });
     /* Prefill name fields that are still empty (wallet) */
-    if (m.name) ['wName', 'wdName'].forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = m.name; });
+    if (m.name) ['wName', 'wdName', 'upName'].forEach(function (id) { var i = document.getElementById(id); if (i && !i.value) i.value = m.name; });
   }
   if (root.classList.contains('rm-in')) paint();
 
@@ -257,29 +265,25 @@
   }
   window.addEventListener('reelmela:messages-read', check);
 
+  /* One auth listener for the whole site lives in account.js (window.RM); the shell
+     just subscribes. On pages without Firebase, the SDK + account.js are loaded lazily
+     unless we already know this browser is signed out (no SDK download for guests). */
+  var lastUid = null;
   function onUser(u) {
     uid = u ? u.uid : null;
+    if (!db && window.RM) db = RM.db();
     if (u) {
-      lsSet('rm_auth', '1');
-      if (u.email) lsSet('rm_email', u.email); else if (u.phoneNumber) lsSet('rm_email', u.phoneNumber);
-      if (!lsGet('rm_name') && u.displayName) lsSet('rm_name', u.displayName);
-      if (!lsGet('rm_photo') && u.photoURL) lsSet('rm_photo', u.photoURL);
       setState('in'); paint();
-      if (db) {
+      if (db && lastUid !== u.uid) {
+        lastUid = u.uid;
         db.collection('profiles').doc(u.uid).get().then(function (d) {
           if (!d.exists || uid !== u.uid) return;
-          var v = d.data() || {};
-          if (v.name) lsSet('rm_name', v.name);
-          if (v.photoUrl) lsSet('rm_photo', v.photoUrl);
+          if (window.RM) RM.setHintProfile(d.data() || {});
           paint();
         }).catch(function () {});
       }
-    } else {
-      lsSet('rm_auth', '0'); lsSet('rm_name', null); lsSet('rm_email', null); lsSet('rm_photo', null);
-      setState('out');
-    }
+    } else { lastUid = null; setState('out'); }
     check();
-    try { window.dispatchEvent(new CustomEvent('reelmela:auth', { detail: { signedIn: !!u } })); } catch (e) {}
   }
   function loadScript(src) {
     return new Promise(function (res, rej) {
@@ -287,26 +291,40 @@
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
-  function startAuth() {
-    try {
-      if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
-      authRef = firebase.auth();
-      if (firebase.firestore) { try { db = firebase.firestore(); } catch (e) { db = null; } }
-      authRef.onAuthStateChanged(onUser);
-    } catch (e) { if (!root.classList.contains('rm-in')) setState('out'); }
-  }
-  (function () {
+  var V = '20261201a';
+  (function boot() {
     var flag = lsGet('rm_auth');
-    var base = 'https://www.gstatic.com/firebasejs/' + FB_VER + '/';
-    if (typeof firebase !== 'undefined' && firebase.auth) { startAuth(); return; }
-    if (typeof firebase === 'undefined' && flag === '0') { setState('out'); return; } /* known guest on a page without Firebase: no SDK download */
-    var p = typeof firebase === 'undefined'
-      ? loadScript(base + 'firebase-app-compat.js').then(function () { return loadScript(base + 'firebase-auth-compat.js'); })
-      : loadScript(base + 'firebase-auth-compat.js');
-    p.then(startAuth, function () { if (!root.classList.contains('rm-in')) setState('out'); });
+    var start = function () { if (window.RM) RM.onUser(onUser); else if (!root.classList.contains('rm-in')) setState('out'); };
+    if (window.RM) { start(); return; }
+    if (typeof firebase === 'undefined' && flag === '0') { setState('out'); return; }
+    var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    var p = typeof firebase === 'undefined' ? loadScript(base + 'firebase-app-compat.js') : Promise.resolve();
+    p.then(function () { return firebase.auth ? null : loadScript(base + 'firebase-auth-compat.js'); })
+      .then(function () { return window.RM ? null : loadScript('/assets/js/account.js?v=' + V); })
+      .then(start, function () { if (!root.classList.contains('rm-in')) setState('out'); });
   })();
   /* Never leave the Sign in link invisible if auth is slow or blocked */
   setTimeout(function () { if (root.classList.contains('rm-pending')) setState('out'); }, 4000);
+
+  /* First-party funnel analytics (assets/js/track.js): page_view once per page per session */
+  if (!window.track && page !== 'admin.html') loadScript('/assets/js/track.js?v=' + V).catch(function () {});
+
+  /* OPTIONAL third-party monitoring — placeholders, OFF until Gopal pastes real values.
+     See docs/ANALYTICS.md. Never commit made-up tokens.
+     - Cloudflare Web Analytics: dash.cloudflare.com → Analytics & Logs → Web Analytics →
+       Add site reelmela.overc.in → copy the token from the JS snippet.
+     - Sentry: sentry.io → Project → Settings → Client Keys (DSN) → "Loader Script" → copy
+       the key from https://js.sentry-cdn.com/<KEY>.min.js */
+  var CF_BEACON_TOKEN = '';   /* TODO(Gopal): Cloudflare Web Analytics token */
+  var SENTRY_LOADER_KEY = ''; /* TODO(Gopal): Sentry loader key */
+  if (CF_BEACON_TOKEN) {
+    var cf = document.createElement('script'); cf.defer = true; cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cf.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON_TOKEN })); document.head.appendChild(cf);
+  }
+  if (SENTRY_LOADER_KEY) {
+    var se = document.createElement('script'); se.src = 'https://js.sentry-cdn.com/' + SENTRY_LOADER_KEY + '.min.js'; se.crossOrigin = 'anonymous';
+    document.head.appendChild(se);
+  }
 
   /* Service worker (installable app, offline shell) */
   if ('serviceWorker' in navigator) {

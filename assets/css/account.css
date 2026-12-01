@@ -104,3 +104,29 @@ body[data-acct] .nav-signin,body[data-acct] .nav-cta{display:none!important}
 .acct-foot nav a:hover{color:var(--text)}
 .acct-foot p{margin:2px 0 0;font-size:11.5px;color:#7E6BA8}
 .acct:has(#stepSignedIn:not([hidden])) .acct-alt{display:none}
+
+/* ---- v3 (Dec 1 2026): one page for sign in + create account ---- */
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#150A26;border:1px solid var(--line2);border-radius:999px;padding:4px;margin:0 0 18px}
+.mode-tabs[hidden]{display:none}
+.mode-tabs button{border:0;background:transparent;color:var(--muted);min-height:44px;border-radius:999px;font:800 15px "Baloo 2",Nunito,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.mode-tabs button[aria-selected=true]{background:var(--grad,linear-gradient(110deg,#FFB62E,#FF7A29));color:#1A0826}
+.mode-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.acct input[type=email],.acct input[type=text]{width:100%;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px;font-family:Nunito,system-ui,sans-serif;font-weight:600}
+.acct .field label,.acct .label-row label{display:block;font-weight:800;color:var(--muted);margin-bottom:6px}
+.signed-card{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:14px;border:1px solid var(--line2);border-radius:16px;background:rgba(255,243,214,.04)}
+.signed-card .step-title{margin:0;font-size:19px}
+.signed-card .step-sub{margin:2px 0 0}
+.signed-av{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FF8A3D,#E83E8C);color:#fff;font:800 22px "Baloo 2",Nunito,sans-serif;border:2px solid var(--gold);overflow:hidden}
+.signed-av img{width:100%;height:100%;object-fit:cover}
+.admin-note{margin:12px 0 0;color:var(--muted);font-size:13px;font-weight:700;text-align:center}
+.acct-admin .acct-brand h1 i{color:var(--gold)}
+.fine-c a{color:var(--gold)}
+/* welcome.html profile completion */
+.wl-complete.acct{padding:26px 20px 22px;max-width:560px}
+@media(min-width:520px){.wl-complete.acct{padding:32px 30px 26px}}
+.role-pick-3{grid-template-columns:1fr}
+@media(min-width:520px){.role-pick-3{grid-template-columns:repeat(3,1fr)}}
+.wl-complete .check span{line-height:1.45}
+.wl-complete .role-pick{margin-bottom:4px}
+.wl-complete .err-line{margin:0 0 8px}
+.signed-card .step-sub b{word-break:normal;overflow-wrap:anywhere}

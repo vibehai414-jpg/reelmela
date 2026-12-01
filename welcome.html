@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130z">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261201a">
 
 <meta name="description" content="Welcome to ReelMela — creators go to the creator signup, organisers go to event creation. Earn money attending events.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/welcome.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261130z">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261130z">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Welcome to ReelMela">
 <meta name="twitter:description" content="Welcome to ReelMela — creators go to the creator signup, organisers go to event creation. Earn money attending events.">
-<link rel="icon" href="/icon.svg?v=20261130z" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261130z" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261201a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261201a" sizes="192x192" type="image/png">
 <title>Welcome to ReelMela</title>
 <script type="application/ld+json">
 {
@@ -69,7 +69,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130z">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261201a">
+<link rel="stylesheet" href="/assets/css/account.css?v=20261201a">
 </head>
 <body>
 <h1 class="sr-h1">Welcome to ReelMela</h1>
@@ -91,7 +92,7 @@
       <details class="creator-drawer-option"><summary>Creator tools</summary><div class="creator-drawer-links"><a href="meet.html">Mela Meet</a><a href="hindi-studio.html">Hindi Studio</a></div></details>
     </div>
     <div class="drawer-group"><h2>Business</h2><a href="business.html">Business overview</a><details class="drawer-option"><summary>Grow your event</summary><div class="drawer-links"><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="pricing.html">Pricing</a></div></details><details class="drawer-option"><summary>Sponsors &amp; shops</summary><div class="drawer-links"><a href="sponsors.html">Sponsors</a><a href="shops.html">Shops</a></div></details></div>
-    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="signup.html">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
+    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -101,11 +102,33 @@
 <section aria-label="Welcome to ReelMela"><div class="wrap">
   <div class="sec-head"><div class="kicker">Welcome · You are in</div><h2 id="wlTitle">Welcome to ReelMela.</h2><p id="wlSub" style="color:var(--muted);margin-top:12px;font-size:16px;font-weight:600">Checking your account…</p></div>
 
+  <!-- Profile completion (new / incomplete accounts) -->
+  <div class="cta-box acct wl-complete" id="wlComplete" style="display:none">
+    <div class="kicker">One quick step</div>
+    <h3 style="font-size:24px;margin-top:12px">Finish your profile</h3>
+    <p style="color:var(--muted);font-size:15px;margin:6px 0 18px">So we can send you to the right place and keep ReelMela 18+.</p>
+    <form id="wlForm" novalidate>
+      <div class="field"><label for="wlName">Your name</label><input type="text" id="wlName" name="name" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Rani Sharma" aria-describedby="wlNameErr"><span class="err-line" id="wlNameErr" aria-live="polite"></span></div>
+      <fieldset class="role-pick role-pick-3"><legend>I'm joining as</legend>
+        <input type="radio" name="wlRole" id="wlRoleCreator" value="creator"><label for="wlRoleCreator">&#127909; Creator<small>Earn from events</small></label>
+        <input type="radio" name="wlRole" id="wlRoleOrg" value="organiser"><label for="wlRoleOrg">&#127914; Organiser<small>Run an event</small></label>
+        <input type="radio" name="wlRole" id="wlRoleNone" value="prefer-not-to-say"><label for="wlRoleNone">&#128075; Just looking<small>Prefer not to say</small></label>
+      </fieldset>
+      <span class="err-line" id="wlRoleErr" aria-live="polite"></span>
+      <label class="check"><input type="checkbox" id="wlAge" aria-describedby="wlAgeErr"><span>I am 18 years or older <b style="color:#FF8A96">*</b></span></label>
+      <span class="err-line" id="wlAgeErr" aria-live="polite"></span>
+      <label class="check"><input type="checkbox" id="wlDpdp"><span>Optional: send me event updates and let ReelMela use my activity to improve the service. Off by default &mdash; change it anytime on your Profile.</span></label>
+      <p class="fine" style="margin:4px 0 14px">By continuing you agree to the <a href="legal.html" style="color:var(--gold)">Terms &amp; Privacy Policy</a> (DPDP Act 2023). We never show your email or phone to other creators.</p>
+      <button type="submit" id="wlSave" class="btn btn-accent btn-block">Save &amp; continue</button>
+      <div id="wlMsg" class="msg" role="status" aria-live="polite" hidden></div>
+    </form>
+  </div>
+
   <!-- Signed out: sign in first, never a broken page -->
   <div class="cta-box" id="wlGate" style="display:none">
     <h3 style="font-size:22px">Sign in to continue</h3>
     <p style="color:var(--muted);font-size:15px;margin:10px 0 20px">This page is for people who just joined ReelMela. Sign in with Google and we will point you to the right place.</p>
-    <a href="auth.html" class="btn btn-accent">Sign in with Google →</a>
+    <a href="auth.html?next=%2Fwelcome.html" class="btn btn-accent">Sign in →</a>
   </div>
 
   <!-- Organiser path -->
@@ -198,6 +221,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/js/account.js?v=20261201a"></script>
 <script>
 
 /* Shared Firestore helper — project reelmela-82217 (Spark, no Blaze) */
@@ -236,24 +260,19 @@ function burstConfetti(x,y){
   }
 }
 
-/* WELCOME — post-signup landing. Reads the signed-in user's role from their
-   'profiles' doc (fallback: localStorage 'reelmelaRole' saved at signup) and
-   shows the matching path. No role yet: both paths side by side; picking one
-   saves it to the profile. Signed out: sign-in button, never a broken page. */
+/* WELCOME — profile completion + post-signup landing (account.js owns auth).
+   Incomplete profile (no name / role / 18+): show the form, save to
+   profiles/{uid}, then continue to ?next= (same-site) if given.
+   Complete: go straight to ?next=, else show the creator / organiser path. */
 var ROLE_KEY='reelmelaRole';
-var wlUser=null;
-function getWlAuth(){
-  if(typeof firebase==='undefined'||!firebase.auth) return null;
-  try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
-}
+var wlUser=null, wlProfile=null;
+var WL_NEXT=(window.RM&&RM.nextFromUrl())||'';
 function wlShow(id){
-  ['wlGate','wlOrg','wlCreator','wlBoth'].forEach(function(x){
+  ['wlComplete','wlGate','wlOrg','wlCreator','wlBoth'].forEach(function(x){
     var el=document.getElementById(x); if(el) el.style.display=(x===id)?'block':'none';
   });
 }
-function wlTitle(sub){
-  var t=document.getElementById('wlSub'); if(t) t.textContent=sub;
-}
+function wlTitle(sub){ var t=document.getElementById('wlSub'); if(t) t.textContent=sub; }
 function showRole(role){
   if(role==='organiser'){ wlShow('wlOrg'); wlTitle('Signed in — here is your organiser path.'); }
   else if(role==='creator'){ wlShow('wlCreator'); wlTitle('Signed in — here is how you earn.'); }
@@ -262,33 +281,72 @@ function showRole(role){
 function saveWlRole(role){
   try{ localStorage.setItem(ROLE_KEY, role); }catch(e){}
   if(!wlUser) return;
-  var db=getDb(); if(!db) return;
-  db.collection('profiles').doc(wlUser.uid).set({
-    uid:wlUser.uid, role:role, updatedAt:new Date().toISOString()
-  },{merge:true}).catch(function(){ /* best-effort; the local choice still works */ });
+  var db=RM.db(); if(!db) return;
+  db.collection('profiles').doc(wlUser.uid).set({ uid:wlUser.uid, role:role, updatedAt:firebase.firestore.FieldValue.serverTimestamp() },{merge:true}).catch(function(){});
 }
+function wlErr(id,text){ var l=document.getElementById(id+'Err'), i=document.getElementById(id); if(l) l.textContent=text||''; if(i&&i.setAttribute) i.setAttribute('aria-invalid',text?'true':'false'); return !text; }
+function wlBusy(b,on){ if(on){ b.setAttribute('data-html',b.innerHTML); b.disabled=true; b.innerHTML='<span class="spin" aria-hidden="true"></span>Saving…'; } else { b.disabled=false; if(b.hasAttribute('data-html')) b.innerHTML=b.getAttribute('data-html'); } }
+function startComplete(u,p){
+  wlShow('wlComplete');
+  document.getElementById('wlTitle').textContent='Welcome to ReelMela!';
+  wlTitle('Signed in as '+(u.email||u.phoneNumber||u.displayName||'you')+'.');
+  var n=document.getElementById('wlName'); if(!n.value) n.value=(p&&p.name)||u.displayName||'';
+  var role=(p&&p.role); try{ role=role||localStorage.getItem(ROLE_KEY); }catch(e){}
+  if(role){ var r=document.querySelector('input[name=wlRole][value="'+role+'"]'); if(r) r.checked=true; }
+  document.getElementById('wlAge').checked=!!(p&&p.age18===true);
+  document.getElementById('wlDpdp').checked=!!(p&&p.dpdp===true); /* default OFF */
+}
+document.getElementById('wlForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('wlName').value.trim();
+  var roleEl=document.querySelector('input[name=wlRole]:checked');
+  var age=document.getElementById('wlAge').checked, dpdp=document.getElementById('wlDpdp').checked;
+  var ok=wlErr('wlName',name.length>=2?'':'Please enter your name.');
+  ok=wlErr('wlRole',roleEl?'':'Please pick one.')&&ok;
+  ok=wlErr('wlAge',age?'':'You need to be 18 or older to use ReelMela.')&&ok;
+  if(!ok) return;
+  var b=document.getElementById('wlSave'), msg=document.getElementById('wlMsg'); msg.hidden=true; wlBusy(b,true);
+  var TS=firebase.firestore.FieldValue.serverTimestamp;
+  var out={ uid:wlUser.uid, name:name, role:roleEl.value, age18:true, age18At:TS(), dpdp:dpdp, dpdpAt:dpdp?TS():null,
+    consentVersion:'terms-privacy-2026-12', termsAcceptedAt:TS(), profileComplete:true, profileCompletedAt:TS(), updatedAt:TS() };
+  if(!(wlProfile&&wlProfile.createdAt)) out.createdAt=TS();
+  if(wlUser.email&&!(wlProfile&&wlProfile.email)) out.email=wlUser.email;
+  var p1=wlUser.displayName?Promise.resolve():wlUser.updateProfile({displayName:name}).catch(function(){});
+  p1.then(function(){ return RM.db().collection('profiles').doc(wlUser.uid).set(out,{merge:true}); }).then(function(){
+    try{ localStorage.setItem(ROLE_KEY, roleEl.value); }catch(e){}
+    RM.setHintProfile({name:name});
+    if(WL_NEXT && WL_NEXT!=='/index.html'){ location.replace(WL_NEXT); return; }
+    wlBusy(b,false);
+    if(typeof burstConfetti==='function'){ var r=b.getBoundingClientRect(); burstConfetti(r.left+r.width/2,r.top); }
+    document.getElementById('wlTitle').textContent='You\u2019re in, '+name.split(' ')[0]+'!';
+    showRole(roleEl.value==='prefer-not-to-say'?null:roleEl.value);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }).catch(function(err){
+    wlBusy(b,false); msg.className='msg msg-err'; msg.hidden=false;
+    msg.textContent='Couldn\u2019t save your profile'+(err&&err.code?' ('+err.code.replace('firestore/','')+')':'')+'. Please try again.';
+  });
+});
 (function(){
-  var auth=getWlAuth();
-  if(!auth){
+  if(!window.RM){
     document.getElementById('wlErr').textContent='Sign-in could not load on this page. Please check your connection and refresh.';
     document.getElementById('wlErr').style.display='block';
     wlShow('wlGate'); return;
   }
   document.getElementById('pickCreator').addEventListener('click',function(){ saveWlRole('creator'); showRole('creator'); });
   document.getElementById('pickOrganiser').addEventListener('click',function(){ saveWlRole('organiser'); showRole('organiser'); });
-  auth.onAuthStateChanged(function(u){
-    if(!u){ wlShow('wlGate'); wlTitle('Sign in to continue — this page is for people who just joined ReelMela.'); return; }
+  /* signed out → /auth?next=welcome; unverified email → /auth verify step */
+  RM.requireLogin({profile:false}).then(function(u){
+    if(!u){ wlShow('wlGate'); wlTitle('Sign in to continue.'); return; }
     wlUser=u;
-    var stored=null; try{ stored=localStorage.getItem(ROLE_KEY); }catch(e){}
-    var db=getDb();
-    if(!db){ showRole(stored); return; }
-    db.collection('profiles').doc(u.uid).get().then(function(d){
-      var role=(d.exists && (d.data()||{}).role) || stored || null;
-      showRole(role);
-    }).catch(function(){ showRole(stored); });
+    RM.getProfile(u.uid).then(function(p){
+      wlProfile=p;
+      if(!RM.profileComplete(p)){ startComplete(u,p); return; }
+      if(WL_NEXT && WL_NEXT!=='/index.html'){ location.replace(WL_NEXT); return; }
+      var stored=null; try{ stored=localStorage.getItem(ROLE_KEY); }catch(e){}
+      showRole((p&&p.role&&p.role!=='prefer-not-to-say'?p.role:null)||stored||null);
+    }).catch(function(){ startComplete(u,null); });
   });
 })();
-
 </script>
 
 <nav class="appbar" aria-label="Primary mobile navigation">
@@ -298,8 +356,8 @@ function saveWlRole(role){
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130z" defer></script>
+<script src="/assets/js/site.js?v=20261201a" defer></script>
 
-<script src="/assets/chatbot.js?v=20261130"></script>
+<script src="/assets/chatbot.js?v=20261201a"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261130z">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261201a">
 
 <meta name="description" content="Your ReelMela creator profile: name, photo, Instagram ID and city. Your Instagram ID stays hidden until a Mela Meet match.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/profile.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261130z">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261130z">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261201a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Your Creator Profile — ReelMela">
 <meta name="twitter:description" content="Your ReelMela creator profile: name, photo, Instagram ID and city. Your Instagram ID stays hidden until a Mela Meet match.">
-<link rel="icon" href="/icon.svg?v=20261130z" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261130z" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261201a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261201a" sizes="192x192" type="image/png">
 <title>Your Creator Profile — ReelMela</title>
 <script type="application/ld+json">
 {
@@ -69,7 +69,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261130z">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261201a">
 </head>
 <body>
 <h1 class="sr-h1">Your Creator Profile</h1>
@@ -91,7 +91,7 @@
       <details class="creator-drawer-option"><summary>Creator tools</summary><div class="creator-drawer-links"><a href="meet.html">Mela Meet</a><a href="hindi-studio.html">Hindi Studio</a></div></details>
     </div>
     <div class="drawer-group"><h2>Business</h2><a href="business.html">Business overview</a><details class="drawer-option"><summary>Grow your event</summary><div class="drawer-links"><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="pricing.html">Pricing</a></div></details><details class="drawer-option"><summary>Sponsors &amp; shops</summary><div class="drawer-links"><a href="sponsors.html">Sponsors</a><a href="shops.html">Shops</a></div></details></div>
-    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="signup.html">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
+    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="join.html" class="btn btn-accent">Join the waitlist</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -104,6 +104,7 @@
 
   <div class="cta-box">
     <div id="profGate" style="margin-bottom:16px;color:var(--muted);font-weight:700">Checking sign-in…</div>
+    <p style="margin:-6px 0 16px"><button type="button" id="pfSignOut" class="btn btn-line" style="min-height:40px;padding:6px 14px;font-size:14px" onclick="window.RM&&RM.signOut()">Sign out</button></p>
     <form id="profForm" class="waitlist" onsubmit="saveProfile(event)" style="display:none">
       <div class="field"><label for="pfName">Your name</label><input type="text" id="pfName" placeholder="Your name" required></div>
       <div class="field"><label for="pfPhoto">Photo</label><input type="file" id="pfPhoto" accept="image/*"></div>
@@ -113,6 +114,7 @@
       <div class="field"><label for="pfCity">City</label><input type="text" id="pfCity" placeholder="Harda / Indore / Bhopal"></div>
       <div class="field"><label for="pfRole">I am a</label><select id="pfRole"><option value="creator">Creator — I earn from events</option><option value="organiser">Organiser — I run events</option><option value="prefer-not-to-say">Prefer not to say</option></select></div>
       <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:6px 0 16px"><input type="checkbox" id="pfMeet" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>Mela Meet opt-in (18+ only) — show my profile to other opted-in creators. Off by default; my Instagram ID is revealed only after a mutual like.</span></label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:700;color:var(--muted);font-size:14px;margin:0 0 16px"><input type="checkbox" id="pfDpdp" style="width:20px;height:20px;accent-color:var(--orange);margin-top:2px"> <span>Event updates &amp; service improvement (optional, DPDP consent) — untick anytime to withdraw.</span></label>
       <button type="submit" class="btn btn-accent" id="pfSave">Save my profile</button>
     </form>
     <div id="profError" role="alert" style="display:none;margin-top:18px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
@@ -148,6 +150,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/js/account.js?v=20261201a"></script>
 <script>
 /* CARNIVAL layer — confetti, ticket stamp, scroll reveal (visual only) */
 var carnivalReduced=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -214,7 +217,9 @@ function getAuth2(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
 }
-var pauth=getAuth2();
+/* Auth is owned by assets/js/account.js: signed out → /auth.html?next=profile.html,
+   incomplete profile → welcome.html. This shim keeps the code below unchanged. */
+var pauth=window.RM?{onAuthStateChanged:function(cb){ RM.requireLogin().then(function(){ RM.onUser(cb); }); }}:getAuth2();
 function loadProfile(){
   var gate=document.getElementById('profGate'), form=document.getElementById('profForm');
   if(!pauth){ gate.textContent='Sign-in could not load. Please refresh and try again.'; return; }
@@ -234,6 +239,7 @@ function loadProfile(){
       if(v.role) document.getElementById('pfRole').value=v.role;
       else { try{ var r=localStorage.getItem('reelmelaRole'); if(r) document.getElementById('pfRole').value=r; }catch(e){} }
       if(v.meetOptIn) document.getElementById('pfMeet').checked=true;
+      document.getElementById('pfDpdp').checked=v.dpdp===true;
       if(v.photoUrl){ profPhotoUrl=v.photoUrl; var im=document.getElementById('pfPreview'); im.src=v.photoUrl; im.style.display='block'; }
       form.style.display='block'; gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Your profile is ready to edit.';
     }).catch(function(){ form.style.display='block'; gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Profile details could not load; you can still update them.'; });
@@ -273,7 +279,7 @@ function saveProfile(e){
   var btn=document.getElementById('pfSave'); btn.disabled=true; btn.textContent='Saving…';
   db.collection('profiles').doc(profUser.uid).set({
     uid:profUser.uid, name:name, photoUrl:profPhotoUrl, instagramId:insta, city:city, role:role,
-    meetOptIn:document.getElementById('pfMeet').checked, updatedAt:new Date().toISOString()
+    meetOptIn:document.getElementById('pfMeet').checked, dpdp:document.getElementById('pfDpdp').checked, dpdpChangedAt:new Date().toISOString(), updatedAt:new Date().toISOString()
   },{merge:true}).then(function(){
     btn.disabled=false; btn.textContent='Save my profile';
     pOk('Profile saved! Your Instagram ID stays hidden until a Mela Meet match.');
@@ -349,7 +355,7 @@ loadProfile();
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261130z" defer></script>
+<script src="/assets/js/site.js?v=20261201a" defer></script>
 
 </body>
 </html>

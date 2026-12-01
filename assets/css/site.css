@@ -548,7 +548,6 @@ header.hero .sky-strip,header.hero .sky,header.hero .mela-sign,header.hero .ball
 /* CARNIVAL NOIR — ticket punch stamp (Phase 1, 30 Nov 2026) */
 .event{position:relative}
 .ticket-stamp{position:absolute;top:14px;right:14px;transform:rotate(8deg);border:2.5px solid var(--gold);color:var(--gold);background:rgba(21,10,38,.88);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.12em;padding:6px 10px;border-radius:8px;pointer-events:none;z-index:2}
-=======
 /* ==========================================================================
    SIGNED-IN SHELL (2026-11-30) — <html> gets rm-in / rm-out / rm-pending from a
    tiny inline script in <head> (localStorage 'rm_auth'), and site.js confirms it
@@ -559,7 +558,7 @@ header.hero .sky-strip,header.hero .sky,header.hero .mela-sign,header.hero .ball
 .rm-in .rm-guest,
 .rm-in .nav-signin,
 .rm-in .drawer-cta,
-.rm-in .drawer-group a[href="signup.html"],
+.rm-in .drawer-group a[href^="auth.html"],
 .rm-in .drawer-group a[href="auth.html"],
 .rm-in .drawer-group a[href="join.html"],
 .rm-in .primary-nav:not(.member-nav){display:none!important}
@@ -642,3 +641,7 @@ html:not(.rm-in) .rm-member{display:none!important}
 .foot-more{grid-column:1/-1;margin-top:6px!important}
 .rm-in .foot-top:not(.open) .foot-cols{display:none}
 .rm-in .foot-top.open .foot-more:after{transform:rotate(45deg)}
+/* Auth v2 (Dec 2026): signed-in home keeps the greeting readable on phones */
+@media(max-width:760px){.rm-in header.hero .wheel{display:none}}
+.rm-in .home-me{z-index:5}
+.rm-in .home-me .me-cards{position:relative;z-index:6}.rm-in .home-me .me-card{background:#1B1024}
