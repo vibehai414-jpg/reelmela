@@ -45,6 +45,39 @@
     }
     var sw = document.querySelector('.rm-mode-switch');
     if (sw) sw.textContent = (m === 'organiser' ? '⇄ Switch to Creator' : '⇄ Switch to Organizer');
+    /* Organizer mode: the Upload CTA becomes "Your events" (organisers manage
+       events, they don't upload clips). Creator mode: back to "Upload a clip". */
+    var cta = document.querySelector('.topnav-actions .nav-cta');
+    if (cta) {
+      if (m === 'organiser') { cta.textContent = 'Your events'; cta.setAttribute('href', 'organisers.html'); }
+      else { cta.textContent = 'Upload a clip'; cta.setAttribute('href', 'upload.html'); }
+    }
+    var up = document.querySelector('.appbar a.upload-tab');
+    if (up) {
+      var upIc = up.querySelector('.ic'), upLb = up.querySelector('.lbl');
+      if (m === 'organiser') {
+        up.setAttribute('href', 'organisers.html'); up.setAttribute('data-tab', 'organisers.html');
+        if (upIc) upIc.textContent = '🎪';
+        if (upLb) upLb.textContent = 'Your events';
+        up.classList.toggle('active', page === 'organisers.html');
+      } else {
+        up.setAttribute('href', 'upload.html'); up.setAttribute('data-tab', 'upload.html');
+        if (upIc) upIc.textContent = '+';
+        if (upLb) upLb.textContent = 'Upload';
+        up.classList.toggle('active', page === 'upload.html');
+      }
+    }
+    /* Small mode badge next to the logo — always shows which mode is on. */
+    var badge = document.querySelector('.rm-mode-badge');
+    if (!badge) {
+      var logo = document.querySelector('.topnav-left .logo');
+      if (logo) {
+        badge = document.createElement('span');
+        badge.className = 'rm-mode-badge';
+        logo.insertAdjacentElement('afterend', badge);
+      }
+    }
+    if (badge) badge.textContent = rmModeLabel(m) + ' mode';
   }
   function rmSetMode(m, opts) {
     opts = opts || {};

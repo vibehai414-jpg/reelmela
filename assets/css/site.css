@@ -648,6 +648,7 @@ html:not(.rm-in) .rm-member{display:none!important}
 
 /* CREATOR / ORGANIZER MODE (site.js) — mode toast, mode tab, profile menu switch */
 .rm-mode-toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,16px);z-index:200;background:#2A1749;color:#FFF3D6;border:1px solid rgba(255,182,46,.6);border-radius:999px;padding:10px 16px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);text-align:center}
+.rm-mode-badge{font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--gold);border:1px solid rgba(255,182,46,.45);background:rgba(255,182,46,.08);border-radius:999px;padding:3px 9px;white-space:nowrap;line-height:1.4}
 .rm-mode-toast.show{opacity:1;transform:translate(-50%,0)}
 .appbar a[data-tab="creators.html"],.appbar a[data-tab="organisers.html"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .appbar a[data-tab="organisers.html"] .ic{color:var(--gold)}
