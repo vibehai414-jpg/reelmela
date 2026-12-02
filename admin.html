@@ -411,7 +411,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
     <div class="panel" data-panel="users" hidden>
       <div class="phead"><div><h2>Users <span class="hi">· यूज़र</span></h2><p class="muted sum" data-sum="users"></p></div><button class="btn btn-line btn-sm" data-refresh="users" type="button">Refresh</button></div>
       <div class="err" data-err="users" hidden></div>
-      <div class="toolbar"><input type="search" id="userSearch" class="inp" placeholder="Search name, email, phone, Instagram, city…" aria-label="Search users" autocomplete="off"><select id="userRole" class="inp" aria-label="Filter users"><option value="all">Everyone</option><option value="creator">Creators</option><option value="organiser">Organisers</option><option value="prefer-not-to-say">Prefer not to say</option><option value="incomplete">Profile incomplete</option><option value="blocked">Blocked</option></select></div>
+      <div class="toolbar"><input type="search" id="userSearch" class="inp" placeholder="Search name, email, phone, Instagram, city…" aria-label="Search users" autocomplete="off"><select id="userRole" class="inp" aria-label="Filter users"><option value="all">Everyone</option><option value="creator">Creators</option><option value="organiser">Organisers</option><option value="pro">PRO members</option><option value="prefer-not-to-say">Prefer not to say</option><option value="incomplete">Profile incomplete</option><option value="blocked">Blocked</option></select></div>
       <div data-list="users"></div>
     </div>
 
@@ -822,22 +822,25 @@ LOADERS.reports = function () {
 /* Admin block uses its own field 'adminBlocked' — the existing 'blocked' field
    is each user's personal Mela Meet block list (array of names). */
 function userLine(d) { return [d.name, d.email, d.phone, d.instagramId, d.city, d.uid].join(' ').toLowerCase(); }
+function isProUser(d) { return d && d.pro === true; }
 function renderUsers() {
   var arr = DATA.profiles || [], q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
   var rf = (document.getElementById('userRole') || {}).value || 'all';
   var items = arr.filter(function (x) {
     if (q && userLine(x.d).indexOf(q) < 0) return false;
     if (rf === 'blocked') return x.d.adminBlocked === true;
+    if (rf === 'pro') return isProUser(x.d);
     if (rf === 'incomplete') return !(x.d.name && x.d.role && x.d.age18 === true);
     return rf === 'all' || x.d.role === rf;
   });
   listEl('users').innerHTML = items.length ? items.map(function (item) {
-    var d = item.d, bl = d.adminBlocked === true;
-    return '<div class="item"><h3>' + esc(d.name || '(no name)') + (bl ? pill('Blocked', 'red') : '') + (d.role ? pill(d.role, '') : '') + (d.meetOptIn ? pill('Meet', 'gold') : '') + (d.age18 === true ? pill('18+', 'green') : pill('incomplete', 'pink')) + '</h3>'
+    var d = item.d, bl = d.adminBlocked === true, pro = isProUser(d);
+    return '<div class="item"><h3>' + esc(d.name || '(no name)') + (bl ? pill('Blocked', 'red') : '') + (pro ? pill('PRO', 'gold') : '') + (d.role ? pill(d.role, '') : '') + (d.meetOptIn ? pill('Meet', 'gold') : '') + (d.age18 === true ? pill('18+', 'green') : pill('incomplete', 'pink')) + '</h3>'
       + '<p class="meta">' + esc(d.email || '') + (d.email && d.phone ? ' · ' : '') + esc(d.phone || '') + (!d.email && !d.phone ? 'No email or phone saved' : '') + '</p>'
       + '<p class="meta">Sign-in: ' + esc(d.authProvider || '—') + ' · Instagram: ' + (d.instagramId ? '@' + esc(String(d.instagramId).replace(/^@/, '')) : '—') + (d.city ? ' · ' + esc(d.city) : '') + '</p>'
       + '<p class="meta">Joined ' + esc(fmtTime(d.createdAt || d.updatedAt)) + ' · <span class="mono" style="font-size:11.5px">' + esc(item.id) + '</span></p>'
       + '<div class="acts">' + (bl ? btn('Unblock', 'unblock', 'profiles', item.id, 'btn-ok') : btn('Block', 'block', 'profiles', item.id, 'btn-bad'))
+      + btn(pro ? 'Remove PRO' : 'Make PRO', 'proToggle', 'profiles', item.id, pro ? 'btn-bad' : 'btn-ok')
       + btn('Message', 'msgUser', 'profiles', item.id, 'btn-line') + '</div>' + itemMsg(item.id) + '</div>';
   }).join('') : '<p class="empty">' + (arr.length ? 'No users match' + (q ? ' “' + esc(q) + '”' : ' this filter') + '. Try clearing the search.' : 'No user profiles yet. They appear here after people sign up.') + '</p>';
 }
@@ -850,12 +853,28 @@ function fillMsgTo() {
   sel.innerHTML = opts;
   if (cur && sel.querySelector('option[value="' + (window.CSS && CSS.escape ? CSS.escape(cur) : cur) + '"]')) sel.value = cur;
 }
+var meetOptInBackfill = false;
 LOADERS.users = function () {
   loading('users');
   return fetchCol('profiles').then(function (arr) {
     var bl = arr.filter(function (x) { return x.d.adminBlocked === true; }).length;
     setBadge('users', 0, arr.length);
     setSum('users', arr.length + ' users · ' + bl + ' blocked');
+    // One-time per admin session: create the count-only meetOptIns docs for people
+    // who opted in before that collection existed. No PII is copied.
+    if (!meetOptInBackfill) {
+      meetOptInBackfill = true;
+      var opted = arr.filter(function (x) { return x.d.meetOptIn === true; });
+      var writes = [];
+      for (var i = 0; i < opted.length; i += 400) {
+        var batch = db.batch();
+        opted.slice(i, i + 400).forEach(function (x) {
+          batch.set(db.collection('meetOptIns').doc(x.id), { uid: x.id, createdAt: nowIso() }, { merge: true });
+        });
+        writes.push(batch.commit());
+      }
+      if (writes.length) Promise.all(writes).catch(function () { meetOptInBackfill = false; });
+    }
     renderUsers(); fillMsgTo(); if (DATA.messages) renderMessages();
   }, function () { listEl('users').innerHTML = ''; setBadge('users', 0, null); setSum('users', ''); });
 };
@@ -1038,6 +1057,10 @@ document.addEventListener('click', function (e) {
     setBlocked(b, id, true);
   } else if (act === 'unblock') {
     setBlocked(b, id, false);
+  } else if (act === 'proToggle') {
+    var pu = find('profiles', id), on = !(pu && isProUser(pu.d));
+    if (!confirmed(b, (on ? 'Give PRO to ' : 'Remove PRO from ') + (pu ? (pu.d.name || id) : id) + '?', on ? 'They get Mela Meet (3 likes a day, in-app chat after a match) and the PRO badge. Payment is collected outside this dashboard.' : 'They keep their profile and earnings, but lose Mela Meet access and the PRO badge.', on ? 'Make PRO' : 'Remove PRO')) return;
+    run(b, c, id, ref.update({ pro: on, proSince: on ? nowIso() : null, proUntil: null, proSource: 'admin' }), on ? 'give PRO' : 'remove PRO');
   } else if (act === 'msgUser') {
     selectTab('messages');
     fillMsgTo();

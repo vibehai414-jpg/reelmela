@@ -14,7 +14,7 @@ for (const file of files) {
   html = html.replace(/href="mela-meet\.html">Meet<\/a>/g, 'href="mela-meet.html">Mela Meet</a>');
 
   // 2. Contact email
-  html = html.replace(/vibehai414@gmail\.com/g, 'admin.reelmela.overc.in');
+  html = html.replace(/vibehai414@gmail\.com/g, 'admin@reelmela.overc.in');
 
   // 3. Any remaining reelmela.in canonical/og/jsonld → reelmela.overc.in
   html = html.replace(/https:\/\/reelmela\.in/g, 'https://reelmela.overc.in');

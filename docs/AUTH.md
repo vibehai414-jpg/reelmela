@@ -66,7 +66,7 @@ can write from the app, and they also stop users setting `role: 'admin'` on thei
 | API | What it does |
 |---|---|
 | `RM.onUser(cb)` | Subscribes to the one `onAuthStateChanged` listener. Calls back right away if the state is known. |
-| `RM.requireLogin({profile})` | For private pages (upload, wallet, profile, meet). Signed out → `/auth.html?next=here`. Unverified email → auth verify step. Profile incomplete → `/welcome.html?next=here`. Resolves with the user. |
+| `RM.requireLogin({profile})` | For private pages (upload, wallet, profile, mela-meet). Signed out → `/auth.html?next=here`. Unverified email → auth verify step. Profile incomplete → `/welcome.html?next=here`. Resolves with the user. |
 | `RM.signOut(to)` | Clears the hint and signs out, then goes to `to` (default `/index.html`). |
 | `RM.isAdmin(user)` | Verified email **and** (`admins/{uid}` exists **or** the transition email). This is the UI gate; the rules are the real check. |
 | `RM.safeNext`, `RM.authUrl`, `RM.nextFromUrl` | `?next=` helpers. |
@@ -87,7 +87,14 @@ termsAcceptedAt, profileComplete, profileCompletedAt`. Users can change `dpdp` l
 * `events_log`: anyone can **create** one small event of a known name, with a size and shape
   check and `ts == request.time`. Only the admin can **read**. **No updates or deletes**, the
   admin included. The catch-all admin rule now skips `events_log` and `admins`.
-* `profiles`: an owner can't add `admin`/`isAdmin`, or set `role: 'admin'`.
+* `profiles`: an owner can't add `admin`/`isAdmin`, set `role: 'admin'`, or set `pro`
+  (PRO is granted by the admin from **Admin → Users → Make PRO**).
+* `meetOptIns/{uid}`: count-only docs (`uid`, `createdAt`) so free accounts can see how many
+  creators opted in without reading any profile. No name, photo, city, Instagram or phone.
+* `meetLikes`: create requires a signed-in, unblocked **PRO** member and `liker == uid`.
+  The 3-likes-a-day limit is enforced in `mela-meet.html` (rules can't count cheaply).
+* `meetChats/{chatId}` + `messages`: only the two matched participants can read or write.
+  Chat is in-app only; no Instagram ID, phone or location is exposed before a match.
 * Money (`withdrawals`, `payoutPosts`, `ledger`): users can only *add* a request or a post.
   Status changes, updates and deletes are admin-only, and the ledger is admin-only end to end.
   This was already true; it is now documented in the file.
@@ -106,9 +113,12 @@ termsAcceptedAt, profileComplete, profileCompletedAt`. Users can change `dpdp` l
       once first so the uid exists.
 2. **Publish the rules**: Firebase console → **Firestore Database → Rules** → paste
    `firestore.rules` from this branch → **Publish**. With the CLI instead:
-   `firebase deploy --only firestore:rules --project reelmela-82217`.
-   Without this step the dashboard Insights stay empty, and the analytics writes are refused.
-   Nothing else breaks.
+   `firebase deploy --only firestore:rules --project reelmela-82217` (the repo now has
+   `firebase.json` + `.firebaserc`; run `npx firebase-tools login` once).
+   Without this step the dashboard Insights stay empty, Mela Meet / PRO writes are refused,
+   and the old rules (which let a profile owner set `pro`) stay live. Nothing else breaks.
+   After publishing, open **Admin → Users** once: the dashboard creates the count-only
+   `meetOptIns` docs for people who opted in before that collection existed.
 3. **Later**: once step 1 is done and you have checked that `/admin.html` still opens, delete the
    `|| request.auth.token.email == "agrawalgopal777@gmail.com"` line in `firestore.rules`, and the
    `FALLBACK_ADMIN_EMAIL` in `assets/js/account.js`, then publish again.

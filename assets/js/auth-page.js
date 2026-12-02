@@ -50,7 +50,7 @@
     'auth/popup-closed-by-user': 'The Google window was closed. Tap \u201cContinue with Google\u201d to try again.',
     'auth/cancelled-popup-request': 'The Google window was closed. Tap \u201cContinue with Google\u201d to try again.',
     'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site, or we\u2019ll open Google in this tab.',
-    'auth/user-disabled': 'This account has been switched off. Write to vibehai414@gmail.com for help.',
+    'auth/user-disabled': 'This account has been switched off. Write to admin@reelmela.overc.in for help.',
     'auth/unauthorized-domain': 'Sign-in isn\u2019t enabled for this web address yet. Please open reelmela.overc.in.',
     'auth/operation-not-allowed': 'This sign-in method isn\u2019t switched on yet. Please use \u201cContinue with Google\u201d for now.',
     'auth/requires-recent-login': 'For your safety, please sign in again and retry.',
