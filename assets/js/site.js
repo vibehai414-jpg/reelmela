@@ -240,14 +240,16 @@
     mn.setAttribute('aria-label', 'Main navigation');
     mn.innerHTML = '<a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="wallet.html">Wallet</a>' +
       '<details class="nav-more"><summary>More</summary><div class="nav-more-menu">' +
-      '<h3>Creators</h3><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="leaderboard.html">Leaderboard</a><a href="aftermovie.html">Aftermovie</a><a href="mela-meet.html">Mela Meet</a><a href="pro.html">PRO</a>' +
+      '<h3>Creators</h3><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="leaderboard.html">Leaderboard</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a>' +
       '<h3>Business</h3><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="pricing.html">Pricing</a>' +
       '<h3>Cities</h3><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details>';
     guestNav.insertAdjacentElement('afterend', mn);
     mn.querySelectorAll('a').forEach(function (a) { if ((a.getAttribute('href') || '').toLowerCase() === page) a.setAttribute('aria-current', 'page'); });
   }
 
-  /* Drawer: greeting + App group up top, everything else folded under "More", sign out */
+  /* Drawer: greeting up top, ALL groups stay visible, sign out at the bottom.
+     (No "More" fold — it buried the Creator and Business groups, so the
+     Business section and the hire form were hard to find.) */
   if (drawer) {
     var panel = drawer.querySelector('.drawer-panel');
     var groups = panel ? panel.querySelectorAll(':scope > .drawer-group') : [];
@@ -256,12 +258,6 @@
       hi.href = 'profile.html'; hi.className = 'drawer-me rm-member';
       hi.innerHTML = '<span class="av"></span><span><b></b><small>Your profile &amp; messages</small></span>';
       groups[0].insertAdjacentElement('beforebegin', hi);
-      var fold = document.createElement('div');
-      fold.className = 'rm-fold drawer-fold';
-      fold.innerHTML = '<button type="button" class="rm-fold-btn" aria-expanded="false">More — creators, business, cities</button><div class="rm-fold-body"></div>';
-      var body = fold.querySelector('.rm-fold-body');
-      groups[0].insertAdjacentElement('afterend', fold);
-      for (var gi = 1; gi < groups.length - 1; gi++) body.appendChild(groups[gi]);
       var acct = groups[groups.length - 1];
       var so = document.createElement('button');
       so.type = 'button'; so.className = 'drawer-signout rm-member'; so.textContent = 'Sign out';
