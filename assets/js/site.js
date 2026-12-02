@@ -3,6 +3,80 @@
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (page.indexOf('.') === -1) page = page ? page + '.html' : 'index.html';
 
+  /* CREATOR / ORGANIZER MODE — one switch, two experiences.
+     Mode lives in localStorage 'reelmelaMode' ('creator' | 'organiser').
+     Default: the saved profile role ('reelmelaRole'), else 'creator'.
+     The bottom-right tab (5th appbar tab) follows the mode: Creator → creators.html,
+     Organizer → organisers.html. Long-press the tab to switch; the profile menu
+     (avatar menu) has an explicit Switch action. Switching goes to the mode home. */
+  var MODE_KEY = 'reelmelaMode';
+  function rmLs(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function rmLsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function rmMode() {
+    var m = rmLs(MODE_KEY);
+    if (m === 'creator' || m === 'organiser') return m;
+    return rmLs('reelmelaRole') === 'organiser' ? 'organiser' : 'creator';
+  }
+  function rmModeHome(m) { return m === 'organiser' ? 'organisers.html' : 'creators.html'; }
+  function rmModeLabel(m) { return m === 'organiser' ? 'Organizer' : 'Creator'; }
+  function rmModeIcon(m) { return m === 'organiser' ? '🎪' : '✳'; }
+  function rmToast(msg) {
+    var t = document.getElementById('rmModeToast');
+    if (!t) { t = document.createElement('div'); t.id = 'rmModeToast'; t.className = 'rm-mode-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function rmApplyMode(m) {
+    var de = document.documentElement;
+    de.classList.remove('rm-mode-creator', 'rm-mode-organiser');
+    de.classList.add('rm-mode-' + m);
+    var tab = document.querySelector('.appbar a[data-tab="creators.html"], .appbar a[data-tab="organisers.html"]');
+    if (tab) {
+      var home = rmModeHome(m);
+      tab.setAttribute('href', home);
+      tab.setAttribute('data-tab', home);
+      var ic = tab.querySelector('.ic'); if (ic) ic.textContent = rmModeIcon(m);
+      var lb = tab.querySelector('.lbl'); if (lb) lb.textContent = rmModeLabel(m);
+      var other = rmModeLabel(m === 'organiser' ? 'creator' : 'organiser');
+      tab.setAttribute('aria-label', rmModeLabel(m) + ' mode — long-press to switch to ' + other + ' mode');
+      tab.title = 'Long-press to switch to ' + other + ' mode';
+      tab.classList.toggle('active', home === page);
+      if (home === page) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    }
+    var sw = document.querySelector('.rm-mode-switch');
+    if (sw) sw.textContent = (m === 'organiser' ? '⇄ Switch to Creator' : '⇄ Switch to Organizer');
+  }
+  function rmSetMode(m, opts) {
+    opts = opts || {};
+    if (m !== 'creator' && m !== 'organiser') return;
+    var prev = rmMode();
+    if (prev === m) { rmApplyMode(m); return; }
+    rmLsSet(MODE_KEY, m);
+    rmApplyMode(m);
+    rmToast('Switched to ' + rmModeLabel(m) + ' mode');
+    if (window.track) track('mode_switch', { mode: m, via: opts.via || 'tab' });
+    var home = rmModeHome(m);
+    if (page !== home) location.href = home;
+  }
+  rmApplyMode(rmMode());
+  /* Long-press the bottom-right mode tab to switch (a normal tap still navigates). */
+  (function () {
+    var tab = document.querySelector('.appbar a[data-tab="creators.html"], .appbar a[data-tab="organisers.html"]');
+    if (!tab) return;
+    var timer = null, pressed = false;
+    function start() { pressed = false; timer = setTimeout(function () { pressed = true; rmSetMode(rmMode() === 'organiser' ? 'creator' : 'organiser', { via: 'longpress' }); }, 600); }
+    function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
+    tab.addEventListener('pointerdown', start);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { tab.addEventListener(ev, cancel); });
+    tab.addEventListener('contextmenu', function (e) { if (pressed) e.preventDefault(); });
+    tab.addEventListener('click', function (e) { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
+  })();
+  /* One-time hint so the long-press switch is discoverable. */
+  if (!rmLs('reelmelaModeHint')) {
+    rmLsSet('reelmelaModeHint', '1');
+    setTimeout(function () { rmToast('Tip: long-press the ' + rmModeLabel(rmMode()) + ' tab (bottom-right) to switch to ' + rmModeLabel(rmMode() === 'organiser' ? 'creator' : 'organiser') + ' mode'); }, 1400);
+  }
+
   /* Active link in header, drawer, footer and bottom bar */
   document.querySelectorAll('.primary-nav a, .drawer-group a, .foot-col a').forEach(function (a) {
     if ((a.getAttribute('href') || '').toLowerCase() === page) a.setAttribute('aria-current', 'page');
@@ -143,9 +217,13 @@
       '<a href="profile.html" role="menuitem"><span aria-hidden="true">&#128100;</span> My profile</a>' +
       '<a href="wallet.html" role="menuitem"><span aria-hidden="true">&#128176;</span> My wallet</a>' +
       '<a href="profile.html#inbox" role="menuitem"><span aria-hidden="true">&#128233;</span> Messages</a>' +
+      '<button type="button" class="rm-mode-switch" role="menuitem">⇄ Switch to Organizer</button>' +
       '<button type="button" class="rm-signout" role="menuitem"><span aria-hidden="true">&#8617;</span> Sign out</button></div>';
     actions.appendChild(meEl);
     meEl.querySelector('.rm-signout').addEventListener('click', signOut);
+    var modeBtn = meEl.querySelector('.rm-mode-switch');
+    if (modeBtn) modeBtn.addEventListener('click', function () { rmSetMode(rmMode() === 'organiser' ? 'creator' : 'organiser', { via: 'menu' }); });
+    rmApplyMode(rmMode());
     document.addEventListener('click', function (e) {
       document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
     });
