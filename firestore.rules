@@ -160,15 +160,23 @@ service cloud.firestore {
     // Signed-in users may count them; only the owner can create/remove their own.
     match /meetOptIns/{uid} {
       allow read: if signedIn();
-      allow create, delete: if isOwner(uid);
-      allow update: if false;
+      // Idempotent opt-in: the page uses set(..., {merge:true}), so allow the owner
+      // to re-save the same two count-only fields. No PII can be added here.
+      allow create, update: if isOwner(uid)
+        && data().keys().hasOnly(['uid', 'createdAt'])
+        && data().uid == uid
+        && str(data().createdAt, 40);
+      allow delete: if isOwner(uid);
     }
 
     // ---------- meetLikes (mela-meet.html) ----------
     match /meetLikes/{id} {
       // PRO only, and never while the admin block is active. The 3-per-day limit is
       // enforced in the page; rules enforce the PRO gate and ownership.
-      allow create: if notBlocked() && isPro() && data().liker == request.auth.uid;
+      allow create: if notBlocked() && isPro()
+        && data().liker == request.auth.uid
+        && str(data().liked, 128)
+        && str(data().day, 10);
       allow read: if signedIn()
         && (resource.data.liker == request.auth.uid || resource.data.liked == request.auth.uid);
       allow update, delete: if isAdmin();
@@ -176,7 +184,8 @@ service cloud.firestore {
 
     // ---------- meetChats (mela-meet.html) ----------
     // One doc per matched pair: { participants: [uidA, uidB], names, createdAt, lastAt, lastText }.
-    // Chat is in-app only, and only the two participants can read or write it.
+    // The page only opens chat after a mutual like; the rules enforce that only the
+    // two participants can read or write it (the match check itself is page-level).
     match /meetChats/{chatId} {
       allow get, list: if signedIn() && request.auth.uid in resource.data.participants;
       allow create: if signedIn()
