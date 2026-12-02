@@ -70,6 +70,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
 <link rel="stylesheet" href="/assets/css/site.css?v=20261202b">
+<style>
+/* Creator-type pills — same look as the toggle-row buttons, multi-select */
+#hireTypes button{border:1px solid var(--line);background:#150A26;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;min-height:38px;font-family:"Baloo 2";font-size:13.5px;transition:.15s}
+#hireTypes button.active{background:var(--gold);color:#33124D;border-color:var(--gold)}
+</style>
 </head>
 <body>
 <h1 class="sr-h1">ReelMela for Businesses</h1>
@@ -158,6 +163,32 @@
         <button type="button" id="grpSmall" class="active" onclick="pickGroup('small')">✦ Rising creators</button>
         <button type="button" id="grpBoth" onclick="pickGroup('both')">Both groups</button>
       </div>
+      <div style="margin-top:16px">
+        <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">HOW WILL CREATORS WORK?</div>
+        <div class="toggle-row" style="margin-top:10px" role="group" aria-label="Work mode">
+          <button type="button" id="modeOnsite" class="active" onclick="pickMode('onsite')">📍 Onsite</button>
+          <button type="button" id="modeRemote" onclick="pickMode('remote')">🏠 Remote</button>
+        </div>
+        <p id="modeHint" style="color:var(--muted);font-size:13px;margin-top:8px">Onsite: creators come to your shop or event, film there and post.</p>
+      </div>
+      <div style="margin-top:16px">
+        <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">WHAT TYPE OF CREATORS DO YOU NEED? <span style="color:var(--muted);font-weight:400;letter-spacing:0">(pick as many as you like — none means any type)</span></div>
+        <div id="hireTypes" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+          <button type="button" data-type="Vlog" onclick="toggleType(this)">Vlog</button>
+          <button type="button" data-type="Foodie" onclick="toggleType(this)">Foodie</button>
+          <button type="button" data-type="Travel" onclick="toggleType(this)">Travel</button>
+          <button type="button" data-type="Fashion" onclick="toggleType(this)">Fashion</button>
+          <button type="button" data-type="Tech" onclick="toggleType(this)">Tech</button>
+          <button type="button" data-type="Fitness" onclick="toggleType(this)">Fitness</button>
+          <button type="button" data-type="Comedy" onclick="toggleType(this)">Comedy</button>
+          <button type="button" data-type="Music" onclick="toggleType(this)">Music</button>
+          <button type="button" data-type="Dance" onclick="toggleType(this)">Dance</button>
+          <button type="button" data-type="Lifestyle" onclick="toggleType(this)">Lifestyle</button>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px;margin-top:16px">
+        <div class="field" style="margin:0"><label for="hireCat">What kind of promotion?</label><select id="hireCat"><option>Promote from home</option><option>Event coverage</option><option>Shop visit</option><option>Product review</option><option>Pre-event hype</option><option>Brand shoot</option></select></div>
+      </div>
       <div style="display:grid;gap:12px;margin-top:16px">
         <div class="field" style="margin:0"><label for="hireBudget">Your budget (₹)</label><input type="number" id="hireBudget" min="1000" step="500" value="5000" inputmode="numeric"></div>
         <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. Harda College Fest or Sharma Sweets, Harda"></div>
@@ -199,6 +230,21 @@
 <script>
 /* Creator-group picker — mailto only, nothing is saved */
 var hireGroup='small';
+var hireMode='onsite';
+var hireModes={
+  onsite:'Onsite: creators come to your shop or event, film there and post.',
+  remote:'Remote: creators promote from their own place — no visit needed, reels made from your photos, products or brief.'
+};
+function pickMode(m){
+  hireMode=m;
+  ['onsite','remote'].forEach(function(k){ var b=document.getElementById('mode'+k.charAt(0).toUpperCase()+k.slice(1)); b.classList.toggle('active', k===m); b.setAttribute('aria-pressed',String(k===m)); });
+  document.getElementById('modeHint').textContent=hireModes[m];
+}
+function toggleType(btn){ btn.classList.toggle('active'); btn.setAttribute('aria-pressed', String(btn.classList.contains('active'))); }
+function hireTypes(){
+  var out=[]; document.querySelectorAll('#hireTypes button.active').forEach(function(b){ out.push(b.getAttribute('data-type')); });
+  return out.length ? out.join(', ') : 'Any type';
+}
 var hireHints={
   big:'Big reach: fewer creators, premium per creator — ₹5,000 hires about 3–5 star creators for one big splash.',
   small:'Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.',
@@ -211,9 +257,11 @@ function pickGroup(g){
 }
 function sendHire(){
   var labels={big:'Big reach (star creators)',small:'Rising creators (small/no reach)',both:'Both groups'};
+  var modes={onsite:'Onsite',remote:'Remote'};
   var budget=document.getElementById('hireBudget').value||'';
   var place=document.getElementById('hirePlace').value||'';
-  var body='Hi ReelMela,\n\nI want to hire creators for: '+(place||'(not filled in)')+'\nCreator group: '+labels[hireGroup]+'\nBudget: Rs '+budget+'\n\nPlease tell me the creators available and the next step.\n';
+  var cat=document.getElementById('hireCat').value||'';
+  var body='Hi ReelMela,\n\nI want to hire creators for: '+(place||'(not filled in)')+'\nCreator group: '+labels[hireGroup]+'\nWork mode: '+modes[hireMode]+'\nCreator type: '+hireTypes()+'\nCategory: '+cat+'\nBudget: Rs '+budget+'\n\nPlease tell me the creators available and the next step.\n';
   if(window.track) track('organiser_lead',{via:'hire_form'});
   window.location.href='mailto:vibehai414@gmail.com?subject='+encodeURIComponent('Hire creators — '+labels[hireGroup])+'&body='+encodeURIComponent(body);
   return false;
