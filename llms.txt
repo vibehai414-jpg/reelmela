@@ -1,35 +1,35 @@
 # ReelMela
 
-> ReelMela is where you earn money by attending events. Attendees at a college fest or local event in Harda, Indore or Bhopal upload 15–30 second clips to that event; ReelMela turns them into one collab reel and one free aftermovie. Creators earn from verified views on the one video they post on their own account — each event has a prize pool, split by verified views, capped at 30% per creator, with a ₹100 minimum payout. PRO is ₹199 per month; Organizer Growth is ₹4,999 per event; Sponsor is ₹3,000–₹10,000.
+> ReelMela is where you earn money by attending events. Attendees at a college fest or local event in Harda, Indore or Bhopal upload 15–30 second clips to that event; ReelMela turns them into one collab reel and one free aftermovie. Creators earn from verified views on the one video they post on their own account — a ₹10,000 prize pool per event, split by verified views, capped at ₹3,000 per creator, with a ₹100 minimum payout. PRO is ₹99 per event or ₹199 per month; Organizer Growth is ₹4,999 per event; Sponsor is ₹3,000–₹10,000.
 
 ## Pages
 
 - [Home](https://reelmela.overc.in/): Earn money by attending events — one event, one collab reel, one free aftermovie.
 - [Events](https://reelmela.overc.in/events.html): Live and upcoming college fest reels in Harda, Indore and Bhopal, including Harda College Fest.
 - [How it works](https://reelmela.overc.in/how-it-works.html): Scan the QR, film 15–30 seconds, ReelMela makes the collab reel and free aftermovie, and your own video earns from verified views.
-- [Earn](https://reelmela.overc.in/earn.html): How the event pool is split by verified views, with an earnings calculator, the 30% cap and the ₹100 minimum.
-- [Become a Creator](https://reelmela.overc.in/creators.html): Join ReelMela as a creator — star creators (big reach) and rising creators (local & new), a prize pool per event split by verified views, 30% cap, ₹100 minimum. Signup form: name, Instagram ID, WhatsApp, city, group, content type, followers, UPI ID (optional), PRO interest.
+- [Earn](https://reelmela.overc.in/earn.html): How the ₹10,000 pool is split by verified views, with an earnings calculator and the ₹3,000 cap and ₹100 minimum.
+- [Become a Creator](https://reelmela.overc.in/creators.html): Join ReelMela as a creator — star creators (big reach) and rising creators (local & new), ₹10,000 pool per event split by verified views, ₹3,000 cap, ₹100 minimum. Signup form: name, Instagram ID, WhatsApp, city, group, content type, followers, UPI ID (optional), PRO interest.
 - [Aftermovie](https://reelmela.overc.in/aftermovie.html): The free aftermovie for Harda College Fest, made from attendee clips. It pays ₹0 — payout is only on the creator's own video.
 - [Upload](https://reelmela.overc.in/upload.html): Upload a 15–30 second clip for Harda College Fest (MP4, MOV or WEBM, up to 100 MB).
 - [Reels feed](https://reelmela.overc.in/feed.html): The vertical feed of clips from every event, with likes, comments and an Earn badge.
 - [Hindi Studio](https://reelmela.overc.in/hindi-studio.html): Hindi versions and short Hindi clips from event reels — dubbed voice, Hindi subtitles, WhatsApp Status cuts.
-- [Pricing](https://reelmela.overc.in/pricing.html): PRO ₹199 per month; Organizer Free / ₹4,999 / ₹19,999 per event; Sponsor ₹3,000–₹10,000; Pilot ask ₹50,000 / 3 events.
+- [Pricing](https://reelmela.overc.in/pricing.html): PRO ₹99 per event or ₹199 per month; Organizer Growth ₹4,999 per event; Premium ₹19,999 per event; Sponsor ₹3,000–₹10,000.
 - [For Business](https://reelmela.overc.in/business.html): Hire local influencers in Harda, Indore or Bhopal in one go — one budget, paid by verified views.
-- [Event Coverage for Organisers](https://reelmela.overc.in/organisers.html): One collab reel + one free aftermovie for your event, QR clip collection at the gate. Organiser Free / ₹4,999 / ₹19,999 per event; pilot ₹50,000 / 3 events.
+- [Event Coverage for Organisers](https://reelmela.overc.in/organisers.html): One collab reel + one free aftermovie for your event, QR clip collection at the gate. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
 - [Promote Your Shop](https://reelmela.overc.in/shops.html): Flood your shop with local creators for one day — one budget, paid by verified views. Example: ₹5,000 for about 20 rising creators.
 - [Hire Local Influencers](https://reelmela.overc.in/hire-creators.html): Hire star creators or rising local creators in one go — one budget, no per-creator deals, paid by verified views.
 - [Sponsor Events](https://reelmela.overc.in/sponsors.html): Your brand inside the reel everyone watches — sponsor placements ₹3,000–₹10,000 per event.
-- [Harda](https://reelmela.overc.in/harda.html): Harda College Fest is live at Main Ground, Harda — join the waitlist and upload a clip.
-- [Indore](https://reelmela.overc.in/indore.html): Indore Garba Night opens soon — join the waitlist.
+- [Harda](https://reelmela.overc.in/harda.html): Harda College Fest is live at Main Ground, Harda — 128 clips, 42 creators, 1.2M views, ₹10,000 prize pool.
+- [Indore](https://reelmela.overc.in/indore.html): Indore Garba Night opens soon — 214 joined early, ₹15,000 prize pool.
 - [Bhopal](https://reelmela.overc.in/bhopal.html): Bhopal Music Fest is coming — two stages, local bands, lake-side crowd, ₹25,000 prize pool.
-- [Case Study: Harda College Fest](https://reelmela.overc.in/case-study-harda-college-fest.html): 500 phones, 500 solo reels, about 200 views each — how one fest became one collab reel.
+- [Case Study: Harda College Fest](https://reelmela.overc.in/case-study-harda-college-fest.html): 500 phones, 500 solo reels, about 200 views each — how one fest became one collab reel with 1.2M views.
 - [How to Promote an Event with Reels](https://reelmela.overc.in/how-to-promote-an-event-with-reels.html): QR at the gate, creators upload 15–30 sec clips, one collab reel and one free aftermovie.
 - [How to Hire Local Influencers on One Budget](https://reelmela.overc.in/how-to-hire-local-influencers-one-budget.html): One budget, star or rising creators, paid by verified views.
 - [How Much Does an Event Aftermovie Cost?](https://reelmela.overc.in/how-much-does-an-event-aftermovie-cost.html): The aftermovie itself is free — ₹0. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
-- [Join](https://reelmela.overc.in/join.html): Join the ReelMela Harda launch waitlist.
+- [Live events](https://reelmela.overc.in/events.html): Browse live events and join one — upload your 15–30 sec clips and earn from verified views.
 - [Welcome](https://reelmela.overc.in/welcome.html): After signing in — creators go to the creator signup, organisers go to event creation; no role yet shows both paths.
 - [Leaderboard](https://reelmela.overc.in/leaderboard.html): Top payout posts by verified views, live during the event.
 - [Wallet](https://reelmela.overc.in/wallet.html): Creator earnings and UPI withdrawal.
-- [Mela Meet](https://reelmela.overc.in/mela-meet.html): Opt-in, 18+ only — PRO required. Free accounts see counts only; PRO gets 3 likes/day and in-app chat after a mutual match. No Instagram ID, phone or location before a match.
-- [PRO](https://reelmela.overc.in/pro.html): ReelMela PRO — ₹199/month. Badge, first-15-seconds placement, HD no-watermark download, 1.5× earning boost (30% cap), unlimited events, Mela Meet 3 likes/day.
+- [Mela Meet](https://reelmela.overc.in/meet.html): Opt-in, 18+ only — your Instagram ID is revealed only after a mutual like.
+- [PRO](https://reelmela.overc.in/pro.html): ReelMela PRO — badge, first-15-seconds placement, HD download, 1.5× earning boost capped at ₹3,000.
 - [Terms, Privacy & Legal](https://reelmela.overc.in/legal.html): Terms of Use, Privacy Policy aligned with India's DPDP Act 2023, and Earnings & Payments.

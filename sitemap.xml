@@ -49,12 +49,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://reelmela.overc.in/join.html</loc>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://reelmela.overc.in/legal.html</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
@@ -115,8 +109,8 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://reelmela.overc.in/mela-meet.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <loc>https://reelmela.overc.in/meet.html</loc>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
