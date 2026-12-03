@@ -268,7 +268,7 @@
   /* ---------- Google ---------- */
   function google() {
     hush();
-    if (mode === 'signup' && $('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
+    if (mode === 'signup' && $('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 18 years or older to create an account.'); $('ageCheck').focus(); return; }
     flow = true;
     var gb = $('googleBtn'); busy(gb, true, 'Opening Google\u2026');
     if (mode === 'signup') track('signup_start', { method: 'google' });
@@ -318,7 +318,7 @@
     var ok = fieldErr('suName', name.length >= 2 ? '' : 'Please enter your name.');
     ok = fieldErr('suEmail', validEmail(em) ? '' : 'Please enter a valid email address.') && ok;
     ok = fieldErr('suPassword', pw.length >= 8 ? '' : 'Use at least 8 characters.') && ok;
-    if ($('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
+    if ($('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 18 years or older to create an account.'); $('ageCheck').focus(); return; }
     if (!ok) { focusFirst(document.querySelector('#signupForm [aria-invalid=true]')); return; }
     if (btn.disabled) return; /* no double taps */
     flow = true; busy(btn, true, 'Creating your account\u2026');
