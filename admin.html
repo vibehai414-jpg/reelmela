@@ -906,8 +906,8 @@ LOADERS.waitlist = function () {
   return fetchCol('waitlist').then(function (arr) {
     setBadge('waitlist', 0, arr.length);
     setSum('waitlist', arr.length + ' people on the waitlist');
-    listEl('waitlist').innerHTML = arr.length ? '<table><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>Joined</th></tr></thead><tbody>'
-      + arr.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.email) + '</td><td>' + esc(fmtTime(x.d.createdAt)) + '</td></tr>'; }).join('')
+    listEl('waitlist').innerHTML = arr.length ? '<table><thead><tr><th>Name</th><th>Email / WhatsApp</th><th>City</th><th>Joined</th></tr></thead><tbody>'
+      + arr.map(function (x) { return '<tr><td>' + esc(x.d.name) + '</td><td>' + esc(x.d.email) + '</td><td>' + esc(x.d.city || '—') + '</td><td>' + esc(fmtTime(x.d.createdAt)) + '</td></tr>'; }).join('')
       + '</tbody></table>' : '<p class="empty">No one has joined yet.</p>';
   }, function () { listEl('waitlist').innerHTML = ''; });
 };
@@ -1144,7 +1144,7 @@ document.getElementById('userRole').addEventListener('change', renderUsers);
 
 /* ---------- waitlist CSV export ---------- */
 document.getElementById('waitlistExport').addEventListener('click', function () {
-  var rows = [['name', 'email_or_phone', 'createdAt']].concat((DATA.waitlist || []).map(function (x) { return [x.d.name || '', x.d.email || '', fmtTime(x.d.createdAt)]; }));
+  var rows = [['name', 'email_or_phone', 'city', 'createdAt']].concat((DATA.waitlist || []).map(function (x) { return [x.d.name || '', x.d.email || '', x.d.city || '', fmtTime(x.d.createdAt)]; }));
   var csv = rows.map(function (r) { return r.map(function (v) { v = String(v).replace(/"/g, '""'); return /[",\n]/.test(v) ? '"' + v + '"' : v; }).join(','); }).join('\n');
   var a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));

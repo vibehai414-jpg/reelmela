@@ -103,6 +103,7 @@
     <form class="waitlist" onsubmit="joinWaitlist(event)">
       <input type="text" id="wlName" placeholder="Your name" required aria-label="Your name">
       <input type="text" id="wlContact" placeholder="Email or WhatsApp number" required aria-label="Email or WhatsApp number">
+      <select id="wlCity" aria-label="Your city (optional)"><option value="">Your city (optional)</option><option>Harda</option><option>Indore</option><option>Bhopal</option><option>Ujjain</option><option>Other</option></select>
       <button type="submit" class="btn btn-accent">Comment YES — Join Waitlist</button>
     </form>
     <div id="wlSuccess" style="display:none;margin-top:18px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600;max-width:640px">YES — you're on the Harda launch list. We'll reach out before the first college fest goes live.</div>
@@ -153,6 +154,7 @@ function joinWaitlist(e){
   var form=e.target;
   var name=document.getElementById('wlName').value.trim();
   var contact=document.getElementById('wlContact').value.trim();
+  var city=document.getElementById('wlCity').value;
   var success=document.getElementById('wlSuccess');
   var errorBox=document.getElementById('wlError');
   var btn=form.querySelector('button[type=submit]');
@@ -176,7 +178,7 @@ function joinWaitlist(e){
   setBusy(true);
   /* Rules allow create only with name, email and createdAt as strings — the form's
      "Email or WhatsApp number" value is stored in the email field. */
-  db.collection('waitlist').add({ name:name, email:contact, createdAt:new Date().toISOString() })
+  db.collection('waitlist').add({ name:name, email:contact, city:city, createdAt:new Date().toISOString() })
     .then(function(r){ if(window.track) track('waitlist_join'); return r; }).then(function(){
       setBusy(false);
       form.reset();
