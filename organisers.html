@@ -155,7 +155,7 @@
   <div class="kicker">ReelMela · Harda · Indore · Bhopal</div>
   <h2 style="margin-top:14px;max-width:720px;font-size:clamp(26px,4vw,38px)">Run your event on ReelMela</h2>
   <p style="color:var(--muted);max-width:620px;margin-top:12px;font-size:15.5px">Tell us your event name, date and venue. We'll set up the QR codes and the event page — and your crowd does the filming.</p>
-  <div class="cta-row" style="margin-top:20px"><a href="join.html" class="btn btn-accent">Host your event — join the waitlist</a><span class="badge" style="align-self:center">vibehai414@gmail.com</span></div>
+  <div class="cta-row" style="margin-top:20px"><a href="events.html" class="btn btn-accent">Host your event</a><span class="badge" style="align-self:center">vibehai414@gmail.com</span></div>
 </div></div></section>
 
 <section id="org-dash" aria-label="Your events, create an event, and Reel Ka Kuan"><div class="wrap">
@@ -239,7 +239,7 @@ function orgEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ 
         box.innerHTML='<p style="color:var(--muted)">No events yet. Create your first one — it goes live after the ReelMela admin approves it.</p><a href="events.html" class="btn btn-accent" style="margin-top:10px">+ Create a new event</a>'; return;
       }
       var rows=[];
-      snap.forEach(function(d){ var v=d.data()||{}; rows.push(v); });
+      snap.forEach(function(d){ var v=d.data()||{}; v._id=d.id; rows.push(v); });
       rows.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
       var html='';
       rows.forEach(function(v){
@@ -247,7 +247,10 @@ function orgEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ 
         var meta=[v.date||'', v.venue||v.city||''].filter(Boolean).join(' · ');
         html+='<article class="plain-card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+orgEsc(v.name||'Untitled event')+'</h3><span class="badge">'+orgEsc(st)+'</span></div>' +
           (meta?'<p style="margin-top:8px">'+orgEsc(meta)+'</p>':'') +
-          '<div class="pathway-actions"><a href="events.html" class="btn btn-line">Manage →</a></div></article>';
+          (st==='PENDING'
+            ? '<div class="pathway-actions"><a href="events.html?edit='+orgEsc(v._id||'')+'" class="btn btn-accent">Edit →</a></div><p style="color:var(--muted);font-size:13px;margin-top:8px">You can change this until the admin approves it.</p>'
+            : '<p style="color:var(--muted);font-size:13px;margin-top:8px">'+(st==='REJECTED'?'Rejected by the admin — create a new event to try again.':'Approved — only the admin can change this now.')+'</p>')
+          +'</article>';
       });
       box.innerHTML=html;
     }).catch(function(){

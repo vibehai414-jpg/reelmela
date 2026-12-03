@@ -442,6 +442,13 @@ function createEvent(e){
   if(!orgName||!orgEmail||!v.name||!v.date||!v.venue){ err.textContent='Please fill in your name and email, and the event name, date and venue.'; err.style.display='block'; return; }
   var db=getDb();
   if(!db){ err.textContent='Could not reach the service. Please check your connection.'; err.style.display='block'; return; }
+  if(evEditing && evEditId){
+    db.collection('events').doc(evEditId).update(v).then(function(){
+      ok.innerHTML='Your changes are saved — your event is still pending approval. <a href="organisers.html" style="color:#86EFAC;text-decoration:underline">See your events →</a>'; ok.style.display='block';
+      loadEvents();
+    }).catch(function(er){ err.textContent='Could not save the changes'+(er&&er.code?' ('+er.code+')':'')+'. If the event was just approved, only the admin can change it now.'; err.style.display='block'; });
+    return;
+  }
   db.collection('events').add(v).then(function(){
     if(window.track) track('event_create',{city:String(v.city||'')});
     ok.textContent='Your event is pending approval — it will go live once approved.'; ok.style.display='block';
@@ -459,6 +466,8 @@ loadEvents();
    'reelmelaRole' value saved at signup. New events save as PENDING — the admin
    approves them in admin.html before they appear on the public list. */
 var evUser=null, evRole=null, evBlocked=false; /* evBlocked: admin block from profiles/{uid}.adminBlocked */
+var evEditId=null, evEditing=false; /* edit mode: ?edit=<event doc id> */
+try{ var _q=new URLSearchParams(location.search); evEditId=_q.get('edit')||null; }catch(e){}
 function getEvAuth(){
   if(typeof firebase==='undefined'||!firebase.auth) return null;
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
@@ -501,6 +510,46 @@ function applyEvRole(){
     if(panel) panel.style.display='none';
   }
 }
+/* Edit mode: the organiser who created a PENDING event can change it until
+   the admin approves it. Once approved, only the admin can change it. */
+function loadEvEdit(){
+  if(!evEditId || !evUser) return;
+  var db=getDb(); if(!db) return;
+  var ok=document.getElementById('evOk'), err=document.getElementById('evErr');
+  db.collection('events').doc(evEditId).get().then(function(d){
+    if(!d.exists){ if(err){ err.textContent='That event was not found.'; err.style.display='block'; } return; }
+    var v=d.data()||{};
+    if(!v.organiser || v.organiser.uid!==evUser.uid){
+      if(err){ err.textContent='You can only edit events you created.'; err.style.display='block'; } return;
+    }
+    var st=String(v.status||'PENDING').toUpperCase();
+    var wrap=document.getElementById('evFormWrap'), panel=document.getElementById('evCreatorPanel');
+    if(st!=='PENDING'){
+      if(wrap) wrap.style.display='none';
+      if(panel) panel.style.display='none';
+      if(err){ err.textContent='This event has been approved — only the ReelMela admin can change it now.'; err.style.display='block'; }
+      return;
+    }
+    /* Owner + still pending: show the form (even if the role check hid it)
+       and pre-fill every field. */
+    if(wrap) wrap.style.display='block';
+    if(panel) panel.style.display='none';
+    var title=document.getElementById('evCreateTitle'); if(title) title.textContent='Edit your event';
+    var intro=document.getElementById('evCreateIntro'); if(intro) intro.textContent='Change anything below — your event stays pending until the admin approves it. Once approved, only the admin can change it.';
+    var submit=document.querySelector('#evForm button[type="submit"]'); if(submit) submit.textContent='Save changes';
+    var set=function(id,val){ var el=document.getElementById(id); if(el && val!=null) el.value=val; };
+    set('evOrgName', v.organiser.name); set('evOrgEmail', v.organiser.email);
+    set('evOrgPhone', v.phone); set('evType', v.type); set('evName', v.name);
+    set('evDate', v.date); set('evVenue', v.venue); set('evVis', v.visibility);
+    set('evPool', v.pool); set('evScript', v.script); set('evAudio', v.audioUrl); set('evNotes', v.notes);
+    if(typeof pickEvLoc==='function') pickEvLoc(v.workMode||'site');
+    (v.creatorTypes||[]).forEach(function(t){
+      var b=document.querySelector('#evTypes button[data-type="'+t+'"]');
+      if(b){ b.classList.add('active'); b.setAttribute('aria-pressed','true'); }
+    });
+    evEditing=true;
+  }).catch(function(){ if(err){ err.textContent='Could not load that event. Please check your connection.'; err.style.display='block'; } });
+}
 function setEvGate(){
   var gate=document.getElementById('evGate'), wrap=document.getElementById('evFormWrap');
   var signed=document.getElementById('evSignedIn'), who=document.getElementById('evSignedInAs');
@@ -509,7 +558,7 @@ function setEvGate(){
     if(signed) signed.style.display='block';
     if(who) who.textContent=evUser.displayName||evUser.email||'';
     prefillOrganiser();
-    loadEvRole().then(function(r){ evRole=r; applyEvRole(); });
+    loadEvRole().then(function(r){ evRole=r; applyEvRole(); loadEvEdit(); });
   }else{
     if(gate) gate.style.display='block';
     if(wrap) wrap.style.display='none';
