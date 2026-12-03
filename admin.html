@@ -289,6 +289,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
       <h2>Moderate</h2>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge="events">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge="hireRequests">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge="creators">–</i></button>
@@ -335,6 +336,17 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h3 class="subh">All events</h3>
       <div data-list="events"></div>
       <div class="note">Approve sends an event live on the public list (status Upcoming). The public Events page shows only Upcoming and Live events; Pending, Ended and Rejected stay hidden there.</div>
+    </div>
+
+    <!-- HIRE REQUESTS -->
+    <div class="panel" data-panel="hireRequests" hidden>
+      <div class="phead"><div><h2>Hire requests <span class="hi">· हायर</span></h2><p class="muted sum" data-sum="hireRequests"></p></div><button class="btn btn-line btn-sm" data-refresh="hireRequests" type="button">Refresh</button></div>
+      <div class="err" data-err="hireRequests" hidden></div>
+      <h3 class="subh">Waiting for approval</h3>
+      <div data-list="hireRequestsPending"></div>
+      <h3 class="subh">All requests</h3>
+      <div data-list="hireRequests"></div>
+      <div class="note">Confirm means you will arrange the creators — contact the organiser on the email / WhatsApp they gave and agree the next step. Rejected requests stay in the list for the record.</div>
     </div>
 
     <!-- CLIPS -->
@@ -455,6 +467,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
   <nav class="adm-bottom" aria-label="Admin sections (mobile)">
     <button type="button" class="adm-tab-m" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span>Insights</button>
     <button type="button" class="adm-tab-m" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span>Events<i class="badge" data-badge-m="events" hidden></i></button>
+    <button type="button" class="adm-tab-m" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span>Hire<i class="badge" data-badge-m="hireRequests" hidden></i></button>
     <button type="button" class="adm-tab-m" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span>Clips<i class="badge" data-badge-m="clips" hidden></i></button>
     <button type="button" class="adm-tab-m" data-tab="users" aria-selected="false"><span class="ic" aria-hidden="true">&#128101;</span>Users</button>
     <button type="button" id="moreBtn" aria-haspopup="dialog"><span class="ic" aria-hidden="true">&#9776;</span>More</button>
@@ -463,6 +476,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
     <div class="adm-more-sheet"><h2>All sections <button type="button" class="btn btn-line btn-xs" data-close-more>Close</button></h2>
       <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge-m="events">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge-m="hireRequests">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge-m="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge-m="creators">–</i></button>
@@ -628,6 +642,34 @@ LOADERS.events = function () {
     listEl('eventsPending').innerHTML = pend.length ? pend.map(function (x) { return evCard(x, true); }).join('') : '<p class="empty">No events waiting for approval.</p>';
     listEl('events').innerHTML = arr.length ? arr.map(function (x) { return evCard(x, false); }).join('') : '<p class="empty">No events created yet.</p>';
   }, function () { listEl('eventsPending').innerHTML = ''; listEl('events').innerHTML = ''; });
+};
+
+/* ---------- 1b. HIRE REQUESTS ---------- */
+function hireTone(s) { return s === 'CONFIRMED' ? 'green' : s === 'PENDING' ? 'pink' : s === 'REJECTED' ? 'red' : ''; }
+function hireCard(item, pendingView) {
+  var d = item.d, st = d.status || 'PENDING';
+  var types = (d.creatorTypes || []).join(', ');
+  var h = '<div class="item"><h3>' + esc(d.place || '(no name)') + pill(st, hireTone(st)) + '</h3>'
+    + '<p class="meta">' + esc(d.category || '') + ' · ' + esc(d.group || '') + ' · ' + esc(d.workMode || '') + (types ? ' · ' + esc(types) : '') + '</p>'
+    + '<p class="body">From: <b>' + esc(d.name || '—') + '</b>' + (d.contact ? ' · ' + esc(d.contact) : '') + '</p>'
+    + '<p class="meta">Budget <b style="color:#fff">' + rs(d.budget) + '</b> · Requested ' + esc(fmtTime(d.createdAt)) + '</p><div class="acts">';
+  if (pendingView) {
+    h += btn('Confirm hire', 'setStatus', 'hireRequests', item.id, 'btn-ok', ' data-val="CONFIRMED"')
+      + btn('Reject', 'setStatus', 'hireRequests', item.id, 'btn-bad', ' data-val="REJECTED"');
+  } else {
+    h += btn('Delete', 'del', 'hireRequests', item.id, 'btn-bad');
+  }
+  return h + '</div>' + itemMsg(item.id) + '</div>';
+}
+LOADERS.hireRequests = function () {
+  loading('hireRequestsPending'); loading('hireRequests');
+  return fetchCol('hireRequests').then(function (arr) {
+    var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
+    setBadge('hireRequests', pend.length, arr.length);
+    setSum('hireRequests', arr.length + ' requests · ' + pend.length + ' waiting for approval');
+    listEl('hireRequestsPending').innerHTML = pend.length ? pend.map(function (x) { return hireCard(x, true); }).join('') : '<p class="empty">No hire requests waiting for approval.</p>';
+    listEl('hireRequests').innerHTML = arr.length ? arr.map(function (x) { return hireCard(x, false); }).join('') : '<p class="empty">No hire requests yet.</p>';
+  }, function () { listEl('hireRequestsPending').innerHTML = ''; listEl('hireRequests').innerHTML = ''; });
 };
 
 /* ---------- 2. CLIPS ---------- */
@@ -1062,7 +1104,7 @@ function selectTab(name) {
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['insights', 'events', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
+var ORDER = ['insights', 'events', 'hireRequests', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   loadInsights();

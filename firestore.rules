@@ -115,6 +115,24 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---------- hireRequests (business.html — hire creators, no sign-in) ----------
+    // An organiser/shop hires creators for a shop or event. Born PENDING; the
+    // admin confirms (CONFIRMED) or declines (REJECTED) in admin.html.
+    // Private (email / WhatsApp): only the admin reads them.
+    match /hireRequests/{id} {
+      allow create: if data().status == 'PENDING'
+        && str(data().name, 200) && data().name.size() > 0
+        && str(data().contact, 200) && data().contact.size() > 0
+        && str(data().place, 200) && data().place.size() > 0
+        && str(data().group, 20)
+        && str(data().workMode, 20)
+        && data().creatorTypes is list
+        && str(data().category, 100)
+        && data().budget is number && data().budget >= 0
+        && str(data().createdAt, 100);
+      allow read, update, delete: if isAdmin();
+    }
+
     // ---------- withdrawals (wallet.html — sign-in required on the page since Auth v2) ----------
     // Money collections (withdrawals, payoutPosts, ledger) are read-only for users:
     // users can only ADD a request/post; status, paid/rejected and every update or

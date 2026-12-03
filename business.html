@@ -191,8 +191,14 @@
         <div class="field" style="margin:0"><label for="hireBudget">Your budget (₹)</label><input type="number" id="hireBudget" min="1000" step="500" value="5000" inputmode="numeric"></div>
         <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. Harda College Fest or Sharma Sweets, Harda"></div>
       </div>
+      <div style="display:grid;gap:12px;margin-top:16px">
+        <div class="field" style="margin:0"><label for="hireName">Your name</label><input type="text" id="hireName" placeholder="Your full name"></div>
+        <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number"></div>
+      </div>
       <p id="hireHint" style="color:var(--muted);font-size:14px;margin-top:14px">Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.</p>
       <div class="cta-row"><a href="#" id="hireBtn" class="btn btn-accent" onclick="return sendHire()">Hire this group — send request</a><span class="badge" style="align-self:center">Replies from vibehai414@gmail.com</span></div>
+      <div id="hireOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
+      <div id="hireErr" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     </div>
   </div>
 
@@ -225,8 +231,30 @@
   <div class="foot-bottom"><span>Contact: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
 </div></footer>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* Creator-group picker — mailto only, nothing is saved */
+/* HIRE REQUESTS — saved to Firestore (project reelmela-82217) as PENDING.
+   No sign-in needed; the admin approves them in admin.html (Hire requests tab).
+   This used to be a mailto link — nothing was ever saved. */
+var firebaseConfig={
+  apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
+  authDomain:"reelmela-82217.firebaseapp.com",
+  projectId:"reelmela-82217",
+  storageBucket:"reelmela-82217.firebasestorage.app",
+  messagingSenderId:"155518655931",
+  appId:"1:155518655931:web:ca918d139a2c17799c389e"
+};
+var hireDb=null;
+function getHireDb(){
+  if(hireDb) return hireDb;
+  if(typeof firebase==='undefined') return null;
+  try{
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    hireDb=firebase.firestore();
+  }catch(err){ return null; }
+  return hireDb;
+}
 var hireGroup='small';
 var hireMode='onsite';
 var hireModes={
@@ -241,12 +269,12 @@ function pickMode(m){
 function toggleType(btn){ btn.classList.toggle('active'); btn.setAttribute('aria-pressed', String(btn.classList.contains('active'))); }
 function hireTypes(){
   var out=[]; document.querySelectorAll('#hireTypes button.active').forEach(function(b){ out.push(b.getAttribute('data-type')); });
-  return out.length ? out.join(', ') : 'Any type';
+  return out;
 }
 var hireHints={
   big:'Big reach: fewer creators, premium per creator — ₹5,000 hires about 3–5 star creators for one big splash.',
   small:'Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.',
-  both:'Both groups: mix a few star creators for views with rising creators for the local flood — tell us your split in the email.'
+  both:'Both groups: mix a few star creators for views with rising creators for the local flood — tell us your split in the notes when we reply.'
 };
 function pickGroup(g){
   hireGroup=g;
@@ -254,14 +282,36 @@ function pickGroup(g){
   document.getElementById('hireHint').textContent=hireHints[g];
 }
 function sendHire(){
-  var labels={big:'Big reach (star creators)',small:'Rising creators (small/no reach)',both:'Both groups'};
-  var modes={onsite:'Onsite',remote:'Remote'};
-  var budget=document.getElementById('hireBudget').value||'';
-  var place=document.getElementById('hirePlace').value||'';
-  var cat=document.getElementById('hireCat').value||'';
-  var body='Hi ReelMela,\n\nI want to hire creators for: '+(place||'(not filled in)')+'\nCreator group: '+labels[hireGroup]+'\nWork mode: '+modes[hireMode]+'\nCreator type: '+hireTypes()+'\nCategory: '+cat+'\nBudget: Rs '+budget+'\n\nPlease tell me the creators available and the next step.\n';
-  if(window.track) track('organiser_lead',{via:'hire_form'});
-  window.location.href='mailto:vibehai414@gmail.com?subject='+encodeURIComponent('Hire creators — '+labels[hireGroup])+'&body='+encodeURIComponent(body);
+  var labels={big:'big',small:'small',both:'both'};
+  var ok=document.getElementById('hireOk'), err=document.getElementById('hireErr');
+  ok.style.display='none'; err.style.display='none'; err.textContent='';
+  var name=document.getElementById('hireName').value.trim();
+  var contact=document.getElementById('hireContact').value.trim();
+  var place=document.getElementById('hirePlace').value.trim();
+  var budget=parseFloat(document.getElementById('hireBudget').value)||0;
+  if(!name||!contact||!place){ err.textContent='Please add your name, an email or WhatsApp number, and your shop / event name.'; err.style.display='block'; return false; }
+  var db=getHireDb();
+  if(!db){ err.textContent='Could not reach the service. Please check your connection, or write to vibehai414@gmail.com.'; err.style.display='block'; return false; }
+  var btn=document.getElementById('hireBtn');
+  btn.style.opacity='.55'; btn.textContent='Sending request…';
+  db.collection('hireRequests').add({
+    name:name, contact:contact, place:place,
+    group:labels[hireGroup], workMode:hireMode, creatorTypes:hireTypes(),
+    category:document.getElementById('hireCat').value,
+    budget:budget, status:'PENDING', createdAt:new Date().toISOString()
+  }).then(function(){
+    if(window.track) track('organiser_lead',{via:'hire_form'});
+    btn.style.opacity=''; btn.textContent='Hire this group — send request';
+    ok.textContent='Request sent — we\'ll get back to you on '+contact+' with the creators available and the next step.';
+    ok.style.display='block';
+    document.getElementById('hirePlace').value='';
+    document.getElementById('hireName').value='';
+    document.getElementById('hireContact').value='';
+  }).catch(function(er){
+    btn.style.opacity=''; btn.textContent='Hire this group — send request';
+    err.textContent='Could not send the request'+(er&&er.code?' ('+er.code+')':'')+'. Please try again, or write to vibehai414@gmail.com.';
+    err.style.display='block';
+  });
   return false;
 }
 /* CARNIVAL layer — confetti, ticket stamp, scroll reveal (visual only) */
