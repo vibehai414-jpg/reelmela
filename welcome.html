@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203a">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203b">
 
 <meta name="description" content="Welcome to ReelMela — creators go to the creator signup, organisers go to event creation. Earn money attending events.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/welcome.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203a">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203b">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203a">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203b">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Welcome to ReelMela">
 <meta name="twitter:description" content="Welcome to ReelMela — creators go to the creator signup, organisers go to event creation. Earn money attending events.">
-<link rel="icon" href="/icon.svg?v=20261203a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261203a" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261203b" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261203b" sizes="192x192" type="image/png">
 <title>Welcome to ReelMela</title>
 <script type="application/ld+json">
 {
@@ -67,8 +67,8 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203a">
-<link rel="stylesheet" href="/assets/css/account.css?v=20261203a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261203b">
+<link rel="stylesheet" href="/assets/css/account.css?v=20261203b">
 </head>
 <body>
 <h1 class="sr-h1">Welcome to ReelMela</h1>
@@ -108,9 +108,9 @@
     <form id="wlForm" novalidate>
       <div class="field"><label for="wlName">Your name</label><input type="text" id="wlName" name="name" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Rani Sharma" aria-describedby="wlNameErr"><span class="err-line" id="wlNameErr" aria-live="polite"></span></div>
       <fieldset class="role-pick role-pick-3"><legend>I'm joining as</legend>
-        <input type="radio" name="wlRole" id="wlRoleCreator" value="creator"><label for="wlRoleCreator">&#127909; Creator<small>Earn from events</small></label>
-        <input type="radio" name="wlRole" id="wlRoleOrg" value="organiser"><label for="wlRoleOrg">&#127914; Organiser<small>Run an event</small></label>
-        <input type="radio" name="wlRole" id="wlRoleNone" value="prefer-not-to-say"><label for="wlRoleNone">&#128075; Just looking<small>Prefer not to say</small></label>
+        <label class="role-opt" for="wlRoleCreator"><input type="radio" name="wlRole" id="wlRoleCreator" value="creator"><span class="role-txt">&#127909; Creator<small>Earn from events</small></span><span class="role-check" aria-hidden="true">&#10003;</span></label>
+        <label class="role-opt" for="wlRoleOrg"><input type="radio" name="wlRole" id="wlRoleOrg" value="organiser"><span class="role-txt">&#127914; Organiser<small>Run an event</small></span><span class="role-check" aria-hidden="true">&#10003;</span></label>
+        <label class="role-opt" for="wlRoleNone"><input type="radio" name="wlRole" id="wlRoleNone" value="prefer-not-to-say"><span class="role-txt">&#128075; Just looking<small>Prefer not to say</small></span><span class="role-check" aria-hidden="true">&#10003;</span></label>
       </fieldset>
       <span class="err-line" id="wlRoleErr" aria-live="polite"></span>
       <label class="check"><input type="checkbox" id="wlAge" aria-describedby="wlAgeErr"><span>I am 18 years or older <b style="color:#FF8A96">*</b></span></label>
@@ -120,6 +120,12 @@
       <button type="submit" id="wlSave" class="btn btn-accent btn-block">Save &amp; continue</button>
       <div id="wlMsg" class="msg" role="status" aria-live="polite" hidden></div>
     </form>
+  </div>
+
+  <!-- After saving: always a clear way onward -->
+  <div class="cta-box wl-done" id="wlDone" style="display:none">
+    <p style="color:var(--muted);font-size:15.5px;font-weight:600;margin:0 0 16px" id="wlDoneTxt">Your profile is saved.</p>
+    <a href="/index.html" class="btn btn-accent btn-block wl-home" id="wlHomeBtn">Go to home &rarr;</a>
   </div>
 
   <!-- Signed out: sign in first, never a broken page -->
@@ -140,7 +146,7 @@
       <li>QR codes at the gate collect 15–30 second clips — <b style="color:#fff">one collab reel + one free aftermovie</b> for your event</li>
       <li>Every event gets a <b style="color:#fff">₹10,000 prize pool</b> for creators, split by verified views</li>
     </ul>
-    <div class="cta-row" style="margin-top:22px"><a href="events.html#all-events" class="btn btn-accent">Create your event →</a><a href="organisers.html" class="btn btn-line">Organiser details</a></div>
+    <div class="cta-row" style="margin-top:22px"><a href="events.html#all-events" class="btn btn-accent">Create your event →</a><a href="/index.html" class="btn btn-line wl-home">Go to home</a><a href="organisers.html" class="btn btn-line">Organiser details</a></div>
   </div>
 
   <!-- Creator path -->
@@ -155,7 +161,7 @@
       <li><b style="color:#fff">₹100 minimum</b> — below ₹100 rolls over to your next event</li>
       <li>PRO gets a <b style="color:#fff">1.5× earning boost</b> — applied before the cap, so it can never push you past ₹3,000</li>
     </ul>
-    <div class="cta-row" style="margin-top:22px"><a href="creators.html#signup" class="btn btn-accent">Join as a creator →</a><a href="earn.html" class="btn btn-line">Check the earnings calculator</a></div>
+    <div class="cta-row" style="margin-top:22px"><a href="/index.html" class="btn btn-accent wl-home">Go to home →</a><a href="upload.html" class="btn btn-line">Upload a clip</a><a href="earn.html" class="btn btn-line">Check the earnings calculator</a></div>
   </div>
 
   <!-- No role yet: both paths side by side, pick one -->
@@ -219,7 +225,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="/assets/js/account.js?v=20261203a"></script>
+<script src="/assets/js/account.js?v=20261203b"></script>
 <script>
 
 /* Shared Firestore helper — project reelmela-82217 (Spark, no Blaze) */
@@ -266,10 +272,15 @@ var ROLE_KEY='reelmelaRole';
 var wlUser=null, wlProfile=null;
 var WL_NEXT=(window.RM&&RM.nextFromUrl())||'';
 function wlShow(id){
-  ['wlComplete','wlGate','wlOrg','wlCreator','wlBoth'].forEach(function(x){
+  ['wlComplete','wlGate','wlOrg','wlCreator','wlBoth','wlDone'].forEach(function(x){
     var el=document.getElementById(x); if(el) el.style.display=(x===id)?'block':'none';
   });
 }
+/* Role cards: mirror the checked radio as a class (for browsers without :has()) */
+function wlSyncRoles(){ document.querySelectorAll('.role-opt').forEach(function(l){ var i=l.querySelector('input'); l.classList.toggle('is-on',!!(i&&i.checked)); }); }
+document.querySelectorAll('input[name=wlRole]').forEach(function(i){ i.addEventListener('change',function(){ wlSyncRoles(); wlErr('wlRole',''); }); });
+var WL_DEST=WL_NEXT||'/index.html';
+document.querySelectorAll('.wl-home').forEach(function(a){ a.setAttribute('href',WL_DEST); if(WL_DEST!=='/index.html') a.textContent='Continue \u2192'; });
 function wlTitle(sub){ var t=document.getElementById('wlSub'); if(t) t.textContent=sub; }
 function showRole(role){
   if(role==='organiser'){ wlShow('wlOrg'); wlTitle('Signed in — here is your organiser path.'); }
@@ -291,6 +302,7 @@ function startComplete(u,p){
   var n=document.getElementById('wlName'); if(!n.value) n.value=(p&&p.name)||u.displayName||'';
   var role=(p&&p.role); try{ role=role||localStorage.getItem(ROLE_KEY); }catch(e){}
   if(role){ var r=document.querySelector('input[name=wlRole][value="'+role+'"]'); if(r) r.checked=true; }
+  wlSyncRoles();
   document.getElementById('wlAge').checked=!!(p&&p.age18===true);
   document.getElementById('wlDpdp').checked=!!(p&&p.dpdp===true); /* default OFF */
 }
@@ -303,20 +315,34 @@ document.getElementById('wlForm').addEventListener('submit',function(e){
   ok=wlErr('wlRole',roleEl?'':'Please pick one.')&&ok;
   ok=wlErr('wlAge',age?'':'You need to be 18 or older to use ReelMela.')&&ok;
   if(!ok) return;
-  var b=document.getElementById('wlSave'), msg=document.getElementById('wlMsg'); msg.hidden=true; wlBusy(b,true);
+  var b=document.getElementById('wlSave'), msg=document.getElementById('wlMsg');
+  if(b.disabled) return; /* no double taps */
+  msg.hidden=true; wlBusy(b,true);
   var TS=firebase.firestore.FieldValue.serverTimestamp;
   var out={ uid:wlUser.uid, name:name, role:roleEl.value, age18:true, age18At:TS(), dpdp:dpdp, dpdpAt:dpdp?TS():null,
     consentVersion:'terms-privacy-2026-12', termsAcceptedAt:TS(), profileComplete:true, profileCompletedAt:TS(), updatedAt:TS() };
   if(!(wlProfile&&wlProfile.createdAt)) out.createdAt=TS();
   if(wlUser.email&&!(wlProfile&&wlProfile.email)) out.email=wlUser.email;
-  var p1=wlUser.displayName?Promise.resolve():wlUser.updateProfile({displayName:name}).catch(function(){});
-  p1.then(function(){ return RM.db().collection('profiles').doc(wlUser.uid).set(out,{merge:true}); }).then(function(){
+  /* displayName (only if missing) and the profile doc are saved in parallel */
+  var p1=(wlUser.displayName&&wlUser.displayName===name)?Promise.resolve():wlUser.updateProfile({displayName:name}).catch(function(){});
+  var p2=RM.db().collection('profiles').doc(wlUser.uid).set(out,{merge:true});
+  Promise.all([p1,p2]).then(function(){
     try{ localStorage.setItem(ROLE_KEY, roleEl.value); }catch(e){}
     RM.setHintProfile({name:name});
-    if(WL_NEXT && WL_NEXT!=='/index.html'){ location.replace(WL_NEXT); return; }
+    document.getElementById('wlTitle').textContent='You\u2019re in, '+name.split(' ')[0]+'!';
+    if(WL_NEXT){
+      /* ?next= given (auth always sends one, default /index.html): take them there. */
+      b.innerHTML='<span class="spin" aria-hidden="true"></span>Saved! Taking you in\u2026';
+      wlTitle('Saved! Taking you to '+(WL_NEXT==='/index.html'?'your home':'where you were')+'\u2026');
+      wlShow('wlDone');
+      document.getElementById('wlDoneTxt').textContent='Your profile is saved. Opening '+(WL_NEXT==='/index.html'?'your home':'the page you were on')+'\u2026';
+      if(typeof burstConfetti==='function'){ var r0=document.getElementById('wlHomeBtn').getBoundingClientRect(); burstConfetti(r0.left+r0.width/2,r0.top); }
+      window.scrollTo({top:0,behavior:'smooth'});
+      setTimeout(function(){ location.replace(WL_NEXT); },900);
+      return;
+    }
     wlBusy(b,false);
     if(typeof burstConfetti==='function'){ var r=b.getBoundingClientRect(); burstConfetti(r.left+r.width/2,r.top); }
-    document.getElementById('wlTitle').textContent='You\u2019re in, '+name.split(' ')[0]+'!';
     showRole(roleEl.value==='prefer-not-to-say'?null:roleEl.value);
     window.scrollTo({top:0,behavior:'smooth'});
   }).catch(function(err){
@@ -339,7 +365,7 @@ document.getElementById('wlForm').addEventListener('submit',function(e){
     RM.getProfile(u.uid).then(function(p){
       wlProfile=p;
       if(!RM.profileComplete(p)){ startComplete(u,p); return; }
-      if(WL_NEXT && WL_NEXT!=='/index.html'){ location.replace(WL_NEXT); return; }
+      if(WL_NEXT){ location.replace(WL_NEXT); return; }
       var stored=null; try{ stored=localStorage.getItem(ROLE_KEY); }catch(e){}
       showRole((p&&p.role&&p.role!=='prefer-not-to-say'?p.role:null)||stored||null);
     }).catch(function(){ startComplete(u,null); });
@@ -354,8 +380,8 @@ document.getElementById('wlForm').addEventListener('submit',function(e){
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261203a" defer></script>
+<script src="/assets/js/site.js?v=20261203b" defer></script>
 
-<script src="/assets/chatbot.js?v=20261203a"></script>
+<script src="/assets/chatbot.js?v=20261203b"></script>
 </body>
 </html>

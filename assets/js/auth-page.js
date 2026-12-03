@@ -1,4 +1,4 @@
-/* ReelMela — the one sign-in / create-account page (auth.html). v20261201a
+/* ReelMela — the one sign-in / create-account page (auth.html). v20261203b
    Uses window.RM (assets/js/account.js) for Firebase. Rules of this page:
    - Google is the main path; email & password and mobile OTP sit behind buttons.
    - Nothing is prefilled. No auto-redirect: if a session already exists we say
@@ -106,14 +106,39 @@
   function show(id) {
     STEPS.forEach(function (s) { var el = $(s); if (el) el.hidden = (s !== id); });
     var tabs = $('modeTabs'); if (tabs) tabs.hidden = (id !== 'stepStart') || ADMIN_FLOW;
+    if (id !== 'stepVerify') stopVerifyPoll();
+    setHead(id);
   }
+  /* Page heading + tab title follow the step, so a signed-in or verify screen
+     never reads "Welcome back / Sign in". */
+  var STEP_HEAD = {
+    stepSignedIn: { title: 'You\u2019re signed in', doc: 'You\u2019re signed in' },
+    stepVerify: { title: 'Almost there!', doc: 'Verify your email' },
+    stepOtp: { title: 'Enter the code', doc: 'Enter the code' },
+    stepReset: { title: 'Reset your password', doc: 'Reset your password' }
+  };
+  function setHead(id) {
+    var t = $('acctTitle'), sub = $('acctSub'), h = STEP_HEAD[id];
+    if (!t || !sub) return;
+    if (h && !ADMIN_FLOW) {
+      t.textContent = h.title; sub.hidden = true;
+      document.title = h.doc + ' \u2014 ReelMela';
+    } else {
+      t.innerHTML = ADMIN_FLOW ? 'Admin sign in' : TEXT[mode].title;
+      sub.textContent = ADMIN_FLOW ? 'Use the Google account that runs ReelMela.' : TEXT[mode].sub;
+      sub.hidden = false;
+      document.title = (ADMIN_FLOW ? 'Admin sign in' : TEXT[mode].doc) + ' \u2014 ReelMela';
+    }
+  }
+  /* An email with a soft break before "@" so long addresses wrap cleanly. */
+  function emailHtml(v) { v = String(v || ''); var i = v.lastIndexOf('@'); return i > 0 ? esc(v.slice(0, i)) + '<wbr>' + esc(v.slice(i)) : esc(v); }
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
   function focusFirst(el) { if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
 
   /* ---------- sign-in / create-account toggle ---------- */
   var TEXT = {
-    signin: { title: 'Welcome back to Reel<i>Mela</i>', sub: 'Sign in to upload clips and track your earnings.', google: 'Continue with Google', email: 'Email &amp; password' },
-    signup: { title: 'Join Reel<i>Mela</i>', sub: 'Create your free account \u2014 it takes 30 seconds.', google: 'Sign up with Google', email: 'Sign up with email' }
+    signin: { title: 'Welcome back to Reel<i>Mela</i>', doc: 'Sign in', sub: 'Sign in to upload clips and track your earnings.', google: 'Continue with Google', email: 'Email &amp; password' },
+    signup: { title: 'Join Reel<i>Mela</i>', doc: 'Create account', sub: 'Create your free account \u2014 it takes 30 seconds.', google: 'Sign up with Google', email: 'Sign up with email' }
   };
   function setMode(m, keepMsg) {
     mode = m === 'signup' && !ADMIN_FLOW ? 'signup' : 'signin';
@@ -121,8 +146,7 @@
       var on = t.getAttribute('data-tab') === mode;
       t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
     });
-    $('acctTitle').innerHTML = ADMIN_FLOW ? 'Admin sign in' : TEXT[mode].title;
-    $('acctSub').textContent = ADMIN_FLOW ? 'Use the Google account that runs ReelMela.' : TEXT[mode].sub;
+    if (!$('stepStart').hidden) setHead('stepStart');
     $('googleLbl').textContent = TEXT[mode].google;
     if ($('ageGate')) $('ageGate').style.display = mode === 'signup' ? 'flex' : 'none';
     $('emailPickLbl').innerHTML = TEXT[mode].email;
@@ -192,7 +216,7 @@
       return ref.set(out, { merge: true }).then(function () { return { existed: !!ex, profile: Object.assign({}, ex || {}, extra || {}) }; });
     });
   }
-  function finish(user, isNew, method) {
+  function finish(user, isNew, method, btn) {
     flow = true;
     if (RM.needsEmailVerify(user)) { showVerify(user); say('info', 'Please verify your email to finish. Tap \u201cResend email\u201d if you can\u2019t find it.'); return; }
     var first = String(user.displayName || '').split(' ')[0];
@@ -200,16 +224,18 @@
       track('login_success', { method: method || RM.providerOf(user), admin: true });
       say('ok', 'Signed in. Opening the admin dashboard\u2026'); go(dest(), 300); return;
     }
+    if (btn) busy(btn, true, 'Checking your profile\u2026');
     ensureProfileDoc(user).then(function (r) {
+      if (btn) busy(btn, true, 'Opening\u2026');
       var fresh = isNew || !r || !r.existed;
       track(fresh ? 'signup_complete' : 'login_success', { method: method || RM.providerOf(user) });
       if (!RM.profileComplete(r && r.profile)) {
         say('ok', (fresh ? 'Account created! ' : 'Signed in! ') + 'One quick step to finish\u2026');
-        go('/welcome.html?next=' + encodeURIComponent(dest()));
+        go('/welcome.html?next=' + encodeURIComponent(dest()), 150);
       } else {
         RM.setHintProfile(r.profile);
         say('ok', 'Welcome back' + (r.profile.name ? ', ' + esc(String(r.profile.name).split(' ')[0]) : first ? ', ' + esc(first) : '') + '! Taking you in\u2026');
-        go(dest());
+        go(dest(), 150);
       }
     }).catch(function () {
       track(isNew ? 'signup_complete' : 'login_success', { method: method || RM.providerOf(user) });
@@ -219,14 +245,19 @@
 
   /* ---------- already signed in: say so, never auto-continue ---------- */
   function showSignedIn(u) {
-    $('signedWho').textContent = u.email || u.phoneNumber || u.displayName || 'your account';
+    var who = u.email || u.phoneNumber || '';
+    $('signedName').textContent = u.displayName || who || 'Your account';
+    $('signedWho').innerHTML = u.displayName && who ? emailHtml(who) : '';
+    $('signedWho').hidden = !(u.displayName && who);
     var av = $('signedAv');
     if (av) av.innerHTML = u.photoURL && /^https:\/\//.test(u.photoURL) ? '<img src="' + esc(u.photoURL) + '" alt="">' : esc((u.displayName || u.email || 'R').charAt(0).toUpperCase());
     show('stepSignedIn'); hush();
+    if (Q.get('verified') === '1') say('ok', 'Email verified! Tap Continue to finish setting up.');
   }
   $('continueBtn').addEventListener('click', function () {
     var u = auth.currentUser; if (!u) { show('stepStart'); return; }
-    busy(this, true, 'Opening\u2026'); finish(u, false, 'session');
+    if (this.disabled) return;
+    busy(this, true, 'Opening\u2026'); finish(u, false, 'session', this);
   });
   $('switchAcct').addEventListener('click', function () {
     var b = this; busy(b, true, 'Signing out\u2026');
@@ -237,7 +268,7 @@
   /* ---------- Google ---------- */
   function google() {
     hush();
-    if (mode === 'signup' && $('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
+    if (mode === 'signup' && $('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 18 years or older to create an account.'); $('ageCheck').focus(); return; }
     flow = true;
     var gb = $('googleBtn'); busy(gb, true, 'Opening Google\u2026');
     if (mode === 'signup') track('signup_start', { method: 'google' });
@@ -287,26 +318,61 @@
     var ok = fieldErr('suName', name.length >= 2 ? '' : 'Please enter your name.');
     ok = fieldErr('suEmail', validEmail(em) ? '' : 'Please enter a valid email address.') && ok;
     ok = fieldErr('suPassword', pw.length >= 8 ? '' : 'Use at least 8 characters.') && ok;
-    if ($('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
+    if ($('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 18 years or older to create an account.'); $('ageCheck').focus(); return; }
     if (!ok) { focusFirst(document.querySelector('#signupForm [aria-invalid=true]')); return; }
-    flow = true; busy(btn, true, 'Creating account\u2026');
+    if (btn.disabled) return; /* no double taps */
+    flow = true; busy(btn, true, 'Creating your account\u2026');
     track('signup_start', { method: 'password', step: 'submit' });
+    var created = null;
     auth.createUserWithEmailAndPassword(em, pw).then(function (cred) {
-      var user = cred.user;
-      return user.updateProfile({ displayName: name })
-        .then(function () { return ensureProfileDoc(user, { name: name }).catch(function () {}); })
-        .then(function () { return user.sendEmailVerification(verifySettings()); })
-        .then(function () {
-          track('signup_complete', { method: 'password' });
-          busy(btn, false); showVerify(user);
-          say('ok', 'Account created! We sent a verification link to your email.');
-        });
-    }).catch(function (err) { flow = false; busy(btn, false); fail(err, 'password'); });
+      var user = created = cred.user;
+      busy(btn, true, 'Saving your name\u2026');
+      /* displayName first (the avatar and the verification email use it), then the
+         email and the profile doc in parallel — the verify screen waits only for the email. */
+      return user.updateProfile({ displayName: name }).catch(function () {}).then(function () {
+        busy(btn, true, 'Sending verification email\u2026');
+        ensureProfileDoc(user, { name: name }).catch(function () {});
+        return user.sendEmailVerification(verifySettings()).then(function () { return null; }, function (e) { return e; });
+      }).then(function (sendErr) {
+        track('signup_complete', { method: 'password' });
+        busy(btn, false); showVerify(user);
+        if (sendErr) say('err', 'Your account is ready, but the verification email didn\u2019t send. Tap \u201cResend email\u201d.');
+        else say('ok', 'Account created! We sent a verification link to your email.');
+      });
+    }).catch(function (err) { flow = false; busy(btn, false); if (created) { showVerify(created); } fail(err, 'password'); });
   });
 
   /* ---------- email verification ---------- */
-  var verifyCooldown = null;
-  function showVerify(user) { $('verifyTo').textContent = user.email || ''; show('stepVerify'); }
+  var verifyCooldown = null, verifyPoll = null, verifyPollUntil = 0, verifyChecking = false, verifyDone = false;
+  function showVerify(user) {
+    $('verifyTo').innerHTML = emailHtml(user.email); show('stepVerify');
+    verifyDone = false; startVerifyPoll();
+  }
+  /* While the "Check your inbox" screen is open, notice the verification by itself
+     (every few seconds while the tab is visible, and as soon as the person comes
+     back to this tab), so nobody has to find and tap "I've verified". */
+  function pollVerifiedOnce() {
+    var u = auth.currentUser;
+    if (!u || verifyChecking || verifyDone || $('stepVerify').hidden) return;
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    if (Date.now() > verifyPollUntil) { stopVerifyPoll(); return; }
+    verifyChecking = true;
+    u.reload().then(function () {
+      verifyChecking = false;
+      var cu = auth.currentUser;
+      if (!cu || !cu.emailVerified || verifyDone) return;
+      verifyDone = true; stopVerifyPoll();
+      busy($('checkVerified'), true, 'Email verified \u2014 opening\u2026');
+      return cu.getIdToken(true).then(function () { say('ok', 'Email verified!'); finish(cu, false, 'password'); });
+    }, function () { verifyChecking = false; });
+  }
+  function startVerifyPoll() {
+    stopVerifyPoll(); verifyPollUntil = Date.now() + 10 * 60 * 1000;
+    verifyPoll = setInterval(pollVerifiedOnce, 5000);
+  }
+  function stopVerifyPoll() { if (verifyPoll) { clearInterval(verifyPoll); verifyPoll = null; } }
+  document.addEventListener('visibilitychange', function () { if (verifyPoll) pollVerifiedOnce(); });
+  window.addEventListener('focus', function () { if (verifyPoll) pollVerifiedOnce(); });
   $('resendVerify').addEventListener('click', function () {
     var u = auth.currentUser, b = this; if (!u) return;
     b.disabled = true;
@@ -323,11 +389,13 @@
   });
   $('checkVerified').addEventListener('click', function () {
     var u = auth.currentUser, b = this; if (!u) { say('err', 'Your session ended. Please sign in again.'); show('stepStart'); return; }
+    if (b.disabled || verifyDone) return;
     busy(b, true, 'Checking\u2026'); hush();
     u.reload().then(function () {
       var cu = auth.currentUser;
       if (!cu.emailVerified) { busy(b, false); say('info', 'Not verified yet. Open the email from ReelMela and tap the link, then tap this button again.'); return; }
-      return cu.getIdToken(true).then(function () { say('ok', 'Email verified!'); finish(cu, false, 'password'); });
+      verifyDone = true; stopVerifyPoll();
+      return cu.getIdToken(true).then(function () { say('ok', 'Email verified!'); finish(cu, false, 'password', b); });
     }).catch(function (err) { busy(b, false); fail(err, 'verify'); });
   });
   $('otherEmail').addEventListener('click', function () {
@@ -421,7 +489,12 @@
   RM.onUser(function (u) {
     if (flow) return;
     if (!u) { if (!$('stepSignedIn').hidden) show('stepStart'); return; }
-    if (RM.needsEmailVerify(u)) { showVerify(u); if (Q.get('verify') === '1') say('info', 'Please verify your email to continue.'); return; }
+    if (RM.needsEmailVerify(u)) {
+      showVerify(u);
+      if (Q.get('verify') === '1') say('info', 'Please verify your email to continue.');
+      else if (Q.get('verified') === '1') { hush(); pollVerifiedOnce(); } /* back from the link: re-check right away */
+      return;
+    }
     showSignedIn(u);
   });
 })();

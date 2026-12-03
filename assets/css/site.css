@@ -665,3 +665,12 @@ html:not(.rm-in) .rm-member{display:none!important}
 .appbar a[data-tab="creators.html"],.appbar a[data-tab="organisers.html"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .appbar a[data-tab="organisers.html"] .ic{color:var(--gold)}
 .nav-me-menu .rm-mode-switch{color:var(--gold)}
+
+/* Account menu (Dec 3 2026): a clear layer over the page — dimmed backdrop, never mixed into the content under it */
+.rm-scrim{display:none;position:fixed;inset:0;z-index:55;background:rgba(8,4,14,.55);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.rm-menu-open .rm-scrim{display:block}
+.nav-me-menu{z-index:130;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain}
+@media(max-width:520px){.nav-me-menu{position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;left:auto;width:min(300px,calc(100vw - 20px))}}
+.nav-me-hi small{overflow-wrap:anywhere}
+.hero-signin{margin:12px 0 0;color:var(--muted);font-weight:700;font-size:14.5px}.hero-signin a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.rm-mode-toast{border-radius:16px;width:max-content}

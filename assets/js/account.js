@@ -1,4 +1,4 @@
-/* ReelMela — account core (window.RM). v20261201a
+/* ReelMela — account core (window.RM). v20261203b
    The ONE place that owns Firebase Auth on every page:
    - initialises Firebase once (compat SDK 10.12.2) and registers the only
      onAuthStateChanged listener; pages subscribe with RM.onUser(cb)
@@ -80,8 +80,11 @@
       /* The one and only auth listener. */
       auth.onAuthStateChanged(function (u) {
         user = u || null;
-        writeHint(user);
-        setState(user ? 'in' : 'out');
+        /* An email/password account that hasn't verified its email yet is not
+           "signed in" for the header/nav: no avatar, no member nav, no hint. */
+        var shown = user && !needsEmailVerify(user) ? user : null;
+        writeHint(shown);
+        setState(shown ? 'in' : 'out');
         subs.slice().forEach(function (cb) { try { cb(user); } catch (e) { setTimeout(function () { throw e; }); } });
         var fns = readyFns; readyFns = [];
         fns.forEach(function (f) { f(user); });

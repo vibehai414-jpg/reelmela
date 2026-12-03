@@ -105,9 +105,20 @@
     tab.addEventListener('click', function (e) { if (pressed) { e.preventDefault(); e.stopPropagation(); pressed = false; } }, true);
   })();
   /* One-time hint so the long-press switch is discoverable. */
+  function rmAppbarVisible() {
+    var bar = document.querySelector('.appbar');
+    if (!bar) return false;
+    var cs = window.getComputedStyle(bar), r = bar.getBoundingClientRect();
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0 && r.top < window.innerHeight;
+  }
+  /* Only when the bottom tab bar is actually on screen (phones); on desktop there is
+     no bottom-right tab, so the hint waits for a visit where it makes sense. */
   if (!rmLs('reelmelaModeHint')) {
-    rmLsSet('reelmelaModeHint', '1');
-    setTimeout(function () { rmToast('Tip: long-press the ' + rmModeLabel(rmMode()) + ' tab (bottom-right) to switch to ' + rmModeLabel(rmMode() === 'organiser' ? 'creator' : 'organiser') + ' mode'); }, 1400);
+    setTimeout(function () {
+      if (!rmAppbarVisible()) return;
+      rmLsSet('reelmelaModeHint', '1');
+      rmToast('Tip: long-press the ' + rmModeLabel(rmMode()) + ' tab (bottom-right) to switch to ' + rmModeLabel(rmMode() === 'organiser' ? 'creator' : 'organiser') + ' mode');
+    }, 1400);
   }
 
   /* Active link in header, drawer, footer and bottom bar */
@@ -257,6 +268,12 @@
     var modeBtn = meEl.querySelector('.rm-mode-switch');
     if (modeBtn) modeBtn.addEventListener('click', function () { rmSetMode(rmMode() === 'organiser' ? 'creator' : 'organiser', { via: 'menu' }); });
     rmApplyMode(rmMode());
+    /* Dim the page behind the open account menu so it reads as a layer over the
+       content (not mixed into the buttons/cards under it); tap outside closes it. */
+    var scrim = document.createElement('div');
+    scrim.className = 'rm-scrim'; scrim.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(scrim);
+    meEl.addEventListener('toggle', function () { root.classList.toggle('rm-menu-open', meEl.open); });
     document.addEventListener('click', function (e) {
       document.querySelectorAll('.nav-me[open], .nav-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
     });
@@ -377,8 +394,10 @@
      unless we already know this browser is signed out (no SDK download for guests). */
   var lastUid = null;
   function onUser(u) {
-    uid = u ? u.uid : null;
     if (!db && window.RM) db = RM.db();
+    /* Unverified email sign-ups stay in the signed-out shell until they verify. */
+    if (u && window.RM && RM.needsEmailVerify && RM.needsEmailVerify(u)) u = null;
+    uid = u ? u.uid : null;
     if (u) {
       setState('in'); paint();
       if (db && lastUid !== u.uid) {
@@ -398,7 +417,7 @@
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
-  var V = '20261201a';
+  var V = '20261203b';
   (function boot() {
     var flag = lsGet('rm_auth');
     var start = function () { if (window.RM) RM.onUser(onUser); else if (!root.classList.contains('rm-in')) setState('out'); };
