@@ -50,7 +50,7 @@
     'auth/popup-closed-by-user': 'The Google window was closed. Tap \u201cContinue with Google\u201d to try again.',
     'auth/cancelled-popup-request': 'The Google window was closed. Tap \u201cContinue with Google\u201d to try again.',
     'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site, or we\u2019ll open Google in this tab.',
-    'auth/user-disabled': 'This account has been switched off. Write to admin@reelmela.overc.in for help.',
+    'auth/user-disabled': 'This account has been switched off. Write to vibehai414@gmail.com for help.',
     'auth/unauthorized-domain': 'Sign-in isn\u2019t enabled for this web address yet. Please open reelmela.overc.in.',
     'auth/operation-not-allowed': 'This sign-in method isn\u2019t switched on yet. Please use \u201cContinue with Google\u201d for now.',
     'auth/requires-recent-login': 'For your safety, please sign in again and retry.',
@@ -124,6 +124,7 @@
     $('acctTitle').innerHTML = ADMIN_FLOW ? 'Admin sign in' : TEXT[mode].title;
     $('acctSub').textContent = ADMIN_FLOW ? 'Use the Google account that runs ReelMela.' : TEXT[mode].sub;
     $('googleLbl').textContent = TEXT[mode].google;
+    if ($('ageGate')) $('ageGate').style.display = mode === 'signup' ? 'flex' : 'none';
     $('emailPickLbl').innerHTML = TEXT[mode].email;
     /* if a form is open, swap to the matching one */
     if (!$('methodForms').hidden && current === 'email') pick('email', true);
@@ -235,7 +236,9 @@
 
   /* ---------- Google ---------- */
   function google() {
-    hush(); flow = true;
+    hush();
+    if (mode === 'signup' && $('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
+    flow = true;
     var gb = $('googleBtn'); busy(gb, true, 'Opening Google\u2026');
     if (mode === 'signup') track('signup_start', { method: 'google' });
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -284,6 +287,7 @@
     var ok = fieldErr('suName', name.length >= 2 ? '' : 'Please enter your name.');
     ok = fieldErr('suEmail', validEmail(em) ? '' : 'Please enter a valid email address.') && ok;
     ok = fieldErr('suPassword', pw.length >= 8 ? '' : 'Use at least 8 characters.') && ok;
+    if ($('ageCheck') && !$('ageCheck').checked) { say('err', 'Please confirm you are 13 years or older to create an account.'); $('ageCheck').focus(); return; }
     if (!ok) { focusFirst(document.querySelector('#signupForm [aria-invalid=true]')); return; }
     flow = true; busy(btn, true, 'Creating account\u2026');
     track('signup_start', { method: 'password', step: 'submit' });
