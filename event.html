@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event details | ReelMela</title>
+<meta name="description" content="See what an event needs from its creators — script, audio, creator types, prize pool — and apply to join it with your Instagram handle.">
+<link rel="canonical" href="https://reelmela.overc.in/event.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Event details | ReelMela">
+<meta property="og:description" content="See what an event needs from its creators and apply to join it with your Instagram handle.">
+<meta property="og:url" content="https://reelmela.overc.in/event.html">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Event details | ReelMela">
+<meta name="twitter:description" content="See what an event needs from its creators and apply to join it with your Instagram handle.">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204b">
+<link rel="icon" href="/icon.svg?v=20261204b" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261204b" sizes="192x192" type="image/png">
+<script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204b">
+<style>
+.ev-req{display:grid;gap:10px;margin-top:14px}
+.ev-req .req{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#180C2E}
+.ev-req .req b{display:block;color:#fff;font-size:14px;margin-bottom:4px}
+.ev-req .req p{color:var(--muted);font-size:14px;margin:0;white-space:pre-wrap}
+.ev-req .req a{color:var(--gold);font-weight:700;word-break:break-all}
+.pill{display:inline-block;border:1px solid var(--line2);background:#150A26;color:var(--muted);padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px;margin:0 6px 6px 0}
+.apply-ok{display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600}
+.apply-err{display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600}
+</style>
+</head>
+<body>
+<h1 class="sr-h1">Event details — ReelMela</h1>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topnav"><div class="wrap topnav-in">
+  <div class="topnav-left"><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button><a href="index.html" class="logo" aria-label="ReelMela — home">Reel<i>Mela</i></a></div>
+  <nav class="primary-nav" aria-label="Main navigation"><a href="events.html">Explore</a><a href="creators.html">Creator</a><a href="business.html">Business</a></nav>
+  <div class="topnav-actions"><a href="auth.html" class="nav-signin">Sign in</a><a href="upload.html" class="btn btn-accent btn-sm nav-cta">Upload a clip</a></div>
+</div></header>
+<div class="drawer" id="siteDrawer" hidden>
+  <button type="button" class="drawer-backdrop" data-close aria-label="Close menu" tabindex="-1"></button>
+  <nav class="drawer-panel" aria-label="All pages">
+    <div class="drawer-head"><a href="index.html" class="logo" aria-label="ReelMela — home">Reel<i>Mela</i></a><button type="button" class="drawer-close" data-close aria-label="Close menu">&times;</button></div>
+    <div class="drawer-group"><h2>Explore</h2><a href="index.html">Home</a><a href="events.html">Events</a><a href="feed.html">Feed</a><a href="leaderboard.html">Leaderboard</a></div>
+    <div class="drawer-group"><h2>Creator</h2><a href="creators.html">Creator hub</a><a href="upload.html">Upload a clip</a><a href="wallet.html">Wallet</a><a href="earn.html">Earnings</a><a href="how-it-works.html">How it works</a></div>
+    <div class="drawer-group"><h2>Business</h2><a href="business.html">Business overview</a><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="shops.html">Shops</a><a href="pricing.html">Pricing</a></div>
+    <div class="drawer-group"><h2>Account</h2><a href="auth.html">Sign in</a><a href="profile.html">Profile</a><a href="legal.html">Terms &amp; Privacy</a></div>
+    <div class="drawer-cta"><a href="events.html" class="btn btn-accent">See live events</a></div>
+  </nav>
+</div>
+
+<main id="main">
+<section aria-label="Event details"><div class="wrap">
+  <p id="evLoading" style="color:var(--muted);font-weight:700">Loading event…</p>
+  <div id="evNotFound" hidden>
+    <div class="sec-head"><div class="kicker">Event details</div><h2>That event isn't here.</h2><p>It may have been removed, or the link is old.</p></div>
+    <a href="events.html" class="btn btn-accent">See live events →</a>
+  </div>
+  <div id="evMain" hidden>
+    <div class="sec-head"><div class="kicker" id="evKicker">Event detail</div><h2 id="evName">—</h2><p id="evIntro" style="color:var(--muted)"></p></div>
+    <div class="ev-meta" id="evMeta" style="margin-bottom:18px"></div>
+    <div id="evTypes" style="margin-bottom:18px"></div>
+
+    <div class="plain-card" style="margin-bottom:18px">
+      <h3 style="margin:0 0 4px">What the organiser needs</h3>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 6px">Everything the organiser asked for, for this event. Read it before you apply.</p>
+      <div class="ev-req" id="evReqs"></div>
+      <p id="evNoReqs" style="color:var(--muted);font-size:14px;margin-top:10px" hidden>No special requirements — just show up, film your 15–30 sec clip, and upload it.</p>
+    </div>
+
+    <div class="cta-box" style="margin-bottom:18px">
+      <h3 style="margin:0 0 6px">How you earn from this event</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">The aftermovie is free and pays ₹0. You earn from verified views on the one video you post on your own account, with ReelMela mentioned, tagged and collaged in — your verified views ÷ total verified views × <b id="evPoolNote" style="color:#fff">the pool</b>, capped at 30% per creator, ₹100 minimum payout.</p>
+    </div>
+
+    <div class="plain-card" id="applyCard">
+      <h3 style="margin:0 0 4px">Apply to join this event</h3>
+      <p style="color:var(--muted);font-size:14px;margin:0 0 16px">The organiser confirms you on Instagram. Your Instagram handle is a must — your mobile number is optional.</p>
+      <form id="applyForm" novalidate>
+        <div class="field"><label for="apIg" style="display:block;font-weight:700;margin-bottom:6px">Instagram handle *</label><input type="text" id="apIg" placeholder="@your.handle" autocomplete="username" required><p style="color:var(--dim);font-size:13px;margin:6px 0 0">Without the @ is fine too. This is how the organiser finds and confirms you.</p></div>
+        <div class="field"><label for="apPhone" style="display:block;font-weight:700;margin-bottom:6px">WhatsApp / mobile (optional)</label><input type="tel" id="apPhone" placeholder="+91 98765 43210" autocomplete="tel"></div>
+        <div class="field"><label for="apName" style="display:block;font-weight:700;margin-bottom:6px">Your name (optional)</label><input type="text" id="apName" placeholder="Your name" autocomplete="name"></div>
+        <button type="submit" class="btn btn-accent" id="apSubmit" style="width:100%">Apply to join →</button>
+      </form>
+      <div class="apply-ok" id="apOk" role="status"></div>
+      <div class="apply-err" id="apErr" role="alert"></div>
+    </div>
+    <div class="plain-card" id="applyClosed" hidden>
+      <h3 style="margin:0 0 4px">Applications are closed for now</h3>
+      <p style="color:var(--muted);font-size:14px;margin:0">This event is waiting for approval — applications open once it goes live.</p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+      <a href="upload.html" class="btn btn-accent">Upload your clip — 15–30 sec</a>
+      <a href="events.html" class="btn btn-line">← All events</a>
+    </div>
+  </div>
+</div></section>
+</main>
+<div class="lights" aria-hidden="true"></div>
+<footer class="site-footer" aria-label="ReelMela footer"><div class="wrap">
+  <div class="foot-bottom"><span>Contact: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
+</div></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/js/account.js?v=20261204b"></script>
+<script>
+/* EVENT DETAILS — event.html?id=<docId> or ?name=<event name> */
+var firebaseConfig={apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",authDomain:"reelmela-82217.firebaseapp.com",projectId:"reelmela-82217",storageBucket:"reelmela-82217.firebasestorage.app",messagingSenderId:"155518655931",appId:"1:155518655931:web:ca918d139a2c17799c389e"};
+var _db=null;
+function getDb(){ if(_db) return _db; if(typeof firebase==='undefined') return null; try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); _db=firebase.firestore(); }catch(err){ return null; } return _db; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>\"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtRs(n){ return '₹'+Math.round(n||0).toLocaleString('en-IN'); }
+function nowIso(){ return new Date().toISOString(); }
+function qp(k){ try{ return new URLSearchParams(location.search).get(k)||''; }catch(e){ return ''; } }
+
+/* The 3 public demo events (same as events.html / creators.html) — shown when
+   Firestore is empty or unreachable, and when the link names one of them. */
+var BUILTIN=[
+  {name:'College Fest',date:'Today · 4 PM',venue:'Main Ground',pool:10000,status:'LIVE',type:'College Fest',visibility:'public',workMode:'onsite',creatorTypes:['Vlog','Dance','Music'],blurb:'Main Ground · Dance, music & the annual fest crowd.'},
+  {name:'Indore Garba Night',date:'Friday · 7 PM',venue:'Indore',pool:15000,status:'UPCOMING',type:'Garba',visibility:'public',workMode:'onsite',creatorTypes:['Dance','Music','Vlog'],blurb:'Indore · 2,000 people in one circle, 2,000 phones up.'},
+  {name:'Bhopal Music Fest',date:'Next Sat · 5 PM',venue:'Bhopal',pool:25000,status:'UPCOMING',type:'Music',visibility:'public',workMode:'onsite',creatorTypes:['Music','Vlog','Lifestyle'],blurb:'Bhopal · Two stages, local bands, lake-side crowd.'}
+];
+var ev=null; /* the loaded event */
+
+function statusBadge(st){
+  st=String(st||'UPCOMING').toUpperCase();
+  if(st==='LIVE') return '<span class="badge-live"><span class="live-dot" style="background:#fff"></span> LIVE</span>';
+  return '<span class="badge">'+esc(st)+'</span>';
+}
+function render(){
+  document.getElementById('evLoading').hidden=true;
+  document.getElementById('evMain').hidden=false;
+  document.title=ev.name+' | ReelMela';
+  document.getElementById('evKicker').textContent='Event detail · '+String(ev.status||'UPCOMING');
+  document.getElementById('evName').textContent=ev.name;
+  document.getElementById('evIntro').textContent=[ev.venue,ev.date].filter(Boolean).join(' · ')+(ev.blurb?' — '+ev.blurb:'');
+  var meta=[
+    ['<b>'+statusBadge(ev.status)+'</b>','Status'],
+    ['<b>'+esc(ev.date||'—')+'</b>','Date'],
+    ['<b>'+esc(ev.venue||'—')+'</b>','Venue'],
+    ['<b>'+esc(ev.type||'Other')+'</b>','Type'],
+    ['<b>'+fmtRs(ev.pool)+'</b>','Prize pool'],
+    ['<b>'+esc(ev.visibility||'public')+'</b>','Access'],
+    ['<b>'+(ev.workMode==='wfm'||ev.workMode==='remote'?'🏠 Work from home':'📍 On site')+'</b>','Work mode'],
+    ['<b>'+esc((ev.organiser&&ev.organiser.name)||'ReelMela')+'</b>','Organiser']
+  ];
+  document.getElementById('evMeta').innerHTML=meta.map(function(m){ return '<div>'+m[0]+'<small>'+m[1]+'</small></div>'; }).join('');
+  var types=(ev.creatorTypes||[]);
+  document.getElementById('evTypes').innerHTML=types.length?'<span style="color:var(--muted);font-weight:700;font-size:13px">Creators wanted: </span>'+types.map(function(t){ return '<span class="pill">'+esc(t)+'</span>'; }).join(''):'';
+  document.getElementById('evPoolNote').textContent=fmtRs(ev.pool)+' pool';
+  var reqs=[];
+  if(ev.script) reqs.push(['Script','<p>'+esc(ev.script)+'</p>']);
+  if(ev.audioUrl) reqs.push(['Audio for the reel','<a href="'+esc(ev.audioUrl)+'" target="_blank" rel="noopener">'+esc(ev.audioUrl)+'</a>']);
+  if(ev.notes) reqs.push(['Notes from the organiser','<p>'+esc(ev.notes)+'</p>']);
+  if(types.length) reqs.push(['Creator types wanted','<p>'+esc(types.join(', '))+'</p>']);
+  reqs.push(['Work mode','<p>'+(ev.workMode==='wfm'||ev.workMode==='remote'?'Work from home — film and upload from home.':'On site — be at the venue.')+'</p>']);
+  reqs.push(['Clip','<p>15–30 seconds, filmed at the event. Upload it from this page after you apply.</p>']);
+  document.getElementById('evReqs').innerHTML=reqs.map(function(r){ return '<div class="req"><b>'+r[0]+'</b>'+r[1]+'</div>'; }).join('');
+  document.getElementById('evNoReqs').hidden=reqs.length>0;
+  var open=String(ev.status||'UPCOMING').toUpperCase()==='UPCOMING'||String(ev.status||'').toUpperCase()==='LIVE';
+  document.getElementById('applyCard').hidden=!open;
+  document.getElementById('applyClosed').hidden=open;
+  /* Prefill the name when signed in. */
+  try{
+    var u=(window.firebase&&firebase.auth&&firebase.auth().currentUser)||null;
+    if(u&&u.displayName) document.getElementById('apName').value=u.displayName;
+  }catch(e){}
+}
+function notFound(){
+  document.getElementById('evLoading').hidden=true;
+  document.getElementById('evNotFound').hidden=false;
+}
+function load(){
+  var id=qp('id'), name=qp('name');
+  var db=getDb();
+  if(id&&db){
+    db.collection('events').doc(id).get().then(function(doc){
+      if(doc.exists){ ev=doc.data()||{}; ev._id=doc.id; render(); }
+      else if(name){ loadByName(name); } else notFound();
+    }).catch(function(){ if(name) loadByName(name); else notFound(); });
+    return;
+  }
+  if(name){ loadByName(name); return; }
+  notFound();
+}
+function loadByName(name){
+  var b=BUILTIN.filter(function(x){ return x.name.toLowerCase()===String(name).toLowerCase(); })[0];
+  if(b){ ev=b; render(); return; }
+  var db=getDb();
+  if(!db){ notFound(); return; }
+  db.collection('events').orderBy('createdAt','desc').limit(20).get().then(function(snap){
+    var found=null;
+    snap.forEach(function(d){ var v=d.data()||{}; if(String(v.name||'').toLowerCase()===String(name).toLowerCase()&&!found){ v._id=d.id; found=v; } });
+    if(found){ ev=found; render(); } else notFound();
+  }).catch(function(){ notFound(); });
+}
+
+document.getElementById('applyForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var ok=document.getElementById('apOk'), err=document.getElementById('apErr');
+  ok.style.display='none'; err.style.display='none';
+  var ig=document.getElementById('apIg').value.trim().replace(/^@/,'');
+  var phone=document.getElementById('apPhone').value.trim();
+  var nm=document.getElementById('apName').value.trim();
+  if(!ig){ err.textContent='Your Instagram handle is a must — add it so the organiser can find you.'; err.style.display='block'; document.getElementById('apIg').focus(); return; }
+  var db=getDb();
+  if(!db){ err.textContent='Could not reach ReelMela right now — check your connection and try again.'; err.style.display='block'; return; }
+  var u=null;
+  try{ u=(window.firebase&&firebase.auth&&firebase.auth().currentUser)||null; }catch(e){}
+  var btn=document.getElementById('apSubmit'); btn.disabled=true; btn.textContent='Applying…';
+  var doc={
+    creatorId:u?u.uid:('ig:'+ig.toLowerCase()),
+    creatorName:nm||('@'+ig),
+    creatorInstagram:ig,
+    projectName:ev.name,
+    projectCategory:String(ev.type||'Other'),
+    projectBudget:Number(ev.pool)||0,
+    status:'PENDING',
+    createdAt:nowIso()
+  };
+  if(phone) doc.whatsapp=phone;
+  db.collection('applications').add(doc).then(function(){
+    btn.disabled=false; btn.textContent='Apply to join →';
+    document.getElementById('applyForm').style.display='none';
+    ok.textContent='Applied ✓ — @'+ig+' is in for '+ev.name+'. The organiser will confirm you on Instagram.';
+    ok.style.display='block';
+  }).catch(function(er){
+    btn.disabled=false; btn.textContent='Apply to join →';
+    err.textContent='Could not send your application'+(er&&er.message?' — '+er.message:'')+'. Try again.';
+    err.style.display='block';
+  });
+});
+load();
+</script>
+
+<nav class="appbar" aria-label="Primary mobile navigation">
+  <a href="index.html" data-tab="index.html"><span class="ic" aria-hidden="true">⌂</span><span class="lbl">Home</span></a>
+  <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Events</span></a>
+  <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
+  <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
+  <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
+</nav>
+<script src="/assets/js/site.js?v=20261204b" defer></script>
+<script src="/assets/chatbot.js?v=20261204b"></script>
+</body>
+</html>

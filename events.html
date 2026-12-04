@@ -109,9 +109,9 @@
         <p>Main Ground · Dance, music &amp; the annual fest crowd. The pilot event — this is where ReelMela proves itself.</p>
         <div class="ev-meta"><div><b><span id="cardClips">—</span> clips</b><small>Uploaded</small></div><div><b><span id="cardCreators">—</span> creators</b><small>Joined</small></div><div><b>₹10,000</b><small>Prize pool</small></div><div><b>Today · 4 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="College Fest"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="event.html?name=College%20Fest" class="btn btn-line punch-btn" style="width:100%;margin-top:10px">🎟️ Punch ticket</a>
         <a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Upload your clip</a>
-        <a href="#collegefest" class="btn btn-line" style="width:100%;margin-top:10px">View event details ↓</a>
+        <a href="event.html?name=College%20Fest" class="btn btn-line" style="width:100%;margin-top:10px">View event details ↓</a>
         <a href="events.html" class="rm-guest" style="display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--muted);font-weight:700;margin-top:6px">See live events →</a>
       </div>
     </article>
@@ -121,7 +121,7 @@
         <p>Indore · 2,000 people in one circle, 2,000 phones up. One reel that actually feels like being inside it.</p>
         <div class="ev-meta"><div><b>Open</b><small>Join now</small></div><div><b>— clips</b><small>Opens at gates</small></div><div><b>₹15,000</b><small>Prize pool</small></div><div><b>Friday · 7 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="Indore Garba Night"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="event.html?name=Indore%20Garba%20Night" class="btn btn-line punch-btn" style="width:100%;margin-top:10px">🎟️ Punch ticket</a>
         <a href="upload.html" class="btn btn-line rm-guest" style="width:100%;margin-top:10px">Join — Garba Night</a><p class="ev-soon rm-member">&#127903; Uploads open at the gates · Friday · 7 PM</p>
       </div>
     </article>
@@ -131,7 +131,7 @@
         <p>Bhopal · Two stages, local bands, lake-side crowd. Organizer gets a free aftermovie + one reel promoted by every creator there.</p>
         <div class="ev-meta"><div><b>Open</b><small>Join now</small></div><div><b>— clips</b><small>Opens at gates</small></div><div><b>₹25,000</b><small>Prize pool</small></div><div><b>Next Sat · 5 PM</b><small>Date</small></div></div>
         <div class="rate-row" data-event="Bhopal Music Fest"><span class="rate-label">Rate this event</span><span class="rate-stars"><button type="button" data-n="1" aria-label="Rate 1 out of 5 stars">★</button><button type="button" data-n="2" aria-label="Rate 2 out of 5 stars">★</button><button type="button" data-n="3" aria-label="Rate 3 out of 5 stars">★</button><button type="button" data-n="4" aria-label="Rate 4 out of 5 stars">★</button><button type="button" data-n="5" aria-label="Rate 5 out of 5 stars">★</button></span><span class="rate-line">Be the first to rate it</span></div>
-        <button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>
+        <a href="event.html?name=Bhopal%20Music%20Fest" class="btn btn-line punch-btn" style="width:100%;margin-top:10px">🎟️ Punch ticket</a>
         <a href="upload.html" class="btn btn-line rm-guest" style="width:100%;margin-top:10px">Join — Bhopal Music Fest</a><p class="ev-soon rm-member">&#127903; Uploads open at the gates · Next Sat · 5 PM</p>
       </div>
     </article>
@@ -291,16 +291,7 @@ function burstConfetti(x,y){
   }
 }
 
-/* Ticket punch (Phase 1, 30 Nov 2026): stamp the card + confetti */
-function punchCard(btn){
-  var card=btn.closest ? btn.closest('.event') : null;
-  if(card && !card.querySelector('.ticket-stamp')){
-    var st=document.createElement('div'); st.className='ticket-stamp'; st.textContent='PUNCHED ★';
-    card.appendChild(st);
-  }
-  var r=btn.getBoundingClientRect(); burstConfetti(r.left+r.width/2, r.top);
-  btn.textContent='Punched ✓'; btn.disabled=true;
-}
+
 
 /* EVENTS LIST + CREATE — Firestore 'events' (project reelmela-82217) */
 var BUILTIN=[
@@ -328,6 +319,7 @@ function evBrief(v){
   return (bits.length?'<p style="color:var(--muted);font-size:13.5px;margin-top:6px">'+bits.join(' · ')+'</p>':'')+det;
 }
 function evCard(v){
+  var durl=v._id?'event.html?id='+encodeURIComponent(v._id):'event.html?name='+encodeURIComponent(v.name);
   return '<article class="event"><div class="event-body"><h3>'+esc(v.name)+'</h3>'
     +'<p>'+esc(v.venue||'')+' · '+esc(v.date||'')+'</p>'
     +evBrief(v)
@@ -335,7 +327,7 @@ function evCard(v){
     +'<div><b>₹'+Number(v.pool||0).toLocaleString('en-IN')+'</b><small>Prize pool</small></div>'
     +'<div><b>'+esc(v.visibility||'public')+'</b><small>Access</small></div></div>'
     +rateRow(v.name)
-    +'<button type="button" class="btn btn-line punch-btn" style="width:100%;margin-top:10px" onclick="punchCard(this)">🎟️ Punch ticket</button>'
+    +'<a href="'+durl+'" class="btn btn-line punch-btn" style="width:100%;margin-top:10px">🎟️ Punch ticket</a>'
     +'<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Upload your clip</a></div></article>';
 }
 function loadEvents(){
@@ -345,7 +337,7 @@ function loadEvents(){
   if(!db){ return; }
   db.collection('events').orderBy('createdAt','desc').limit(20).get().then(function(snap){
     var items=[];
-    snap.forEach(function(d){ var v=d.data()||{}; v.status=v.status||'UPCOMING'; items.push(v); });
+    snap.forEach(function(d){ var v=d.data()||{}; v.status=v.status||'UPCOMING'; v._id=d.id; items.push(v); });
     /* Public list shows ONLY approved events — PENDING and REJECTED stay hidden
        until the admin approves them in admin.html. */
     items=items.filter(function(v){ return v.status==='UPCOMING'||v.status==='LIVE'; });
@@ -568,7 +560,6 @@ refreshRatings();
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/wheel-loader.js?v=20261204c" defer></script>
 <script src="/assets/js/site.js?v=20261204b" defer></script>
 
 <script src="/assets/chatbot.js?v=20261204b"></script>

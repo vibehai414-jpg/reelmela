@@ -338,7 +338,7 @@ function openNowCard(ev) {
     '<p style="margin-top:8px">' + esc(ev.blurb || (venue ? venue + ' · Join and upload your clip.' : 'Join and upload your clip.')) + '</p>' +
     '<div class="ev-meta"><div><b>' + esc(pool) + '</b><small>Prize pool</small></div><div><b>' + esc(when || '—') + '</b><small>Date</small></div><div><b>' + esc(venue || '—') + '</b><small>Venue</small></div></div>' +
     '<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Join — upload your clip</a>' +
-    '<a href="events.html" class="btn btn-line" style="width:100%;margin-top:10px">View event details →</a>' +
+    '<a href="' + (ev.id ? 'event.html?id=' + encodeURIComponent(ev.id) : 'event.html?name=' + encodeURIComponent(ev.name)) + '" class="btn btn-line" style="width:100%;margin-top:10px">View event details →</a>' +
     '</div></article>';
 }
 function renderOpenNow(list) {
@@ -358,7 +358,7 @@ function renderOpenNow(list) {
       var v = d.data() || {};
       var st = String(v.status || '').toUpperCase();
       if (st !== 'UPCOMING' && st !== 'LIVE') return;
-      list.push({ name: v.name || 'Untitled event', venue: v.venue || v.city || '', when: v.date || '', pool: v.pool || 10000, status: st, blurb: v.description || v.blurb || '' });
+      list.push({ id: d.id, name: v.name || 'Untitled event', venue: v.venue || v.city || '', when: v.date || '', pool: v.pool || 10000, status: st, blurb: v.description || v.blurb || '' });
     });
     renderOpenNow(list);
   }).catch(function () { renderOpenNow(null); });
