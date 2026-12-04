@@ -133,6 +133,27 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---------- referrals (earn.html — refer and earn: verified creators get
+    // 10% of the organiser fee back as ReelMela credits, not cash) ----------
+    // Public create (no sign-in, like hireRequests); the admin matches the
+    // referrer's Instagram ID against approved creators before confirming.
+    // Confirmed referrals are public-read so the creator's Wallet can show
+    // their credits; PENDING ones stay admin-only (they hold the organiser's
+    // contact). Fee/credit start at 0 and are set by the admin on confirm.
+    match /referrals/{id} {
+      allow create: if data().status == 'PENDING'
+        && str(data().referrerName, 200) && data().referrerName.size() > 0
+        && str(data().referrerInstagram, 100) && data().referrerInstagram.size() > 0
+        && str(data().org, 200) && data().org.size() > 0
+        && str(data().contact, 200) && data().contact.size() > 0
+        && str(data().date, 100)
+        && data().fee is number && data().fee >= 0
+        && data().credit is number && data().credit >= 0
+        && str(data().createdAt, 100);
+      allow read: if isAdmin() || resource.data.status == 'CONFIRMED';
+      allow update, delete: if isAdmin();
+    }
+
     // ---------- withdrawals (wallet.html — sign-in required on the page since Auth v2) ----------
     // Money collections (withdrawals, payoutPosts, ledger) are read-only for users:
     // users can only ADD a request/post; status, paid/rejected and every update or

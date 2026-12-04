@@ -105,6 +105,7 @@
     <button type="button" class="btn btn-accent" id="wLoad">Show my wallet</button>
     <div class="result-box" style="margin-top:18px"><div style="color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.06em">BALANCE</div><div class="amt" id="wBalance">₹0</div><div id="wMeta" style="color:var(--muted);font-size:14px;margin-top:6px">Enter your name to load your earnings.</div></div>
     <div id="wEvents" style="margin-top:18px"></div>
+    <div id="wCredits"></div>
   </div>
   <div class="plain-card rm-fold" style="margin-top:20px">
     <button type="button" class="rm-fold-btn" aria-expanded="false">&#128184; Withdraw via UPI</button>
@@ -229,6 +230,22 @@ document.getElementById('wLoad').addEventListener('click',function(){
     bal.textContent=fmtRs(totalEarn);
     meta.textContent=Object.keys(byEvent).length?('Computed from your saved payout posts. Cap ₹3,000 per event, ₹100 minimum.'):'No payout posts found for that name yet. Add yours on the Earn page.';
     ev.innerHTML=rows;
+    /* Referral credits — confirmed referrals only (public-read). Credits are
+       cash-equivalent, not cash: they can't be withdrawn via UPI. */
+    var crBox=document.getElementById('wCredits');
+    db.collection('referrals').where('status','==','CONFIRMED').get().then(function(csnap){
+      var totalCr=0, crows='';
+      csnap.forEach(function(d){ var v=d.data()||{};
+        if((v.referrerName||'').trim().toLowerCase()!==name.toLowerCase()) return;
+        var cr=Number(v.credit)||0; totalCr+=cr;
+        crows+='<p style="color:var(--muted)">'+esc(v.org||'Referral')+' — '+(v.fee?'package '+fmtRs(v.fee):'no fee')+' → <b style="color:#fff">'+fmtRs(cr)+' credits</b></p>';
+      });
+      if(crBox){
+        crBox.innerHTML = totalCr>0
+          ? '<div class="result-box" style="margin-top:18px"><div style="color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.06em">REELMELA CREDITS</div><div class="amt">'+fmtRs(totalCr)+'</div><div style="color:var(--muted);font-size:14px;margin-top:6px">Earned by referring events — 10% of the organiser fee, per confirmed referral.</div></div>' + crows + '<p style="color:var(--muted);font-size:13px;margin-top:8px">Credits are cash-equivalent, not cash: spend them on PRO, Reel Ka Kuan or a future event fee. They can’t be withdrawn via UPI.</p>'
+          : '<p style="color:var(--muted);font-size:14px;margin-top:18px">No referral credits yet — refer an event on the Earn page and earn 10% of the organiser fee back in credits.</p>';
+      }
+    }).catch(function(){ if(crBox) crBox.innerHTML=''; });
   }).catch(function(){ meta.textContent='Could not load payout posts — the “payoutPosts” rules may not be published yet.'; });
 });
 function withdrawReq(e){

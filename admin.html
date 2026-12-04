@@ -307,6 +307,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h2>Moderate</h2>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge="events">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge="hireRequests">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="referrals" aria-selected="false"><span class="ic" aria-hidden="true">🎁</span><span>Referrals</span> <i class="badge" data-badge="referrals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge="creators">–</i></button>
@@ -370,6 +371,18 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h3 class="subh">All requests</h3>
       <div data-list="hireRequests"></div>
       <div class="note">Confirm means you will arrange the creators — contact the organiser on the email / WhatsApp they gave and agree the next step. Rejected requests stay in the list for the record.</div>
+    </div>
+
+    <!-- REFERRALS -->
+    <div class="panel" data-panel="referrals" hidden>
+      <div class="phead"><div><h2>Referrals <span class="hi">· रेफ़रल</span></h2><p class="muted sum" data-sum="referrals"></p></div><button class="btn btn-line btn-sm" data-refresh="referrals" type="button">Refresh</button></div>
+      <div class="err" data-err="referrals" hidden></div>
+      <div class="adm-counts" id="refCounts" aria-live="polite"></div>
+      <h3 class="subh">Waiting for approval</h3>
+      <div data-list="referralsPending"></div>
+      <h3 class="subh">All referrals</h3>
+      <div data-list="referrals"></div>
+      <div class="note">Confirm only after the event has booked and the organiser fee is known — pick the package and the 10% credit is issued in ReelMela credits (not cash). Confirm only for verified creators: the card shows whether the Instagram ID matches an approved creator. Rejected referrals stay in the list for the record.</div>
     </div>
 
     <!-- CLIPS -->
@@ -511,6 +524,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge-m="events">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge-m="hireRequests">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="referrals" aria-selected="false"><span class="ic" aria-hidden="true">🎁</span><span>Referrals</span> <i class="badge" data-badge-m="referrals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge-m="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge-m="creators">–</i></button>
@@ -734,6 +748,67 @@ LOADERS.hireRequests = function () {
     listEl('hireRequestsPending').innerHTML = pend.length ? pend.map(function (x) { return hireCard(x, true); }).join('') : '<p class="empty">No hire requests waiting for approval.</p>';
     listEl('hireRequests').innerHTML = arr.length ? arr.map(function (x) { return hireCard(x, false); }).join('') : '<p class="empty">No hire requests yet.</p>';
   }, function () { listEl('hireRequestsPending').innerHTML = ''; listEl('hireRequests').innerHTML = ''; });
+};
+
+
+/* ---------- 1c. REFERRALS (refer and earn: verified creators get 10% of the
+   organiser fee back as ReelMela credits, not cash) ---------- */
+var REF_PACKAGES = [{label:'Basic — free', fee:0}, {label:'Growth — ₹4,999', fee:4999}, {label:'Premium — ₹19,999', fee:19999}];
+function refTone(s) { return s === 'CONFIRMED' ? 'green' : s === 'PENDING' ? 'pink' : s === 'REJECTED' ? 'red' : ''; }
+function refPackageLabel(fee) { return fee === 19999 ? 'Premium' : fee === 4999 ? 'Growth' : 'Basic'; }
+/* Verified = the referrer's Instagram ID matches a creator the admin
+   approved (creators collection, status 'approved'). */
+function refVerified(ig) {
+  var id = String(ig || '').replace(/^@/, '').toLowerCase();
+  if (!id) return false;
+  return (DATA.creators || []).some(function (x) {
+    return String(x.d.instagramId || '').replace(/^@/, '').toLowerCase() === id && x.d.status === 'approved';
+  });
+}
+function refCard(item, pendingView) {
+  var d = item.d, st = d.status || 'PENDING';
+  var verified = refVerified(d.referrerInstagram);
+  var h = '<div class="item"><h3>' + esc(d.org || '(no name)') + pill(st, refTone(st)) + '</h3>'
+    + '<p class="meta">Referred by <b style="color:#fff">' + esc(d.referrerName || '—') + '</b>' + (d.referrerInstagram ? ' · @' + esc(String(d.referrerInstagram).replace(/^@/, '')) : '')
+    + ' · ' + (verified ? '<span class="pill green">✓ Verified creator</span>' : '<span class="pill pink">Not verified yet</span>') + '</p>'
+    + '<p class="body">Organiser contact: <b>' + esc(d.contact || '—') + '</b>' + (d.date ? ' · Event date ' + esc(d.date) : '') + '</p>'
+    + '<p class="meta">Referred ' + esc(fmtTime(d.createdAt)) + '</p>';
+  if (st === 'CONFIRMED') {
+    h += '<p class="meta">Package <b style="color:#fff">' + esc(refPackageLabel(d.fee)) + ' (' + rs(d.fee) + ')</b> · Credit issued <b style="color:#fff">' + rs(d.credit) + ' in ReelMela credits</b>' + (d.confirmedAt ? ' · ' + esc(fmtTime(d.confirmedAt)) : '') + '</p>';
+  }
+  h += '<div class="acts">';
+  if (pendingView) {
+    h += '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-refpkg="' + esc(item.id) + '" aria-label="Organiser package">'
+      + REF_PACKAGES.map(function (p) { return '<option value="' + p.fee + '">' + esc(p.label) + '</option>'; }).join('')
+      + '</select>'
+      + btn('Confirm — issue 10% credits', 'refConfirm', 'referrals', item.id, 'btn-ok')
+      + btn('Reject', 'setStatus', 'referrals', item.id, 'btn-bad', ' data-val="REJECTED"');
+  } else {
+    h += btn('Delete', 'del', 'referrals', item.id, 'btn-bad');
+  }
+  return h + '</div>' + itemMsg(item.id) + '</div>';
+}
+LOADERS.referrals = function () {
+  loading('referralsPending'); loading('referrals');
+  /* The verified badge needs the creators list; make sure it is loaded
+     before rendering (the creators loader runs in parallel). */
+  var haveCreators = (DATA.creators && DATA.creators.length) ? Promise.resolve(DATA.creators) : fetchCol('creators').catch(function () { return []; });
+  return haveCreators.then(function () { return fetchCol('referrals'); }).then(function (arr) {
+    var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
+    var conf = arr.filter(function (x) { return x.d.status === 'CONFIRMED'; });
+    var credits = conf.reduce(function (s, x) { return s + (Number(x.d.credit) || 0); }, 0);
+    setBadge('referrals', pend.length, arr.length);
+    setSum('referrals', arr.length + ' referrals · ' + pend.length + ' waiting · ' + rs(credits) + ' credits issued');
+    var rc = document.getElementById('refCounts');
+    if (rc) {
+      rc.innerHTML = '<div class="cbox"><b>' + arr.length + '</b><span>Total referrals</span></div>'
+        + '<div class="cbox"><b>' + pend.length + '</b><span>Waiting</span></div>'
+        + '<div class="cbox"><b>' + conf.length + '</b><span>Confirmed</span></div>'
+        + '<div class="cbox"><b>' + rs(credits) + '</b><span>Credits issued</span></div>';
+    }
+    listEl('referralsPending').innerHTML = pend.length ? pend.map(function (x) { return refCard(x, true); }).join('') : '<p class="empty">No referrals waiting for approval.</p>';
+    listEl('referrals').innerHTML = arr.length ? arr.map(function (x) { return refCard(x, false); }).join('') : '<p class="empty">No referrals yet.</p>';
+  }, function () { listEl('referralsPending').innerHTML = ''; listEl('referrals').innerHTML = ''; });
 };
 
 /* ---------- 2. CLIPS ---------- */
@@ -1131,6 +1206,11 @@ document.addEventListener('click', function (e) {
     run(b, c, id, ref.update(upd), 'save the event changes');
   } else if (act === 'setStatus') {
     run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
+  } else if (act === 'refConfirm') {
+    var sel = document.querySelector('[data-refpkg="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    var fee = parseFloat(sel ? sel.value : 0) || 0;
+    var credit = Math.round(fee * 0.10);
+    run(b, c, id, ref.update({ status: 'CONFIRMED', fee: fee, credit: credit, reviewedAt: nowIso(), confirmedAt: nowIso() }), 'confirm the referral and issue the credits');
   } else if (act === 'del') {
     if (!confirmed(b, 'Delete this for good?', 'This cannot be undone.', 'Delete')) return;
     run(b, c, id, ref.delete(), 'delete this item');
@@ -1242,7 +1322,7 @@ function selectTab(name) {
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['insights', 'events', 'hireRequests', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
+var ORDER = ['insights', 'events', 'hireRequests', 'referrals', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   loadInsights();
