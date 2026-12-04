@@ -257,6 +257,8 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 .adm-counts .cbox b{display:block;font-size:22px;color:#fff;line-height:1.1}
 .adm-counts .cbox span{font-size:12px;color:var(--muted)}
 @media(max-width:640px){.adm-counts{grid-template-columns:repeat(2,1fr)}}
+.bulkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:#0E0619}
+.bulkbar .muted{font-size:13px}
 .ev-edit{margin-top:12px;border-top:1px dashed var(--line2);padding-top:4px}
 .ev-edit label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
 .ev-edit .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -311,6 +313,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge="creators">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="applications" aria-selected="false"><span class="ic" aria-hidden="true">&#128203;</span><span>Applications</span> <i class="badge" data-badge="applications">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge="reports">–</i></button>
       <h2>Money</h2>
       <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge="withdrawals">–</i></button>
@@ -355,6 +358,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
         <div id="admEvFormMount"></div>
       </div>
       <h3 class="subh">Waiting for approval</h3>
+      <div class="bulkbar" data-bulk="events"></div>
       <div data-list="eventsPending"></div>
       <h3 class="subh">All events</h3>
       <div data-list="events"></div>
@@ -367,6 +371,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="err" data-err="hireRequests" hidden></div>
       <div class="adm-counts" id="hireCounts" aria-live="polite"></div>
       <h3 class="subh">Waiting for approval</h3>
+      <div class="bulkbar" data-bulk="hireRequests"></div>
       <div data-list="hireRequestsPending"></div>
       <h3 class="subh">All requests</h3>
       <div data-list="hireRequests"></div>
@@ -379,6 +384,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="err" data-err="referrals" hidden></div>
       <div class="adm-counts" id="refCounts" aria-live="polite"></div>
       <h3 class="subh">Waiting for approval</h3>
+      <div class="bulkbar" data-bulk="referrals"></div>
       <div data-list="referralsPending"></div>
       <h3 class="subh">All referrals</h3>
       <div data-list="referrals"></div>
@@ -392,6 +398,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="filters" data-filters="clips">
         <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="hidden">Hidden</button>
       </div>
+      <div class="bulkbar" data-bulk="clips"></div>
       <div data-list="clips" class="grid"></div>
       <div class="note">Hidden clips disappear from the public Feed and from clip counts. Clips with no status yet (“New”) still show publicly until you hide them.</div>
     </div>
@@ -410,7 +417,24 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="filters" data-filters="creators">
         <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="rejected">Rejected</button>
       </div>
+      <div class="bulkbar" data-bulk="creators"></div>
       <div data-list="creators"></div>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div class="panel" data-panel="applications" hidden>
+      <div class="phead"><div><h2>Applications <span class="hi">· आवेदन</span></h2><p class="muted sum" data-sum="applications"></p></div><button class="btn btn-line btn-sm" data-refresh="applications" type="button">Refresh</button></div>
+      <div class="err" data-err="applications" hidden></div>
+      <div class="adm-counts" id="appCounts" aria-live="polite"></div>
+      <div class="filters" data-filters="applications">
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="accepted">Accepted</button><button type="button" data-f="rejected">Rejected</button>
+      </div>
+      <h3 class="subh">Waiting for approval</h3>
+      <div class="bulkbar" data-bulk="applications"></div>
+      <div data-list="applicationsPending"></div>
+      <h3 class="subh">All applications</h3>
+      <div data-list="applications"></div>
+      <div class="note">Accept means the creator is in for that project — message them on WhatsApp and agree the reel. Rejected applications stay in the list for the record.</div>
     </div>
 
     <!-- WITHDRAWALS -->
@@ -439,6 +463,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="filters" data-filters="payoutPosts">
         <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="rejected">Rejected</button>
       </div>
+      <div class="bulkbar" data-bulk="payoutPosts"></div>
       <div data-list="payoutPosts"></div>
       <div class="note">Rejected posts stop counting on Earn, Leaderboard and Wallet. New posts still count until you reject them. The ⚠️ flags (duplicate link, no views, extreme views) are a review aid for you — they are not an automated fraud score.</div>
     </div>
@@ -528,6 +553,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge-m="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge-m="creators">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="applications" aria-selected="false"><span class="ic" aria-hidden="true">&#128203;</span><span>Applications</span> <i class="badge" data-badge-m="applications">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge-m="reports">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge-m="withdrawals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="payoutPosts" aria-selected="false"><span class="ic" aria-hidden="true">&#129534;</span><span>Payout posts</span> <i class="badge" data-badge-m="payoutPosts">–</i></button>
@@ -635,6 +661,41 @@ function showItemMsg(id, text, good) {
 }
 function find(col, id) { var arr = DATA[col] || []; for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
 
+/* ---------- BULK APPROVE (Approve all) ---------- */
+/* One "Approve all" button per approval queue. The button lives in a
+   <div class="bulkbar" data-bulk="<col>"> rendered by each loader; it only
+   shows while something is waiting. The click asks once (the same confirm
+   dialog as Delete), then writes every pending item in batches of 400. */
+function bulkEl(col) { return $q('[data-bulk="' + col + '"]'); }
+function bulkBar(col, label, n, extra) {
+  var el = bulkEl(col);
+  if (!el) return;
+  el.innerHTML = n ? '<span class="muted">' + n + ' waiting</span>' + (extra || '')
+    + '<button type="button" class="btn btn-accent btn-sm" data-act="bulkApprove" data-col="' + col + '">' + esc(label) + ' (' + n + ')</button>' : '';
+}
+function bulkPending(col) {
+  var arr = DATA[col] || [];
+  if (col === 'events' || col === 'hireRequests' || col === 'referrals' || col === 'applications') return arr.filter(function (x) { return (x.d.status || 'PENDING') === 'PENDING'; });
+  if (col === 'creators') return arr.filter(function (x) { return crStatus(x.d) === 'new'; });
+  if (col === 'clips') return arr.filter(function (x) { return clipStatus(x.d) === 'new'; });
+  if (col === 'payoutPosts') return arr.filter(function (x) { return ppStatus(x.d) === 'new'; });
+  return [];
+}
+function bulkUpdate(col, fee, brand) {
+  if (col === 'events') return { status: 'UPCOMING', reviewedAt: nowIso() };
+  if (col === 'hireRequests') return { status: 'CONFIRMED', reviewedAt: nowIso() };
+  if (col === 'referrals') return { status: 'CONFIRMED', fee: fee, credit: Math.round(fee * 0.10), giftBrand: brand, giftCode: '', reviewedAt: nowIso(), confirmedAt: nowIso() };
+  if (col === 'applications') return { status: 'ACCEPTED', reviewedAt: nowIso() };
+  return { status: 'approved', reviewedAt: nowIso() }; /* creators, clips, payoutPosts */
+}
+function bulkWhat(col, fee, brand) {
+  if (col === 'events') return 'Every pending event goes live on the public list (Upcoming).';
+  if (col === 'hireRequests') return 'Every pending hire request is confirmed — you still arrange the creators with each organiser afterwards.';
+  if (col === 'referrals') return 'Every pending referral is confirmed with the ' + refPackageLabel(fee) + ' package (' + rs(fee) + ') and a ' + brand + ' gift card worth 10% of the fee. Gift card codes stay empty — add them per referral afterwards.';
+  if (col === 'applications') return 'Every pending application is accepted — those creators are in for the project.';
+  return 'Every new item is approved.';
+}
+
 /* ---------- generic loader ---------- */
 function fetchCol(col) {
   setErr(col, '');
@@ -706,6 +767,7 @@ LOADERS.events = function () {
     var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
     setBadge('events', pend.length, arr.length);
     setSum('events', arr.length + ' events · ' + pend.length + ' waiting for approval');
+    bulkBar('events', 'Approve all — go live', pend.length);
     listEl('eventsPending').innerHTML = pend.length ? pend.map(function (x) { return evCard(x, true); }).join('') : '<p class="empty">No events waiting for approval.</p>';
     listEl('events').innerHTML = arr.length ? arr.map(function (x) { return evCard(x, false); }).join('') : '<p class="empty">No events created yet.</p>';
   }, function () { listEl('eventsPending').innerHTML = ''; listEl('events').innerHTML = ''; });
@@ -734,6 +796,7 @@ LOADERS.hireRequests = function () {
     var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
     setBadge('hireRequests', pend.length, arr.length);
     setSum('hireRequests', arr.length + ' requests · ' + pend.length + ' waiting for approval');
+    bulkBar('hireRequests', 'Confirm all', pend.length);
     var wm = function (x) { return String(x.d.workMode || '').toLowerCase(); };
     var nRemote = arr.filter(function (x) { var w = wm(x); return w === 'remote' || w === 'wfm'; }).length;
     var nOnsite = arr.filter(function (x) { var w = wm(x); return w === 'onsite' || w === 'site'; }).length;
@@ -808,6 +871,9 @@ LOADERS.referrals = function () {
     var credits = conf.reduce(function (s, x) { return s + (Number(x.d.credit) || 0); }, 0);
     setBadge('referrals', pend.length, arr.length);
     setSum('referrals', arr.length + ' referrals · ' + pend.length + ' waiting · ' + rs(credits) + ' in gift cards issued');
+    bulkBar('referrals', 'Confirm all — issue gift cards', pend.length,
+      '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-bulkpkg aria-label="Organiser package for all">' + REF_PACKAGES.map(function (p) { return '<option value="' + p.fee + '">' + esc(p.label) + '</option>'; }).join('') + '</select>'
+      + '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-bulkbrand aria-label="Gift card brand for all">' + REF_GIFT_BRANDS.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + ' gift card</option>'; }).join('') + '</select>');
     var rc = document.getElementById('refCounts');
     if (rc) {
       rc.innerHTML = '<div class="cbox"><b>' + arr.length + '</b><span>Total referrals</span></div>'
@@ -851,6 +917,7 @@ LOADERS.clips = function () {
     var hd = arr.filter(function (x) { return clipStatus(x.d) === 'hidden'; }).length;
     setBadge('clips', nw, arr.length);
     setSum('clips', arr.length + ' clips · ' + nw + ' new · ' + hd + ' hidden');
+    bulkBar('clips', 'Approve all', nw);
     renderClips();
   }, function () { listEl('clips').innerHTML = ''; });
 };
@@ -891,8 +958,47 @@ LOADERS.creators = function () {
     var nw = arr.filter(function (x) { return crStatus(x.d) === 'new'; }).length;
     setBadge('creators', nw, arr.length);
     setSum('creators', arr.length + ' applications · ' + nw + ' new');
+    bulkBar('creators', 'Approve all', nw);
     renderCreators();
   }, function () { listEl('creators').innerHTML = ''; });
+};
+
+/* ---------- 4b. APPLICATIONS (creators applying to live hire-request projects) ---------- */
+function appStatus(d) { return d.status === 'ACCEPTED' ? 'accepted' : d.status === 'REJECTED' ? 'rejected' : 'new'; }
+function appTone(s) { return s === 'accepted' ? 'green' : s === 'rejected' ? 'red' : 'pink'; }
+function appCard(item) {
+  var d = item.d, st = appStatus(d);
+  return '<div class="item"><h3>' + esc(d.creatorName || '—') + pill(st, appTone(st)) + '</h3>'
+    + '<p class="meta">@' + esc(String(d.creatorInstagram || '').replace(/^@/, '')) + ' · Applied ' + esc(fmtTime(d.createdAt)) + '</p>'
+    + '<p class="body">Project: <b>' + esc(d.projectName || '—') + '</b>' + (d.projectCategory ? ' · ' + esc(d.projectCategory) : '') + (d.projectBudget != null ? ' · Budget <b style="color:#fff">' + rs(d.projectBudget) + '</b>' : '') + '</p>'
+    + '<div class="acts">' + (st !== 'accepted' ? btn('Accept', 'setStatus', 'applications', item.id, 'btn-ok', ' data-val="ACCEPTED"') : '')
+    + (st !== 'rejected' ? btn('Reject', 'setStatus', 'applications', item.id, 'btn-bad', ' data-val="REJECTED"') : '')
+    + btn('Delete', 'del', 'applications', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+}
+function renderApplications() {
+  var arr = DATA.applications || [], items = filtered('applications', appStatus);
+  listEl('applications').innerHTML = items.length ? items.map(appCard).join('') : '<p class="empty">' + (arr.length ? 'No applications in this filter.' : 'No applications yet.') + '</p>';
+  var pend = arr.filter(function (x) { return (x.d.status || 'PENDING') === 'PENDING'; });
+  listEl('applicationsPending').innerHTML = pend.length ? pend.map(appCard).join('') : '<p class="empty">No applications waiting for approval.</p>';
+}
+LOADERS.applications = function () {
+  loading('applicationsPending'); loading('applications');
+  return fetchCol('applications').then(function (arr) {
+    var pend = arr.filter(function (x) { return (x.d.status || 'PENDING') === 'PENDING'; });
+    var acc = arr.filter(function (x) { return x.d.status === 'ACCEPTED'; }).length;
+    var rej = arr.filter(function (x) { return x.d.status === 'REJECTED'; }).length;
+    setBadge('applications', pend.length, arr.length);
+    setSum('applications', arr.length + ' applications · ' + pend.length + ' waiting · ' + acc + ' accepted');
+    var ac = document.getElementById('appCounts');
+    if (ac) {
+      ac.innerHTML = '<div class="cbox"><b>' + arr.length + '</b><span>Total applications</span></div>'
+        + '<div class="cbox"><b>' + pend.length + '</b><span>Waiting</span></div>'
+        + '<div class="cbox"><b>' + acc + '</b><span>Accepted</span></div>'
+        + '<div class="cbox"><b>' + rej + '</b><span>Rejected</span></div>';
+    }
+    bulkBar('applications', 'Accept all', pend.length);
+    renderApplications();
+  }, function () { listEl('applicationsPending').innerHTML = ''; listEl('applications').innerHTML = ''; });
 };
 
 /* ---------- 5. WITHDRAWALS ---------- */
@@ -977,6 +1083,7 @@ LOADERS.payoutPosts = function () {
     var nw = arr.filter(function (x) { return ppStatus(x.d) === 'new'; }).length;
     setBadge('payoutPosts', nw, arr.length);
     setSum('payoutPosts', arr.length + ' posts · ' + nw + ' not reviewed');
+    bulkBar('payoutPosts', 'Approve all', nw);
     renderPayouts();
   }, function () { listEl('payoutPosts').innerHTML = ''; });
 };
@@ -1180,7 +1287,7 @@ document.addEventListener('click', function (e) {
     var wrap = fb.closest('[data-filters]'), col = wrap.getAttribute('data-filters');
     FILTER[col] = fb.getAttribute('data-f');
     wrap.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === fb); });
-    ({ clips: renderClips, creators: renderCreators, withdrawals: renderWithdrawals, payoutPosts: renderPayouts, reports: renderReports })[col]();
+    ({ clips: renderClips, creators: renderCreators, applications: renderApplications, withdrawals: renderWithdrawals, payoutPosts: renderPayouts, reports: renderReports })[col]();
     return;
   }
   var b = t.closest('[data-act]'); if (!b) return;
@@ -1215,6 +1322,26 @@ document.addEventListener('click', function (e) {
     run(b, c, id, ref.update(upd), 'save the event changes');
   } else if (act === 'setStatus') {
     run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
+  } else if (act === 'bulkApprove') {
+    var items = bulkPending(c);
+    if (!items.length) return;
+    var fee = 0, brand = 'Amazon';
+    if (c === 'referrals') {
+      var psel = document.querySelector('[data-bulkpkg]');
+      fee = parseFloat(psel ? psel.value : 0) || 0;
+      var bsel = document.querySelector('[data-bulkbrand]');
+      brand = bsel ? bsel.value : 'Amazon';
+    }
+    if (!confirmed(b, 'Approve all ' + items.length + '?', bulkWhat(c, fee, brand), 'Approve all')) return;
+    busy(b, true, 'Approving…');
+    var chunks = [], batch = db.batch(), n = 0;
+    var flush = function () { if (n) { chunks.push(batch.commit()); batch = db.batch(); n = 0; } };
+    items.forEach(function (x) {
+      batch.update(db.collection(c).doc(x.id), bulkUpdate(c, fee, brand));
+      if (++n >= 400) flush();
+    });
+    flush();
+    Promise.all(chunks).then(function () { busy(b, false); return load(panelOf(c)); }).catch(function (err) { busy(b, false); setErr(c, errText(err, 'approve all')); });
   } else if (act === 'refConfirm') {
     var sel = document.querySelector('[data-refpkg="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     var fee = parseFloat(sel ? sel.value : 0) || 0;
@@ -1340,7 +1467,7 @@ function selectTab(name) {
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['insights', 'events', 'hireRequests', 'referrals', 'clips', 'comments', 'creators', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
+var ORDER = ['insights', 'events', 'hireRequests', 'referrals', 'clips', 'comments', 'creators', 'applications', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   loadInsights();
