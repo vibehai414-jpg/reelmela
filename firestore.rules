@@ -48,10 +48,14 @@ service cloud.firestore {
     // ---------- events (events.html create, public list, admin approval) ----------
     match /events/{id} {
       allow read: if true;
+      // Admins may create an event live (UPCOMING/LIVE) straight from
+      // admin.html; organisers may only create PENDING events under their
+      // own uid — they can never approve their own event.
       allow create: if notBlocked()
-        && data().status == 'PENDING'
-        && data().organiser.uid == request.auth.uid
-        && str(data().name, 200);
+        && str(data().name, 200)
+        && (isAdmin()
+            || (data().status == 'PENDING'
+                && data().organiser.uid == request.auth.uid));
       // The organiser who created the event may change it ONLY while it is
       // still PENDING, and only if the new status stays PENDING and the
       // organiser is unchanged — so they can never approve it themselves.
