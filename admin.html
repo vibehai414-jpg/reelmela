@@ -693,7 +693,22 @@ function bulkWhat(col, fee, brand) {
   if (col === 'hireRequests') return 'Every pending hire request is confirmed — you still arrange the creators with each organiser afterwards.';
   if (col === 'referrals') return 'Every pending referral is confirmed with the ' + refPackageLabel(fee) + ' package (' + rs(fee) + ') and a ' + brand + ' gift card worth 10% of the fee. Gift card codes stay empty — add them per referral afterwards.';
   if (col === 'applications') return 'Every pending application is accepted — those creators are in for the project.';
+  if (col === 'creators') return 'Every new creator is approved — and each creator’s pending applications for the events / shop promotions they applied to are accepted too.';
   return 'Every new item is approved.';
+}
+/* Approving a creator also accepts their pending project applications, so
+   the creator is in for the event / shop promotion they applied to. */
+function acceptCreatorApps(ids) {
+  ids = Array.isArray(ids) ? ids : [ids];
+  var apply = function (arr) {
+    var pend = (arr || []).filter(function (x) { return ids.indexOf(x.d.creatorId) >= 0 && (x.d.status || 'PENDING') === 'PENDING'; });
+    if (!pend.length) return Promise.resolve(0);
+    var batch = db.batch();
+    pend.forEach(function (x) { batch.update(db.collection('applications').doc(x.id), { status: 'ACCEPTED', reviewedAt: nowIso() }); });
+    return batch.commit().then(function () { return pend.length; });
+  };
+  var p = (DATA.applications && DATA.applications.length) ? Promise.resolve(DATA.applications) : fetchCol('applications').catch(function () { return []; });
+  return p.then(apply).catch(function () { return 0; });
 }
 
 /* ---------- generic loader ---------- */
@@ -1292,7 +1307,9 @@ document.addEventListener('click', function (e) {
   }
   var b = t.closest('[data-act]'); if (!b) return;
   var act = b.getAttribute('data-act'), c = b.getAttribute('data-col'), id = b.getAttribute('data-id');
-  var ref = db.collection(c).doc(id);
+  /* Bulk buttons (Approve all) carry no data-id — doc(null) would throw and
+     kill the whole click, so only build the doc ref when there is an id. */
+  var ref = id ? db.collection(c).doc(id) : null;
   if (act === 'evStatus') {
     var v = b.getAttribute('data-val');
     run(b, c, id, ref.update({ status: v, reviewedAt: nowIso() }), 'update the event');
@@ -1321,7 +1338,12 @@ document.addEventListener('click', function (e) {
     if (!upd.name || !upd.date || !upd.venue) { showItemMsg(id, 'Fill in the event name, date and venue.', false); return; }
     run(b, c, id, ref.update(upd), 'save the event changes');
   } else if (act === 'setStatus') {
-    run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
+    var val = b.getAttribute('data-val');
+    if (c === 'creators' && val === 'approved') {
+      run(b, c, id, ref.update({ status: val, reviewedAt: nowIso() }), 'update this item', function () { acceptCreatorApps(id).then(function () { load('applications'); }); });
+    } else {
+      run(b, c, id, ref.update({ status: val, reviewedAt: nowIso() }), 'update this item');
+    }
   } else if (act === 'bulkApprove') {
     var items = bulkPending(c);
     if (!items.length) return;
@@ -1341,7 +1363,12 @@ document.addEventListener('click', function (e) {
       if (++n >= 400) flush();
     });
     flush();
-    Promise.all(chunks).then(function () { busy(b, false); return load(panelOf(c)); }).catch(function (err) { busy(b, false); setErr(c, errText(err, 'approve all')); });
+    var done = Promise.all(chunks);
+    if (c === 'creators') {
+      var ids = items.map(function (x) { return x.id; });
+      done = done.then(function () { return acceptCreatorApps(ids); });
+    }
+    done.then(function () { busy(b, false); load(panelOf(c)); if (c === 'creators') load('applications'); }).catch(function (err) { busy(b, false); setErr(c, errText(err, 'approve all')); });
   } else if (act === 'refConfirm') {
     var sel = document.querySelector('[data-refpkg="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     var fee = parseFloat(sel ? sel.value : 0) || 0;
@@ -1714,6 +1741,5 @@ LOADERS.insights = loadInsights;
 </script>
 
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}</script>
-<script src="/assets/js/wheel-loader.js?v=20261204c" defer></script>
 </body>
 </html>

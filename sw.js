@@ -6,7 +6,7 @@
 var CACHE = 'reelmela-shell-v20';
 var SHELL = [
   '/', '/index.html', '/404.html', '/manifest.json',
-  '/assets/css/site.css', '/assets/js/site.js', '/assets/js/wheel-loader.js',
+  '/assets/css/site.css', '/assets/js/site.js',
   '/icon.svg', '/icon-192.png', '/apple-touch-icon.png'
 ];
 
