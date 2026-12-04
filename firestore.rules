@@ -154,6 +154,22 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ---------- applications (creators applying to live hire-request projects) ----------
+    // A creator applies to a shop/event project to upload reels for it. Born
+    // PENDING; the admin accepts (ACCEPTED) or declines (REJECTED).
+    // Public create (no sign-in, like hireRequests); admin-only read/update/delete.
+    match /applications/{id} {
+      allow create: if data().status == 'PENDING'
+        && str(data().creatorId, 200) && data().creatorId.size() > 0
+        && str(data().creatorName, 200) && data().creatorName.size() > 0
+        && str(data().creatorInstagram, 100) && data().creatorInstagram.size() > 0
+        && str(data().projectName, 200) && data().projectName.size() > 0
+        && str(data().projectCategory, 100)
+        && data().projectBudget is number && data().projectBudget >= 0
+        && str(data().createdAt, 100);
+      allow read, update, delete: if isAdmin();
+    }
+
     // ---------- withdrawals (wallet.html — sign-in required on the page since Auth v2) ----------
     // Money collections (withdrawals, payoutPosts, ledger) are read-only for users:
     // users can only ADD a request/post; status, paid/rejected and every update or
