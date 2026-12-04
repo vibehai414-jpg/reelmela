@@ -52,8 +52,8 @@ function reelmelaAnswer(q) {
   }
 
   /* Events list */
-  if (s.indexOf('event') !== -1 || s.indexOf('fest') !== -1 || s.indexOf('garba') !== -1 || s.indexOf('bhopal') !== -1 || s.indexOf('indore') !== -1 || s.indexOf('harda') !== -1) {
-    return 'Live now: Harda College Fest at Main Ground, Harda — 128 clips, 42 creators, \u20B910,000 pool. Coming up: Indore Garba Night (\u20B915,000 pool) and Bhopal Music Fest (\u20B925,000 pool). See the Events page for details.';
+  if (s.indexOf('event') !== -1 || s.indexOf('fest') !== -1 || s.indexOf('garba') !== -1 || s.indexOf('bhopal') !== -1 || s.indexOf('indore') !== -1) {
+    return 'Live now: College Fest at Main Ground — 128 clips, 42 creators, \u20B910,000 pool. Coming up: Indore Garba Night (\u20B915,000 pool) and Bhopal Music Fest (\u20B925,000 pool). See the Events page for details.';
   }
 
   /* Wallet / withdrawal */

@@ -292,7 +292,7 @@
       '<details class="nav-more"><summary>More</summary><div class="nav-more-menu">' +
       '<h3>Creators</h3><a href="how-it-works.html">How it works</a><a href="earn.html">Earn</a><a href="leaderboard.html">Leaderboard</a><a href="aftermovie.html">Aftermovie</a><a href="meet.html">Mela Meet</a><a href="pro.html">PRO</a>' +
       '<h3>Business</h3><a href="business.html">For Business</a><a href="organisers.html">Organisers</a><a href="sponsors.html">Sponsors</a><a href="pricing.html">Pricing</a>' +
-      '<h3>Cities</h3><a href="harda.html">Harda</a><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details>';
+      '<h3>Cities</h3><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details>';
     guestNav.insertAdjacentElement('afterend', mn);
     mn.querySelectorAll('a').forEach(function (a) { if ((a.getAttribute('href') || '').toLowerCase() === page) a.setAttribute('aria-current', 'page'); });
   }
