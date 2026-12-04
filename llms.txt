@@ -6,6 +6,7 @@
 
 - [Home](https://reelmela.overc.in/): Earn money by attending events — one event, one collab reel, one free aftermovie.
 - [Events](https://reelmela.overc.in/events.html): Live and upcoming college fest reels in Indore and Bhopal, including College Fest.
+- [Announcements](https://reelmela.overc.in/announcements.html): News from ReelMela, plus a Write to support option. The loudspeaker tab in the bottom bar, next to the Creator/Organizer mode tab.
 - [Event details](https://reelmela.overc.in/event.html): One event's full brief — date, venue, prize pool, what the organiser needs (script, audio, creator types, work mode) — and an apply-to-join form: Instagram handle is a must, mobile number optional.
 - [How it works](https://reelmela.overc.in/how-it-works.html): Scan the QR, film 15–30 seconds, ReelMela makes the collab reel and free aftermovie, and your own video earns from verified views.
 - [Earn](https://reelmela.overc.in/earn.html): How the ₹10,000 pool is split by verified views, with an earnings calculator and the ₹3,000 cap and ₹100 minimum.

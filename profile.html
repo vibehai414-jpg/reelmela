@@ -133,15 +133,6 @@
     </div>
   </div>
 
-  <div class="cta-box" id="inbox" style="margin-top:22px;display:none" aria-labelledby="inboxTitle">
-    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
-      <h3 id="inboxTitle" style="margin:0">Messages from ReelMela <span style="color:var(--gold);font-size:.8em">· संदेश</span> <span id="inboxCount" style="display:none;margin-left:6px;background:#E83E8C;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;font-family:'JetBrains Mono',monospace;vertical-align:middle"></span></h3>
-      <button type="button" class="btn btn-line" id="inboxAllRead" style="display:none;min-height:40px;padding:7px 14px;font-size:14px">Mark all read</button>
-    </div>
-    <div id="inboxList" style="margin-top:12px"><p style="color:var(--muted);font-weight:700">Loading messages…</p></div>
-    <div id="inboxErr" role="alert" style="display:none;margin-top:12px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:12px 14px;border-radius:8px;font-weight:600"></div>
-  </div>
-
 </div></section>
 </main>
 <div class="lights" aria-hidden="true"></div>
@@ -240,7 +231,6 @@ function loadProfile(){
     if(!u){ gate.innerHTML='You are not signed in yet. <a href="auth.html" style="color:#fff;text-decoration:underline">Sign in first →</a>'; return; }
     profUser=u;
     gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Checking your account…';
-    loadInbox(u);
     var db=getDb(); if(!db){ form.style.display='block'; gate.textContent='Signed in, but profile service could not connect. You can fill in your details and try saving again.'; return; }
     db.collection('profiles').doc(u.uid).get().then(function(d){
       var v=d.exists?(d.data()||{}):{};
@@ -300,62 +290,6 @@ function saveProfile(e){
     pErr('Could not save your profile'+(err&&err.code?' ('+err.code+')':'')+'. The “profiles” rules may not be published yet — please try again later.');
   });
 }
-/* INBOX — "Messages from ReelMela". Reads messages addressed to this user's uid
-   or to 'all' (two simple queries, merged and sorted in code — no index needed).
-   Marking read adds the uid to readBy with arrayUnion. */
-var inboxMsgs=[];
-function inboxRender(){
-  var list=document.getElementById('inboxList'), cnt=document.getElementById('inboxCount'), all=document.getElementById('inboxAllRead');
-  var uid=profUser&&profUser.uid, unread=0;
-  if(!inboxMsgs.length){ list.innerHTML='<p style="color:var(--muted);font-weight:700">No messages yet. Updates from ReelMela will show up here.</p>'; cnt.style.display='none'; all.style.display='none'; return; }
-  list.innerHTML=inboxMsgs.map(function(m){
-    var d=m.d, isRead=(d.readBy||[]).indexOf(uid)>=0; if(!isRead) unread++;
-    var when=''; try{ when=new Date(d.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }catch(e){}
-    return '<div style="border:1px solid '+(isRead?'var(--line)':'rgba(255,182,46,.6)')+';border-radius:12px;padding:14px;margin-top:10px;background:'+(isRead?'transparent':'rgba(255,182,46,.06)')+'">'
-      +'<p style="margin:0;font-weight:800;color:#fff">'+(isRead?'':'<span aria-label="Unread" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;margin-right:8px;vertical-align:middle"></span>')+esc(d.title||'Message')+'</p>'
-      +'<p style="margin:6px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere">'+esc(d.text||'')+'</p>'
-      +'<p style="margin:8px 0 0;color:var(--dim);font-size:12.5px">'+esc(when)+(d.to==='all'?' · to everyone':' · just for you')
-      +(isRead?' · read':' · <button type="button" class="inboxRead" data-id="'+esc(m.id)+'" style="background:none;border:0;color:var(--gold);font-weight:800;text-decoration:underline;cursor:pointer;padding:6px 2px;font-size:13px">Mark read</button>')+'</p></div>';
-  }).join('');
-  cnt.textContent=unread+' new'; cnt.style.display=unread?'inline-block':'none';
-  all.style.display=unread?'inline-flex':'none';
-}
-function inboxMark(ids){
-  var db=getDb(); if(!db||!profUser||!ids.length) return;
-  var err=document.getElementById('inboxErr'); err.style.display='none';
-  Promise.all(ids.map(function(id){ return db.collection('messages').doc(id).update({readBy:firebase.firestore.FieldValue.arrayUnion(profUser.uid)}); })).then(function(){
-    inboxMsgs.forEach(function(m){ if(ids.indexOf(m.id)>=0){ m.d.readBy=(m.d.readBy||[]).concat([profUser.uid]); } });
-    inboxRender();
-    try{ window.dispatchEvent(new Event('reelmela:messages-read')); }catch(e){}
-  }).catch(function(er){
-    err.textContent='Could not mark as read'+(er&&er.code?' ('+er.code+')':'')+'. The “messages” rules may not be published yet.'; err.style.display='block';
-  });
-}
-function loadInbox(u){
-  var box=document.getElementById('inbox'); box.style.display='block';
-  var db=getDb(); if(!db) return;
-  var err=document.getElementById('inboxErr'); err.style.display='none';
-  Promise.all([
-    db.collection('messages').where('to','==',u.uid).get(),
-    db.collection('messages').where('to','==','all').get()
-  ]).then(function(res){
-    var seen={}; inboxMsgs=[];
-    res.forEach(function(snap){ snap.forEach(function(doc){ if(seen[doc.id]) return; seen[doc.id]=1; inboxMsgs.push({id:doc.id,d:doc.data()||{}}); }); });
-    inboxMsgs.sort(function(a,b){ return String(b.d.createdAt||'')<String(a.d.createdAt||'')?-1:1; });
-    inboxRender();
-  }).catch(function(er){
-    document.getElementById('inboxList').innerHTML='';
-    err.textContent='Could not load your messages'+(er&&er.code?' ('+er.code+')':'')+'. The “messages” rules may not be published yet.'; err.style.display='block';
-  });
-}
-document.getElementById('inboxList').addEventListener('click',function(e){
-  var b=e.target.closest&&e.target.closest('.inboxRead'); if(!b) return;
-  b.disabled=true; inboxMark([b.getAttribute('data-id')]);
-});
-document.getElementById('inboxAllRead').addEventListener('click',function(){
-  var uid=profUser&&profUser.uid;
-  inboxMark(inboxMsgs.filter(function(m){ return (m.d.readBy||[]).indexOf(uid)<0; }).map(function(m){ return m.id; }));
-});
 /* Delete my account: writes a deletion-request record (reports collection,
    type 'account-deletion') so the admin can delete the rest — clips, payout
    posts, withdrawals — then deletes the profile doc and the Firebase Auth
@@ -399,9 +333,9 @@ loadProfile();
   <a href="events.html" data-tab="events.html"><span class="ic" aria-hidden="true">▣</span><span class="lbl">Events</span></a>
   <a href="upload.html" data-tab="upload.html" class="upload-tab"><span class="ic" aria-hidden="true">+</span><span class="lbl">Upload</span></a>
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
+    <a href="announcements.html" data-tab="announcements.html" aria-label="Announcements"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 10.5v3h3.5L12 18V6L5.5 10.5H2Z" fill="currentColor"/><path d="M12 6l8-2.5v17L12 18V6Z" fill="currentColor" opacity=".6"/><path d="M21.5 9.5c1.2 1.4 1.2 3.6 0 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/wheel-loader.js?v=20261204c" defer></script>
 <script src="/assets/js/site.js?v=20261204b" defer></script>
 
 </body>

@@ -6,7 +6,7 @@
   /* CREATOR / ORGANIZER MODE — one switch, two experiences.
      Mode lives in localStorage 'reelmelaMode' ('creator' | 'organiser').
      Default: the saved profile role ('reelmelaRole'), else 'creator'.
-     The bottom-right tab (5th appbar tab) follows the mode: Creator → creators.html,
+     The bottom-right tab (6th appbar tab) follows the mode: Creator → creators.html,
      Organizer → organisers.html. Long-press the tab to switch; the profile menu
      (avatar menu) has an explicit Switch action. Switching goes to the mode home. */
   var MODE_KEY = 'reelmelaMode';
@@ -306,7 +306,7 @@
     if (panel && groups.length > 2) {
       var hi = document.createElement('a');
       hi.href = 'profile.html'; hi.className = 'drawer-me rm-member';
-      hi.innerHTML = '<span class="av"></span><span><b></b><small>Your profile &amp; messages</small></span>';
+      hi.innerHTML = '<span class="av"></span><span><b></b><small>Your profile</small></span>';
       groups[0].insertAdjacentElement('beforebegin', hi);
       var acct = groups[groups.length - 1];
       var so = document.createElement('button');
@@ -358,14 +358,14 @@
      not yet read: a small dot on the avatar, the drawer Profile link and the
      Menu button. Needs Firestore on the page; silent if anything fails. */
   var st = document.createElement('style');
-  st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}#menuToggle{position:relative}#menuToggle .rm-dot{position:absolute;top:4px;right:4px;margin:0}';
+  st.textContent = '.rm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E83E8C;box-shadow:0 0 0 2px #150A26;margin-left:6px;vertical-align:middle;flex:0 0 auto}.appbar a[data-tab="announcements.html"]{position:relative}.appbar a[data-tab="announcements.html"] .rm-dot{position:absolute;top:8px;right:calc(50% - 18px);margin:0}';
   document.head.appendChild(st);
   var uid = null, db = null;
   function mark(n) {
     document.querySelectorAll('.rm-dot').forEach(function (d) { d.remove(); });
     if (!n) return;
-    var label = n + ' unread message' + (n === 1 ? '' : 's') + ' from ReelMela';
-    document.querySelectorAll('.nav-me .av, .drawer-group a[href="profile.html"], #menuToggle').forEach(function (el) {
+    var label = n + ' unread announcement' + (n === 1 ? '' : 's') + ' from ReelMela';
+    document.querySelectorAll('.appbar a[data-tab="announcements.html"]').forEach(function (el) {
       var d = document.createElement('span'); d.className = 'rm-dot'; d.setAttribute('role', 'status'); d.setAttribute('aria-label', label); d.title = label;
       el.appendChild(d);
     });
