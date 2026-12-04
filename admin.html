@@ -351,47 +351,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="adm-create" id="admCreateWrap">
         <h3 class="subh" style="margin-top:0">Create an event — goes live now</h3>
         <p style="color:var(--muted);font-size:13px">Admin-created events save as <b style="color:#fff">Upcoming</b> — no approval needed. You are the organiser.</p>
-        <form id="admEvForm" onsubmit="return createAdminEvent(event)">
-          <label>Event name</label>
-          <input type="text" class="inp" id="admEvName" placeholder="e.g. Harda College Fest" required>
-          <label>Date &amp; time</label>
-          <input type="text" class="inp" id="admEvDate" placeholder="e.g. Sat, 4 PM" required>
-          <label>Venue</label>
-          <input type="text" class="inp" id="admEvVenue" placeholder="e.g. Main Ground, Harda" required>
-          <label>Event type</label>
-          <select class="inp" id="admEvType"><option>College Fest</option><option>Wedding</option><option>Garba</option><option>Music</option><option>Corporate</option><option>Other</option></select>
-          <label>Public or private?</label>
-          <select class="inp" id="admEvVis"><option value="public">Public — anyone can join</option><option value="private">Private — QR / invite only</option></select>
-          <label>Prize pool (&#8377;)</label>
-          <input type="number" class="inp" id="admEvPool" value="10000" min="0" required>
-          <label>Work location</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" id="admEvLocSite" class="btn btn-line btn-sm adm-pill active" onclick="admPickLoc('site')">&#128205; On site</button>
-            <button type="button" id="admEvLocWfm" class="btn btn-line btn-sm adm-pill" onclick="admPickLoc('wfm')">&#127968; Work from home</button>
-          </div>
-          <label>Creator types (optional)</label>
-          <div id="admEvTypes" style="display:flex;flex-wrap:wrap;gap:6px">
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Vlog" onclick="admToggleType(this)">Vlog</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Foodie" onclick="admToggleType(this)">Foodie</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Travel" onclick="admToggleType(this)">Travel</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Fashion" onclick="admToggleType(this)">Fashion</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Tech" onclick="admToggleType(this)">Tech</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Fitness" onclick="admToggleType(this)">Fitness</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Comedy" onclick="admToggleType(this)">Comedy</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Music" onclick="admToggleType(this)">Music</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Dance" onclick="admToggleType(this)">Dance</button>
-            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Lifestyle" onclick="admToggleType(this)">Lifestyle</button>
-          </div>
-          <label>Script for creators (optional)</label>
-          <textarea class="inp" id="admEvScript" rows="3" placeholder="e.g. Open with the varmala, then the pheras, end with the couple's first dance. Keep it under 30 seconds."></textarea>
-          <label>Audio for the reel (optional)</label>
-          <input type="url" class="inp" id="admEvAudio" placeholder="Paste a link to the audio / song">
-          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label for="admEvAudioFile" class="btn btn-line btn-sm" style="cursor:pointer">Upload an audio file</label><input type="file" id="admEvAudioFile" accept="audio/*" style="display:none"><span id="admEvAudioMsg" style="color:var(--muted);font-size:13px"></span></div>
-          <label>Comments / notes for creators (optional)</label>
-          <textarea class="inp" id="admEvNotes" rows="3" placeholder="Anything else creators should know."></textarea>
-          <div style="margin-top:16px"><button type="submit" class="btn btn-accent">Create event — go live now</button></div>
-          <p class="msg" id="admEvMsg" hidden></p>
-        </form>
+        <div id="admEvFormMount"></div>
       </div>
       <h3 class="subh">Waiting for approval</h3>
       <div data-list="eventsPending"></div>
@@ -579,6 +539,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/assets/js/account.js?v=20261204a"></script>
+<script src="/assets/event-form.js?v=20261204b"></script>
 <script>
 /* ADMIN DASHBOARD (v2) — sign-in happens on /auth.html (Google only); this page
    checks admins/{uid} (or the transition email) via RM.isAdmin and shows
@@ -1218,71 +1179,35 @@ document.addEventListener('click', function (e) {
 document.getElementById('userSearch').addEventListener('input', renderUsers);
 
 /* ---------- 1c. ADMIN CREATE EVENT (saves UPCOMING, organiser = the admin) ---------- */
-var admEvLoc = 'site';
-function admPickLoc(m) {
-  admEvLoc = m;
-  ['site', 'wfm'].forEach(function (k) {
-    var btn = document.getElementById('admEvLoc' + (k === 'site' ? 'Site' : 'Wfm'));
-    if (btn) btn.classList.toggle('active', k === m);
+/* EVENT FORM — one shared form (assets/event-form.js). The same form as
+   events.html and organisers.html: same fields, same order, same labels.
+   Admin mode: the event saves as UPCOMING, live straight away, and the
+   admin is the organiser. */
+var admEvFormApi=null;
+function ensureAdmEvForm(){
+  if(admEvFormApi) return admEvFormApi;
+  var mount=document.getElementById('admEvFormMount');
+  if(!mount || typeof RMEventForm==='undefined') return null;
+  var u=auth.currentUser;
+  admEvFormApi=RMEventForm.render({
+    mount: mount,
+    mode: 'admin',
+    user: u ? {uid:u.uid, displayName:u.displayName||'', email:u.email||''} : null,
+    onSave: function(v, editing){ return saveAdmEvEvent(v, editing); },
+    onSaved: function(){ load('events'); }
   });
+  return admEvFormApi;
 }
-function admToggleType(btn) { btn.classList.toggle('active'); }
-function admEvTypes() {
-  var out = [];
-  document.querySelectorAll('#admEvTypes .adm-pill.active').forEach(function (b) { out.push(b.getAttribute('data-type')); });
-  return out;
+function saveAdmEvEvent(v, editing){
+  var u=auth.currentUser;
+  if(!u) return Promise.reject({code:'unauthenticated'});
+  var doc={name:v.name,date:v.date,venue:v.venue,type:v.type,visibility:v.visibility,
+    pool:v.pool,status:'UPCOMING',workMode:v.workMode,creatorTypes:v.creatorTypes,
+    script:v.script,audioUrl:v.audioUrl,notes:v.notes,
+    organiser:{uid:u.uid,name:v.orgName,email:v.orgEmail},
+    phone:v.orgPhone,createdAt:nowIso(),reviewedAt:nowIso()};
+  return db.collection('events').add(doc);
 }
-/* Audio file upload (Cloudinary, same project as clip uploads). Fills the
-   audio link field on success; if it fails, the admin can paste a link. */
-var ADM_CL_CLOUD = 'gmppxw8j', ADM_CL_PRESET = 'reelmela-clips';
-function admEvAudioUpload(file) {
-  var msg = document.getElementById('admEvAudioMsg'); if (msg) msg.textContent = 'Uploading audio…';
-  var fd = new FormData(); fd.append('file', file); fd.append('upload_preset', ADM_CL_PRESET); fd.append('folder', 'reelmela-audio');
-  return fetch('https://api.cloudinary.com/v1_1/' + ADM_CL_CLOUD + '/auto/upload', { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
-    if (j && j.secure_url) { document.getElementById('admEvAudio').value = j.secure_url; if (msg) msg.textContent = 'Audio uploaded \u2713'; }
-    else if (msg) msg.textContent = 'Upload did not work — paste an audio link instead.';
-  }).catch(function () { if (msg) msg.textContent = 'Upload failed — paste an audio link instead.'; });
-}
-document.addEventListener('change', function (e) {
-  if (e.target && e.target.id === 'admEvAudioFile' && e.target.files && e.target.files[0]) admEvAudioUpload(e.target.files[0]);
-});
-function createAdminEvent(e) {
-  e.preventDefault();
-  var msg = document.getElementById('admEvMsg');
-  var u = auth.currentUser;
-  if (!u) { msg.textContent = 'You are not signed in.'; msg.className = 'msg bad'; msg.hidden = false; return false; }
-  var v = {
-    name: document.getElementById('admEvName').value.trim(),
-    date: document.getElementById('admEvDate').value.trim(),
-    venue: document.getElementById('admEvVenue').value.trim(),
-    type: document.getElementById('admEvType').value,
-    visibility: document.getElementById('admEvVis').value,
-    pool: parseFloat(document.getElementById('admEvPool').value) || 0,
-    status: 'UPCOMING',
-    workMode: admEvLoc,
-    creatorTypes: admEvTypes(),
-    script: document.getElementById('admEvScript').value.trim(),
-    audioUrl: document.getElementById('admEvAudio').value.trim(),
-    notes: document.getElementById('admEvNotes').value.trim(),
-    organiser: { uid: u.uid, name: u.displayName || '', email: u.email || '' },
-    phone: '',
-    createdAt: nowIso(),
-    reviewedAt: nowIso()
-  };
-  if (!v.name || !v.date || !v.venue) { msg.textContent = 'Fill in the event name, date and venue.'; msg.className = 'msg bad'; msg.hidden = false; return false; }
-  msg.textContent = 'Creating…'; msg.className = 'msg'; msg.hidden = false;
-  db.collection('events').add(v).then(function () {
-    msg.textContent = 'Event created — it is live now (Upcoming).'; msg.className = 'msg good'; msg.hidden = false;
-    document.getElementById('admEvForm').reset();
-    admPickLoc('site');
-    document.querySelectorAll('#admEvTypes .adm-pill.active').forEach(function (b) { b.classList.remove('active'); });
-    load('events');
-  }).catch(function (err) {
-    msg.textContent = errText(err, 'create the event'); msg.className = 'msg bad'; msg.hidden = false;
-  });
-  return false;
-}
-
 /* ---------- 1d. DISPLAY STATS (siteStats/display — the public numbers) ---------- */
 function loadDisplayStats() {
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); };
@@ -1387,6 +1312,7 @@ RM.onUser(function (user) {
     document.getElementById('adminEmail').textContent = user.email || '';
     document.getElementById('myUid').textContent = user.uid;
     gateShow(null);
+    ensureAdmEvForm();
     if (entered) return; entered = true;
     var h = (location.hash || '').slice(1);
     selectTab(ORDER.indexOf(h) >= 0 ? h : 'insights');

@@ -124,6 +124,18 @@
 </div>
 <main id="main">
 
+<section id="org-dash" aria-label="Create an event and your events"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Organizer mode</div><h2>Create an event.</h2><p>Fill in the form — your event goes to the ReelMela admin for approval, then it goes live. Your events are right below.</p></div>
+  <div id="orgFormGate" style="display:none">
+    <p style="color:var(--muted)">Sign in to create an event.</p><a href="auth.html" class="btn btn-accent" style="margin-top:10px">Sign in with Google</a>
+  </div>
+  <div id="orgFormMount"></div>
+  <h3 style="margin-top:28px">Your events</h3>
+  <div id="myEventsList" aria-live="polite"><p style="color:var(--muted)">Sign in to see your events.</p></div>
+  <div class="cta-row" style="margin-top:16px"><a href="events.html" class="btn btn-line">See all events →</a></div>
+  <div class="plain-card" style="margin-top:16px;border-color:rgba(255,182,46,.5)"><span class="pathway-label" style="color:var(--gold)">Reel Ka Kuan 🔥</span><h3 style="margin-top:8px">Flood your event with creators.</h3><p>One product, hundreds of creators, one flood of reels. Pick a tier — 200 CC (25 creators, ₹2,999), 350 CC (100 creators, ₹9,999), or Maruti (350–500 creators, ₹29,999) — and ReelMela sends creators to your event.</p><div class="pathway-actions"><a href="reel-ka-kuan.html" class="btn btn-accent">Start a Reel Ka Kuan →</a><a href="pricing.html">See pricing</a></div></div>
+</div></section>
+
 
 <section aria-label="Your event. One reel. Everyone in it."><div class="wrap">
   <div class="sec-head"><div class="kicker">For event organisers</div><h2>Your event. One reel. Everyone in it.</h2><p>ReelMela covers your event in Harda, Indore or Bhopal — one collab reel, one free aftermovie, and a prize pool creators actually earn from.</p></div>
@@ -149,19 +161,9 @@
   <div class="plain-card"><h3>How early should I book?</h3><p>As soon as you have a date. Tell us the event name, date and venue and we set up your event page and QR codes before the day.</p></div>
   <div class="plain-card"><h3>What does the aftermovie cost?</h3><p>Nothing. The aftermovie is free for your event — and it pays ₹0 to creators. Payout goes to the one video each creator posts on their own account.</p></div>
   <div class="plain-card"><h3>What do creators earn at my event?</h3><p>A ₹10,000 prize pool, split by verified views on each creator's own video — your verified views ÷ total verified views × ₹10,000, capped at ₹3,000 per creator, ₹100 minimum.</p></div>
-</div><div class="cta-box" style="margin-top:28px">
-  <div class="kicker">ReelMela · Harda · Indore · Bhopal</div>
-  <h2 style="margin-top:14px;max-width:720px;font-size:clamp(26px,4vw,38px)">Run your event on ReelMela</h2>
-  <p style="color:var(--muted);max-width:620px;margin-top:12px;font-size:15.5px">Tell us your event name, date and venue. We'll set up the QR codes and the event page — and your crowd does the filming.</p>
-  <div class="cta-row" style="margin-top:20px"><a href="events.html" class="btn btn-accent">Host your event</a><span class="badge" style="align-self:center">vibehai414@gmail.com</span></div>
-</div></div></section>
-
-<section id="org-dash" aria-label="Your events, create an event, and Reel Ka Kuan"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Organizer mode</div><h2>Your events, in one place.</h2><p>Create a new event, see the ones you already made, and flood them with creators through Reel Ka Kuan.</p></div>
-  <div class="cta-row" style="margin-bottom:20px"><a href="events.html" class="btn btn-accent">+ Create a new event</a><a href="events.html" class="btn btn-line">See all events →</a></div>
-  <div id="myEventsList" aria-live="polite"><p style="color:var(--muted)">Sign in to see your events.</p></div>
-  <div class="plain-card" style="margin-top:16px;border-color:rgba(255,182,46,.5)"><span class="pathway-label" style="color:var(--gold)">Reel Ka Kuan 🔥</span><h3 style="margin-top:8px">Flood your event with creators.</h3><p>One product, hundreds of creators, one flood of reels. Pick a tier — 200 CC (25 creators, ₹2,999), 350 CC (100 creators, ₹9,999), or Maruti (350–500 creators, ₹29,999) — and ReelMela sends creators to your event.</p><div class="pathway-actions"><a href="reel-ka-kuan.html" class="btn btn-accent">Start a Reel Ka Kuan →</a><a href="pricing.html">See pricing</a></div></div>
 </div></section>
+
+
 
 </main>
 <div class="lights" aria-hidden="true"></div>
@@ -202,9 +204,13 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/event-form.js?v=20261204b"></script>
 <script>
-/* ORGANIZER DASHBOARD — "My events" for the signed-in organiser (Organizer mode home).
-   Events are public-read; this lists only the ones this organiser created. */
+/* ORGANIZER DASHBOARD — the same shared event form as events.html and
+   admin.html (assets/event-form.js), plus "My events" for the signed-in
+   organiser. The form is right at the top of this page now — no more
+   hunting for it. Events are public-read; this lists only the ones this
+   organiser created. */
 var orgFirebaseConfig={
   apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
   authDomain:"reelmela-82217.firebaseapp.com",
@@ -222,38 +228,108 @@ function orgDb(){
   return _orgDb;
 }
 function orgEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-(function loadMyEvents(){
+var orgFormApi=null, orgEditId=null;
+function ensureOrgForm(user){
+  if(orgFormApi){ if(user) orgFormApi.setUser(user); return orgFormApi; }
+  var mount=document.getElementById('orgFormMount');
+  if(!mount || typeof RMEventForm==='undefined') return null;
+  orgFormApi=RMEventForm.render({
+    mount: mount,
+    mode: 'organiser',
+    user: user,
+    onSave: function(v, editing){ return saveOrgEvent(v, editing); },
+    onSaved: function(){ loadMyEventsList(); }
+  });
+  return orgFormApi;
+}
+function saveOrgEvent(v, editing){
+  var db=orgDb();
+  if(!db) return Promise.reject({code:'unavailable'});
+  var u=(typeof firebase!=='undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+  if(!u) return Promise.reject({code:'unauthenticated'});
+  var doc={name:v.name,date:v.date,venue:v.venue,type:v.type,visibility:v.visibility,
+    pool:v.pool,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
+    script:v.script,audioUrl:v.audioUrl,notes:v.notes,
+    organiser:{uid:u.uid,name:v.orgName,email:v.orgEmail},
+    phone:v.orgPhone,createdAt:new Date().toISOString()};
+  if(editing && orgEditId){
+    return db.collection('events').doc(orgEditId).update(doc);
+  }
+  return db.collection('events').add(doc);
+}
+/* Edit in place: the same form on this page, pre-filled — no trip to
+   events.html. Only the organiser's own PENDING events can be edited. */
+function orgEditEvent(id){
+  var db=orgDb(); if(!db) return;
+  var api=ensureOrgForm((typeof firebase!=='undefined' && firebase.auth) ? firebase.auth().currentUser : null);
+  if(!api) return;
+  db.collection('events').doc(id).get().then(function(d){
+    if(!d.exists){ api.showErr('That event was not found.'); return; }
+    var v=d.data()||{};
+    var u=firebase.auth().currentUser;
+    if(!v.organiser || !u || v.organiser.uid!==u.uid){ api.showErr('You can only edit events you created.'); return; }
+    if(String(v.status||'PENDING').toUpperCase()!=='PENDING'){
+      api.showErr('This event has been approved — only the ReelMela admin can change it now.');
+      return;
+    }
+    orgEditId=id;
+    api.prefill(v);
+    api.setEditing(true);
+    api.focus();
+  }).catch(function(){ api.showErr('Could not load that event. Please check your connection.'); });
+}
+function orgEventCard(v){
+  var st=String(v.status||'PENDING').toUpperCase();
+  var meta=[v.date||'', v.venue||v.city||''].filter(Boolean).join(' · ');
+  return '<article class="plain-card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+orgEsc(v.name||'Untitled event')+'</h3><span class="badge">'+orgEsc(st)+'</span></div>'
+    + (meta?'<p style="margin-top:8px">'+orgEsc(meta)+'</p>':'')
+    + (st==='PENDING'
+      ? '<div class="pathway-actions"><button type="button" class="btn btn-accent" onclick="orgEditEvent(\''+orgEsc(v._id||'')+'\')">Edit →</button></div><p style="color:var(--muted);font-size:13px;margin-top:8px">You can change this until the admin approves it.</p>'
+      : '<p style="color:var(--muted);font-size:13px;margin-top:8px">'+(st==='REJECTED'?'Rejected by the admin — create a new event to try again.':'Approved — only the admin can change this now.')+'</p>')
+    + '</article>';
+}
+function loadMyEventsList(){
   var box=document.getElementById('myEventsList'); if(!box) return;
   if(typeof firebase==='undefined' || !orgDb()){
     box.innerHTML='<p style="color:var(--muted)">Could not reach the service. <a href="events.html" style="color:var(--gold)">Create an event →</a></p>'; return;
   }
+  var u=firebase.auth().currentUser;
+  if(!u){
+    box.innerHTML='<p style="color:var(--muted)">Sign in to see the events you created.</p><a href="auth.html" class="btn btn-accent" style="margin-top:10px">Sign in with Google</a>'; return;
+  }
+  box.innerHTML='<p style="color:var(--muted)">Loading your events…</p>';
+  orgDb().collection('events').where('organiser.uid','==',u.uid).limit(10).get().then(function(snap){
+    if(snap.empty){
+      box.innerHTML='<p style="color:var(--muted)">No events yet. Create your first one above — it goes live after the ReelMela admin approves it.</p>'; return;
+    }
+    var rows=[];
+    snap.forEach(function(d){ var v=d.data()||{}; v._id=d.id; rows.push(v); });
+    rows.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+    box.innerHTML=rows.map(orgEventCard).join('');
+  }).catch(function(){
+    box.innerHTML='<p style="color:var(--muted)">Could not load your events. <a href="events.html" style="color:var(--gold)">Go to Events →</a></p>';
+  });
+}
+(function initOrgDash(){
+  var gate=document.getElementById('orgFormGate'), mount=document.getElementById('orgFormMount');
+  if(typeof firebase==='undefined' || !orgDb()){
+    if(gate) gate.style.display='block';
+    var box=document.getElementById('myEventsList');
+    if(box) box.innerHTML='<p style="color:var(--muted)">Could not reach the service. <a href="events.html" style="color:var(--gold)">Create an event →</a></p>';
+    return;
+  }
   firebase.auth().onAuthStateChanged(function(u){
     if(!u){
-      box.innerHTML='<p style="color:var(--muted)">Sign in to see the events you created.</p><a href="auth.html" class="btn btn-accent" style="margin-top:10px">Sign in with Google</a>'; return;
+      if(gate) gate.style.display='block';
+      if(mount) mount.style.display='none';
+      orgEditId=null;
+      loadMyEventsList();
+      return;
     }
-    box.innerHTML='<p style="color:var(--muted)">Loading your events…</p>';
-    orgDb().collection('events').where('organiser.uid','==',u.uid).limit(10).get().then(function(snap){
-      if(snap.empty){
-        box.innerHTML='<p style="color:var(--muted)">No events yet. Create your first one — it goes live after the ReelMela admin approves it.</p><a href="events.html" class="btn btn-accent" style="margin-top:10px">+ Create a new event</a>'; return;
-      }
-      var rows=[];
-      snap.forEach(function(d){ var v=d.data()||{}; v._id=d.id; rows.push(v); });
-      rows.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
-      var html='';
-      rows.forEach(function(v){
-        var st=String(v.status||'PENDING').toUpperCase();
-        var meta=[v.date||'', v.venue||v.city||''].filter(Boolean).join(' · ');
-        html+='<article class="plain-card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+orgEsc(v.name||'Untitled event')+'</h3><span class="badge">'+orgEsc(st)+'</span></div>' +
-          (meta?'<p style="margin-top:8px">'+orgEsc(meta)+'</p>':'') +
-          (st==='PENDING'
-            ? '<div class="pathway-actions"><a href="events.html?edit='+orgEsc(v._id||'')+'" class="btn btn-accent">Edit →</a></div><p style="color:var(--muted);font-size:13px;margin-top:8px">You can change this until the admin approves it.</p>'
-            : '<p style="color:var(--muted);font-size:13px;margin-top:8px">'+(st==='REJECTED'?'Rejected by the admin — create a new event to try again.':'Approved — only the admin can change this now.')+'</p>')
-          +'</article>';
-      });
-      box.innerHTML=html;
-    }).catch(function(){
-      box.innerHTML='<p style="color:var(--muted)">Could not load your events. <a href="events.html" style="color:var(--gold)">Go to Events →</a></p>';
-    });
+    if(gate) gate.style.display='none';
+    if(mount) mount.style.display='block';
+    ensureOrgForm(u);
+    loadMyEventsList();
   });
 })();
 </script>
@@ -267,7 +343,5 @@ function orgEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ 
 </nav>
 <script src="/assets/js/site.js?v=20261203c" defer></script>
 
-
-<script src="/assets/chatbot.js?v=20261203c"></script>
 </body>
 </html>

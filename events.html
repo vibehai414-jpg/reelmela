@@ -165,44 +165,7 @@
     </div>
     <p id="evSignedIn" style="display:none;color:var(--muted);font-weight:700;margin:10px 0 4px">Signed in as <b id="evSignedInAs" style="color:#fff"></b> · <button type="button" id="evSignOut" style="background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:700;font-size:14px;padding:0">Sign out</button></p>
     <div id="evFormWrap" style="display:none">
-    <form id="evForm" class="waitlist" onsubmit="createEvent(event)">
-      <div class="field"><label>Your name (organiser)</label><input type="text" id="evOrgName" placeholder="Your full name" required></div>
-      <div class="field"><label>Your email</label><input type="email" id="evOrgEmail" placeholder="you@example.com" readonly required></div>
-      <div class="field"><label>Phone / WhatsApp (optional)</label><input type="tel" id="evOrgPhone" placeholder="+91 98765 43210"></div>
-      <div class="field"><label>Event type</label><select id="evType"><option>College Fest</option><option>Wedding</option><option>Garba</option><option>Music</option><option>Corporate</option><option>Other</option></select></div>
-      <div class="field"><label>Event name</label><input type="text" id="evName" placeholder="e.g. Harda College Fest" required></div>
-      <div class="field"><label>Date &amp; time</label><input type="text" id="evDate" placeholder="e.g. Sat, 4 PM" required></div>
-      <div class="field"><label>Venue</label><input type="text" id="evVenue" placeholder="e.g. Main Ground, Harda" required></div>
-      <div class="field"><label>Public or private?</label><select id="evVis"><option value="public">Public — anyone can join</option><option value="private">Private — QR / invite only</option></select></div>
-      <div class="field"><label>Prize pool (₹)</label><input type="number" id="evPool" value="10000" min="0" required></div>
-      <div style="margin-top:4px">
-        <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">WHERE WILL CREATORS WORK?</div>
-        <div class="toggle-row" style="margin-top:10px" role="group" aria-label="Work location">
-          <button type="button" id="evLocSite" class="active" onclick="pickEvLoc('site')">📍 On site</button>
-          <button type="button" id="evLocWfm" onclick="pickEvLoc('wfm')">🏠 Work from home</button>
-        </div>
-        <p id="evLocHint" style="color:var(--muted);font-size:13px;margin-top:8px">On site: creators come to your event / venue, film there and post.</p>
-      </div>
-      <div style="margin-top:16px">
-        <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">WHAT TYPE OF CREATORS DO YOU NEED? <span style="color:var(--muted);font-weight:400;letter-spacing:0">(pick as many as you like — none means any type)</span></div>
-        <div id="evTypes" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-          <button type="button" data-type="Vlog" onclick="toggleEvType(this)">Vlog</button>
-          <button type="button" data-type="Foodie" onclick="toggleEvType(this)">Foodie</button>
-          <button type="button" data-type="Travel" onclick="toggleEvType(this)">Travel</button>
-          <button type="button" data-type="Fashion" onclick="toggleEvType(this)">Fashion</button>
-          <button type="button" data-type="Tech" onclick="toggleEvType(this)">Tech</button>
-          <button type="button" data-type="Fitness" onclick="toggleEvType(this)">Fitness</button>
-          <button type="button" data-type="Comedy" onclick="toggleEvType(this)">Comedy</button>
-          <button type="button" data-type="Music" onclick="toggleEvType(this)">Music</button>
-          <button type="button" data-type="Dance" onclick="toggleEvType(this)">Dance</button>
-          <button type="button" data-type="Lifestyle" onclick="toggleEvType(this)">Lifestyle</button>
-        </div>
-      </div>
-      <div class="field" style="margin-top:16px"><label>Script for creators (optional)</label><textarea id="evScript" rows="3" placeholder="e.g. Open with the varmala, then the pheras, end with the couple's first dance. Keep it under 30 seconds."></textarea></div>
-      <div class="field"><label>Audio for the reel (optional)</label><input type="url" id="evAudio" placeholder="Paste a link to the audio / song — e.g. Instagram audio or YouTube"><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><label for="evAudioFile" class="btn btn-line" style="cursor:pointer">Upload an audio file</label><input type="file" id="evAudioFile" accept="audio/*" style="display:none"><span id="evAudioMsg" style="color:var(--muted);font-size:13px"></span></div></div>
-      <div class="field"><label>Comments / notes for creators (optional)</label><textarea id="evNotes" rows="3" placeholder="Anything else creators should know — e.g. focus on the varmala, no flash photography, best moments are the entry and the pheras."></textarea></div>
-      <button type="submit" class="btn btn-accent">Create event</button>
-    </form>
+    <div id="evFormMount"></div>
     </div>
     <div id="evCreatorPanel" style="display:none">
       <p style="color:var(--muted);font-size:14px;margin:8px 0 16px">You're signed in as a <b style="color:#fff">Creator</b> — this page shows you events to join. Event creation is for organisers.</p>
@@ -253,6 +216,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/assets/event-form.js?v=20261204b"></script>
 <script>
 /* LIVE COUNTER — Harda College Fest clips + distinct creators, Firestore 'clips' (project reelmela-82217).
    Fresh read per load; shows a dash if the read fails (no made-up totals). */
@@ -389,69 +353,54 @@ function loadEvents(){
     list.innerHTML=items.map(evCard).join(''); refreshRatings();
   }).catch(function(){ list.innerHTML=BUILTIN.map(evCard).join(''); refreshRatings(); });
 }
-var evLoc='site';
-var evLocHints={
-  site:'On site: creators come to your event / venue, film there and post.',
-  wfm:'Work from home: creators make the reel from home using your photos, products or brief — no visit needed.'
-};
-function pickEvLoc(m){
-  evLoc=m;
-  ['site','wfm'].forEach(function(k){ var b=document.getElementById('evLoc'+k.charAt(0).toUpperCase()+k.slice(1)); b.classList.toggle('active', k===m); b.setAttribute('aria-pressed',String(k===m)); });
-  document.getElementById('evLocHint').textContent=evLocHints[m];
-}
-function toggleEvType(btn){ btn.classList.toggle('active'); btn.setAttribute('aria-pressed', String(btn.classList.contains('active'))); }
-function evTypes(){
-  var out=[]; document.querySelectorAll('#evTypes button.active').forEach(function(b){ out.push(b.getAttribute('data-type')); });
-  return out;
-}
-/* Audio file upload (Cloudinary, same project as clip uploads). Fills the
-   audio link field on success; if it fails, the organiser can paste a link. */
-var CL_CLOUD='gmppxw8j', CL_PRESET='reelmela-clips';
-function evAudioUpload(file){
-  var msg=document.getElementById('evAudioMsg'); if(msg) msg.textContent='Uploading audio…';
-  var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CL_PRESET); fd.append('folder','reelmela-audio');
-  return fetch('https://api.cloudinary.com/v1_1/'+CL_CLOUD+'/auto/upload',{method:'POST',body:fd}).then(function(r){ return r.json(); }).then(function(j){
-    if(j && j.secure_url){ document.getElementById('evAudio').value=j.secure_url; if(msg) msg.textContent='Audio uploaded ✓'; }
-    else { if(msg) msg.textContent='Upload did not work — paste an audio link instead.'; }
-  }).catch(function(){ if(msg) msg.textContent='Upload failed — paste an audio link instead.'; });
-}
-document.addEventListener('change', function(e){
-  if(e.target && e.target.id==='evAudioFile' && e.target.files && e.target.files[0]) evAudioUpload(e.target.files[0]);
-});
-function createEvent(e){
-  e.preventDefault();
-  var ok=document.getElementById('evOk'), err=document.getElementById('evErr');
-  ok.style.display='none'; err.style.display='none';
-  if(!evUser){ err.textContent='Please sign in with Google first — only signed-in organisers can create events.'; err.style.display='block'; return; }
-  if(evBlocked){ err.textContent='Your account is blocked by ReelMela, so you can\'t create events. Write to vibehai414@gmail.com if this is a mistake.'; err.style.display='block'; return; }
-  var orgName=document.getElementById('evOrgName').value.trim();
-  var orgEmail=document.getElementById('evOrgEmail').value.trim();
-  var v={name:document.getElementById('evName').value.trim(),date:document.getElementById('evDate').value.trim(),
-    venue:document.getElementById('evVenue').value.trim(),type:document.getElementById('evType').value,
-    visibility:document.getElementById('evVis').value,
-    pool:parseFloat(document.getElementById('evPool').value)||0,status:'PENDING',
-    workMode:evLoc, creatorTypes:evTypes(),
-    script:document.getElementById('evScript').value.trim(),
-    audioUrl:document.getElementById('evAudio').value.trim(),
-    notes:document.getElementById('evNotes').value.trim(),
-    organiser:{uid:evUser.uid,name:orgName,email:orgEmail},
-    phone:document.getElementById('evOrgPhone').value.trim(),
-    createdAt:new Date().toISOString()};
-  if(!orgName||!orgEmail||!v.name||!v.date||!v.venue){ err.textContent='Please fill in your name and email, and the event name, date and venue.'; err.style.display='block'; return; }
-  var db=getDb();
-  if(!db){ err.textContent='Could not reach the service. Please check your connection.'; err.style.display='block'; return; }
-  if(evEditing && evEditId){
-    db.collection('events').doc(evEditId).update(v).then(function(){
-      ok.innerHTML='Your changes are saved — your event is still pending approval. <a href="organisers.html" style="color:#86EFAC;text-decoration:underline">See your events →</a>'; ok.style.display='block';
+/* EVENT FORM — one shared form (assets/event-form.js). The same form is
+   used on events.html, organisers.html and admin.html: same fields, same
+   order, same labels. This page only supplies how it saves. */
+var evFormApi=null;
+function ensureEvForm(){
+  if(evFormApi){ if(evUser) evFormApi.setUser(evUser); return evFormApi; }
+  var mount=document.getElementById('evFormMount');
+  if(!mount || typeof RMEventForm==='undefined') return null;
+  evFormApi=RMEventForm.render({
+    mount: mount,
+    mode: 'organiser',
+    user: evUser,
+    beforeSave: function(){
+      if(evBlocked) return 'Your account is blocked by ReelMela, so you can\'t create events. Write to vibehai414@gmail.com if this is a mistake.';
+      return null;
+    },
+    onSave: function(v, editing){ return saveEvEvent(v, editing); },
+    onSaved: function(v, editing){
       loadEvents();
-    }).catch(function(er){ err.textContent='Could not save the changes'+(er&&er.code?' ('+er.code+')':'')+'. If the event was just approved, only the admin can change it now.'; err.style.display='block'; });
-    return;
+      if(editing){
+        evFormApi.showOk('Your changes are saved — your event is still pending approval. <a href="organisers.html">See your events →</a>');
+      }
+    }
+  });
+  return evFormApi;
+}
+function openEvFold(){
+  var m=document.getElementById('evFormMount');
+  var f=m && m.closest ? m.closest('.rm-fold') : null;
+  if(f && !f.classList.contains('open')){
+    f.classList.add('open');
+    var b=f.querySelector('.rm-fold-btn'); if(b) b.setAttribute('aria-expanded','true');
   }
-  db.collection('events').add(v).then(function(){
-    if(window.track) track('event_create',{city:String(v.city||'')});
-    ok.textContent='Your event is pending approval — it will go live once approved.'; ok.style.display='block';
-    document.getElementById('evForm').reset(); prefillOrganiser(); loadEvents();
-  }).catch(function(er){ err.textContent='Could not create the event'+(er&&er.code?' ('+er.code+')':'')+'. The “events” rules may not be published yet.'; err.style.display='block'; });
+}
+function saveEvEvent(v, editing){
+  var db=getDb();
+  if(!db) return Promise.reject({code:'unavailable'});
+  var doc={name:v.name,date:v.date,venue:v.venue,type:v.type,visibility:v.visibility,
+    pool:v.pool,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
+    script:v.script,audioUrl:v.audioUrl,notes:v.notes,
+    organiser:{uid:evUser.uid,name:v.orgName,email:v.orgEmail},
+    phone:v.orgPhone,createdAt:new Date().toISOString()};
+  if(editing && evEditId){
+    return db.collection('events').doc(evEditId).update(doc);
+  }
+  return db.collection('events').add(doc).then(function(){
+    if(window.track) track('event_create',{city:String(doc.city||'')});
+  });
 }
 loadEvents();
 
@@ -471,9 +420,8 @@ function getEvAuth(){
   try{ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig); return firebase.auth(); }catch(e){ return null; }
 }
 function prefillOrganiser(){
-  if(!evUser) return;
-  var n=document.getElementById('evOrgName'); if(n && !n.value) n.value=evUser.displayName||'';
-  var em=document.getElementById('evOrgEmail'); if(em) em.value=evUser.email||'';
+  var api=ensureEvForm();
+  if(api && evUser) api.setUser(evUser);
 }
 function loadEvRole(){
   var ls=null; try{ ls=localStorage.getItem('reelmelaRole'); }catch(e){}
@@ -506,6 +454,10 @@ function applyEvRole(){
     if(wrap) wrap.style.display='block';
     if(hint) hint.style.display='block';
     if(panel) panel.style.display='none';
+    /* Organiser view: the create form is the point of this page, so show
+       it open — no hunting through the collapsed fold below the list. */
+    ensureEvForm();
+    openEvFold();
   }
 }
 /* Edit mode: the organiser who created a PENDING event can change it until
@@ -534,17 +486,9 @@ function loadEvEdit(){
     if(panel) panel.style.display='none';
     var title=document.getElementById('evCreateTitle'); if(title) title.textContent='Edit your event';
     var intro=document.getElementById('evCreateIntro'); if(intro) intro.textContent='Change anything below — your event stays pending until the admin approves it. Once approved, only the admin can change it.';
-    var submit=document.querySelector('#evForm button[type="submit"]'); if(submit) submit.textContent='Save changes';
-    var set=function(id,val){ var el=document.getElementById(id); if(el && val!=null) el.value=val; };
-    set('evOrgName', v.organiser.name); set('evOrgEmail', v.organiser.email);
-    set('evOrgPhone', v.phone); set('evType', v.type); set('evName', v.name);
-    set('evDate', v.date); set('evVenue', v.venue); set('evVis', v.visibility);
-    set('evPool', v.pool); set('evScript', v.script); set('evAudio', v.audioUrl); set('evNotes', v.notes);
-    if(typeof pickEvLoc==='function') pickEvLoc(v.workMode||'site');
-    (v.creatorTypes||[]).forEach(function(t){
-      var b=document.querySelector('#evTypes button[data-type="'+t+'"]');
-      if(b){ b.classList.add('active'); b.setAttribute('aria-pressed','true'); }
-    });
+    var api=ensureEvForm();
+    if(api){ api.prefill(v); api.setEditing(true); }
+    openEvFold();
     evEditing=true;
   }).catch(function(){ if(err){ err.textContent='Could not load that event. Please check your connection.'; err.style.display='block'; } });
 }
