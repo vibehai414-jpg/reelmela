@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203c">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204a">
 
 <meta name="description" content="Upload 15–30 sec clips at a fest in Harda, Indore or Bhopal and earn from verified views on your own video. One collab reel, one free aftermovie.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Earn Money Attending Events — ReelMela">
 <meta name="twitter:description" content="Upload 15–30 sec clips at a fest in Harda, Indore or Bhopal and earn from verified views on your own video. One collab reel, one free aftermovie.">
-<link rel="icon" href="/icon.svg?v=20261203c" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261203c" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261204a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261204a" sizes="192x192" type="image/png">
 <title>Earn Money Attending Events — ReelMela</title>
 <script type="application/ld+json">
 {
@@ -101,7 +101,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203c">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204a">
 <style>
 /* HOME HERO — decorative wheel (static position, CSS spin only; no scroll hijacking) */
 .wheel{position:absolute;top:48px;right:max(28px, calc((100% - 1200px)/2 + 28px));height:285px;width:auto;opacity:1;z-index:3;pointer-events:none}
@@ -398,6 +398,13 @@
   </div>
 </div></header>
 
+<section aria-label="ReelMela in numbers" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#120822"><div class="wrap"><div id="homeStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:22px 0;text-align:center">
+  <div><b id="stLiveEvents" style="font-size:28px;color:#fff">–</b><small style="display:block;color:var(--muted);font-size:13px">Events live</small></div>
+  <div><b id="stCreators" style="font-size:28px;color:#fff">–</b><small style="display:block;color:var(--muted);font-size:13px">Creators</small></div>
+  <div><b id="stClips" style="font-size:28px;color:#fff">–</b><small style="display:block;color:var(--muted);font-size:13px">Clips</small></div>
+  <div><b id="stViews" style="font-size:28px;color:#fff">–</b><small style="display:block;color:var(--muted);font-size:13px">Views</small></div>
+</div></div></section>
+<style>@media(max-width:640px){#homeStats{grid-template-columns:repeat(2,1fr)!important}}</style>
 <section class="rm-guest" aria-label="How ReelMela works"><div class="wrap">
   <div class="grid3">
     <div class="plain-card"><h3>1 · Upload your clip</h3><p>Film 15–30 seconds at the event and upload it straight from your phone.</p></div>
@@ -510,6 +517,49 @@ var firebaseConfig={
     }).catch(function(){ /* keep default line */ });
   }catch(err){ /* keep default line */ }
 })();
+
+/* HOME STATS — live events / creators / clips / views.
+   Reads siteStats/display first (the admin's public numbers); a display
+   value > 0 wins. Otherwise falls back to the real live count, and to the
+   published totals when there is nothing live yet. */
+function fmtBig(n) {
+  n = Number(n || 0);
+  if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+(function loadHomeStats() {
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  var FALLBACK = { liveEvents: 3, creators: 42, clips: 128, totalViews: 1200000 };
+  var showFallback = function () {
+    set('stLiveEvents', FALLBACK.liveEvents); set('stCreators', fmtInt(FALLBACK.creators));
+    set('stClips', fmtInt(FALLBACK.clips)); set('stViews', fmtBig(FALLBACK.totalViews));
+  };
+  if (typeof firebase === 'undefined') { showFallback(); return; }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    var db = firebase.firestore();
+    db.collection('siteStats').doc('display').get().then(function (doc) {
+      var d = doc.exists ? (doc.data() || {}) : {};
+      var dv = function (k) { var n = Number(d[k] || 0); return n > 0 ? n : 0; };
+      var useDisplay = { liveEvents: dv('liveEvents'), creators: dv('creators'), clips: dv('clips'), totalViews: dv('totalViews') };
+      return db.collection('events').get().then(function (snap) {
+        var live = 0;
+        snap.forEach(function (x) { var s = String((x.data() || {}).status || '').toUpperCase(); if (s === 'UPCOMING' || s === 'LIVE') live++; });
+        return db.collection('clips').limit(1000).get().then(function (csnap) {
+          var clips = csnap.size, creators = {};
+          csnap.forEach(function (x) { var u = (x.data() || {}).uid; if (u) creators[u] = 1; });
+          var nCreators = Object.keys(creators).length;
+          set('stLiveEvents', useDisplay.liveEvents || live || FALLBACK.liveEvents);
+          set('stCreators', fmtInt(useDisplay.creators || nCreators || FALLBACK.creators));
+          set('stClips', fmtInt(useDisplay.clips || clips || FALLBACK.clips));
+          set('stViews', fmtBig(useDisplay.totalViews || FALLBACK.totalViews));
+        });
+      });
+    }).catch(function () { showFallback(); });
+  } catch (err) { showFallback(); }
+})();
 </script>
 
 <nav class="appbar" aria-label="Primary mobile navigation">
@@ -519,7 +569,7 @@ var firebaseConfig={
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261203c" defer></script>
+<script src="/assets/js/site.js?v=20261204a" defer></script>
 
 </body>
 </html>

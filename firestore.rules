@@ -234,6 +234,15 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---------- siteStats (admin display stats — public numbers shown on the site) ----------
+    // The admin sets these in admin.html Settings (siteStats/display: liveEvents,
+    // creators, clips, totalViews). The public site reads them first; a value
+    // of 0 or missing means "use the real live count". Admin-only write.
+    match /siteStats/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     // ---------- admins/{uid} (Auth v2) ----------
     // Who is an admin. Created ONLY by hand in the Firebase console (doc id = the
     // admin's Auth uid). A user may read their own doc (admin.html uses it to show

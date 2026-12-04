@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203c">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204a">
 
 <meta name="description" content="Join ReelMela as a creator — earn money attending events in Harda, Indore and Bhopal. ₹10,000 pool per event, split by verified views, ₹3,000 cap, ₹100 minimum.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/creators.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Become a Creator — Earn Money Attending Events | ReelMela">
 <meta name="twitter:description" content="Join ReelMela as a creator — earn money attending events in Harda, Indore and Bhopal. ₹10,000 pool per event, split by verified views, ₹3,000 cap, ₹100 minimum.">
-<link rel="icon" href="/icon.svg?v=20261203c" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261203c" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261204a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261204a" sizes="192x192" type="image/png">
 <title>Become a Creator — Earn Money Attending Events | ReelMela</title>
 <script type="application/ld+json">
 {
@@ -97,7 +97,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203c">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204a">
 <style>
 /* CREATOR SIGNUP — content-type checkboxes */
 .check-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -146,7 +146,7 @@
 </div></section>
 
 <section id="open-now" aria-label="Events and campaigns you can join right now"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Open now</div><h2>Events &amp; campaigns you can join.</h2><p>These are live right now. Pick one, upload your 15–30 sec clip, and earn from verified views — no follower minimum.</p></div>
+  <div class="sec-head"><div class="kicker">Open now</div><h2>Events &amp; campaigns you can join.</h2><p>These are live right now. Pick one, upload your 15–30 sec clip, and earn from verified views — no follower minimum.</p><p style="font-size:20px;font-weight:800;color:#fff;margin-top:10px"><span class="live-dot" style="background:#2ED3B7"></span> <b id="liveEventsNum">…</b> events live now</p></div>
   <div id="openNowList" class="events" aria-live="polite"><p style="color:var(--muted)">Loading open events…</p></div>
   <div class="plain-card" style="margin-top:16px"><span class="pathway-label">Brand campaigns · Reel Ka Kuan</span><h3 style="margin-top:8px">Brands are hiring creators for swarms.</h3><p>Reel Ka Kuan floods a product with reels from many creators at once — 25, 100 or 350+ creators per campaign. Sign up as a creator and we message you on WhatsApp when a campaign opens for your city.</p><div class="pathway-actions"><a href="reel-ka-kuan.html" class="btn btn-line">How Reel Ka Kuan works →</a><a href="#signup">Sign up as a creator</a></div></div>
 </div></section>
@@ -364,6 +364,32 @@ function renderOpenNow(list) {
   }).catch(function () { renderOpenNow(null); });
 })();
 
+/* LIVE EVENTS COUNT — the number above the Open Now list.
+   Reads siteStats/display.liveEvents first (the admin's public number);
+   otherwise counts real UPCOMING / LIVE events; if Firestore is empty or
+   unreachable, shows the fallback count (never 0). */
+function fmtLiveNum(n) { return Number(n || 0).toLocaleString('en-IN'); }
+function setLiveCount(n) {
+  var el = document.getElementById('liveEventsNum');
+  if (el) el.textContent = fmtLiveNum(n);
+}
+function loadLiveCount() {
+  var fallback = OPEN_NOW_FALLBACK.length;
+  var db = getDb();
+  if (!db) { setLiveCount(fallback); return; }
+  db.collection('siteStats').doc('display').get().then(function (doc) {
+    var d = doc.exists ? (doc.data() || {}) : {};
+    var dv = Number(d.liveEvents || 0);
+    if (dv > 0) { setLiveCount(dv); return; }
+    return db.collection('events').get().then(function (snap) {
+      var n = 0;
+      snap.forEach(function (x) { var s = String((x.data() || {}).status || '').toUpperCase(); if (s === 'UPCOMING' || s === 'LIVE') n++; });
+      setLiveCount(n > 0 ? n : fallback);
+    });
+  }).catch(function () { setLiveCount(fallback); });
+}
+loadLiveCount();
+
 </script>
 
 <nav class="appbar" aria-label="Primary mobile navigation">
@@ -373,8 +399,8 @@ function renderOpenNow(list) {
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261203c" defer></script>
+<script src="/assets/js/site.js?v=20261204a" defer></script>
 
-<script src="/assets/chatbot.js?v=20261203c"></script>
+<script src="/assets/chatbot.js?v=20261204a"></script>
 </body>
 </html>

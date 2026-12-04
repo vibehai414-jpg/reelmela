@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203c">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204a">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="ReelMela admin dashboard.">
 <title>Admin dashboard | ReelMela</title>
@@ -247,13 +247,30 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 .adm-dlg .inp{margin-top:12px}
 .adm-dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .adm-dlg .acts .btn{min-height:44px}
+/* ---- admin event create + display stats (Dec 2026) ---- */
+.adm-create{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#0E0619}
+.adm-create label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.adm-create label:first-of-type{margin-top:2px}
+.adm-pill.active{border-color:var(--gold);color:#FFD97A;background:rgba(255,182,46,.12)}
+.adm-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.adm-counts .cbox{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:#0E0619;text-align:center}
+.adm-counts .cbox b{display:block;font-size:22px;color:#fff;line-height:1.1}
+.adm-counts .cbox span{font-size:12px;color:var(--muted)}
+@media(max-width:640px){.adm-counts{grid-template-columns:repeat(2,1fr)}}
+.ev-edit{margin-top:12px;border-top:1px dashed var(--line2);padding-top:4px}
+.ev-edit label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.ev-edit .row{display:flex;gap:8px;flex-wrap:wrap}
+.ev-edit .row>div{flex:1 1 140px;min-width:140px}
+.ds-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.ds-grid label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+@media(max-width:640px){.ds-grid{grid-template-columns:1fr}}
 </style>
 
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 </head>
 <body class="adm-body">
@@ -331,6 +348,51 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
     <div class="panel" data-panel="events">
       <div class="phead"><div><h2>Events <span class="hi">· इवेंट</span></h2><p class="muted sum" data-sum="events"></p></div><button class="btn btn-line btn-sm" data-refresh="events" type="button">Refresh</button></div>
       <div class="err" data-err="events" hidden></div>
+      <div class="adm-create" id="admCreateWrap">
+        <h3 class="subh" style="margin-top:0">Create an event — goes live now</h3>
+        <p style="color:var(--muted);font-size:13px">Admin-created events save as <b style="color:#fff">Upcoming</b> — no approval needed. You are the organiser.</p>
+        <form id="admEvForm" onsubmit="return createAdminEvent(event)">
+          <label>Event name</label>
+          <input type="text" class="inp" id="admEvName" placeholder="e.g. Harda College Fest" required>
+          <label>Date &amp; time</label>
+          <input type="text" class="inp" id="admEvDate" placeholder="e.g. Sat, 4 PM" required>
+          <label>Venue</label>
+          <input type="text" class="inp" id="admEvVenue" placeholder="e.g. Main Ground, Harda" required>
+          <label>Event type</label>
+          <select class="inp" id="admEvType"><option>College Fest</option><option>Wedding</option><option>Garba</option><option>Music</option><option>Corporate</option><option>Other</option></select>
+          <label>Public or private?</label>
+          <select class="inp" id="admEvVis"><option value="public">Public — anyone can join</option><option value="private">Private — QR / invite only</option></select>
+          <label>Prize pool (&#8377;)</label>
+          <input type="number" class="inp" id="admEvPool" value="10000" min="0" required>
+          <label>Work location</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="admEvLocSite" class="btn btn-line btn-sm adm-pill active" onclick="admPickLoc('site')">&#128205; On site</button>
+            <button type="button" id="admEvLocWfm" class="btn btn-line btn-sm adm-pill" onclick="admPickLoc('wfm')">&#127968; Work from home</button>
+          </div>
+          <label>Creator types (optional)</label>
+          <div id="admEvTypes" style="display:flex;flex-wrap:wrap;gap:6px">
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Vlog" onclick="admToggleType(this)">Vlog</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Foodie" onclick="admToggleType(this)">Foodie</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Travel" onclick="admToggleType(this)">Travel</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Fashion" onclick="admToggleType(this)">Fashion</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Tech" onclick="admToggleType(this)">Tech</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Fitness" onclick="admToggleType(this)">Fitness</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Comedy" onclick="admToggleType(this)">Comedy</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Music" onclick="admToggleType(this)">Music</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Dance" onclick="admToggleType(this)">Dance</button>
+            <button type="button" class="btn btn-line btn-sm adm-pill" data-type="Lifestyle" onclick="admToggleType(this)">Lifestyle</button>
+          </div>
+          <label>Script for creators (optional)</label>
+          <textarea class="inp" id="admEvScript" rows="3" placeholder="e.g. Open with the varmala, then the pheras, end with the couple's first dance. Keep it under 30 seconds."></textarea>
+          <label>Audio for the reel (optional)</label>
+          <input type="url" class="inp" id="admEvAudio" placeholder="Paste a link to the audio / song">
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label for="admEvAudioFile" class="btn btn-line btn-sm" style="cursor:pointer">Upload an audio file</label><input type="file" id="admEvAudioFile" accept="audio/*" style="display:none"><span id="admEvAudioMsg" style="color:var(--muted);font-size:13px"></span></div>
+          <label>Comments / notes for creators (optional)</label>
+          <textarea class="inp" id="admEvNotes" rows="3" placeholder="Anything else creators should know."></textarea>
+          <div style="margin-top:16px"><button type="submit" class="btn btn-accent">Create event — go live now</button></div>
+          <p class="msg" id="admEvMsg" hidden></p>
+        </form>
+      </div>
       <h3 class="subh">Waiting for approval</h3>
       <div data-list="eventsPending"></div>
       <h3 class="subh">All events</h3>
@@ -342,6 +404,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
     <div class="panel" data-panel="hireRequests" hidden>
       <div class="phead"><div><h2>Hire requests <span class="hi">· हायर</span></h2><p class="muted sum" data-sum="hireRequests"></p></div><button class="btn btn-line btn-sm" data-refresh="hireRequests" type="button">Refresh</button></div>
       <div class="err" data-err="hireRequests" hidden></div>
+      <div class="adm-counts" id="hireCounts" aria-live="polite"></div>
       <h3 class="subh">Waiting for approval</h3>
       <div data-list="hireRequestsPending"></div>
       <h3 class="subh">All requests</h3>
@@ -461,6 +524,17 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
         <p class="meta">Signed in with Google as <b id="adminEmail2"></b></p>
         <p class="meta">Your Firebase uid: <span class="mono" id="myUid">—</span> <button type="button" class="btn btn-line btn-xs" id="copyUid">Copy</button></p>
       </div>
+      <div class="item"><h3>Display stats — shown on the public site</h3>
+        <p class="meta">These numbers are what visitors see on the creators page, the homepage and the how-it-works page. Set a number to show it on the site. Leave a field blank or 0 to use the real live count instead.</p>
+        <div class="ds-grid">
+          <div><label>Events live now</label><input type="number" class="inp" id="dsLiveEvents" min="0" step="1" placeholder="e.g. 5"></div>
+          <div><label>Creators</label><input type="number" class="inp" id="dsCreators" min="0" step="1" placeholder="e.g. 42"></div>
+          <div><label>Clips</label><input type="number" class="inp" id="dsClips" min="0" step="1" placeholder="e.g. 128"></div>
+          <div><label>Total views</label><input type="number" class="inp" id="dsTotalViews" min="0" step="1" placeholder="e.g. 1200000"></div>
+        </div>
+        <div style="margin-top:14px"><button type="button" class="btn btn-accent" id="dsSave" onclick="saveDisplayStats()">Save display stats</button></div>
+        <p class="msg" id="dsMsg" hidden></p>
+      </div>
       <div class="note"><b style="color:#fff">How admin access works.</b> An admin is a Google-verified account with a document at <span class="mono">admins/&lt;uid&gt;</span> in Firestore. The app can't create or change that collection — add a document in the Firebase console (Firestore → Data → <span class="mono">admins</span> → Add document, Document ID = the uid above, any field e.g. <span class="mono">role: "owner"</span>). The email <span class="mono">agrawalgopal777@gmail.com</span> is still allowed as a temporary fallback until that document exists. Profiles can never make someone an admin.</div>
     </div>
   </main>
@@ -504,7 +578,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/assets/js/account.js?v=20261203c"></script>
+<script src="/assets/js/account.js?v=20261204a"></script>
 <script>
 /* ADMIN DASHBOARD (v2) — sign-in happens on /auth.html (Google only); this page
    checks admins/{uid} (or the transition email) via RM.isAdmin and shows
@@ -616,6 +690,20 @@ function filtered(col, statusOf) {
 /* ---------- 1. EVENTS ---------- */
 var EV_STATUSES = ['PENDING', 'UPCOMING', 'LIVE', 'ENDED', 'REJECTED'];
 function evTone(s) { return s === 'UPCOMING' || s === 'LIVE' ? 'green' : s === 'PENDING' ? 'pink' : s === 'REJECTED' ? 'red' : ''; }
+function evEditForm(item) {
+  var d = item.d, st = d.status || 'UPCOMING';
+  var opt = function (list, cur) { return list.map(function (s) { return '<option value="' + esc(s) + '"' + (s === cur ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join(''); };
+  return '<div class="ev-edit" data-evform="' + esc(item.id) + '" hidden>'
+    + '<div class="row"><div><label>Event name</label><input class="inp evf-name" type="text" value="' + esc(d.name || '') + '"></div>'
+    + '<div><label>Date &amp; time</label><input class="inp evf-date" type="text" value="' + esc(d.date || '') + '"></div></div>'
+    + '<div class="row"><div><label>Venue</label><input class="inp evf-venue" type="text" value="' + esc(d.venue || '') + '"></div>'
+    + '<div><label>Event type</label><select class="inp evf-type">' + opt(['College Fest', 'Wedding', 'Garba', 'Music', 'Corporate', 'Other'], d.type || 'College Fest') + '</select></div></div>'
+    + '<div class="row"><div><label>Prize pool (&#8377;)</label><input class="inp evf-pool" type="number" min="0" value="' + esc(d.pool == null ? 0 : d.pool) + '"></div>'
+    + '<div><label>Status</label><select class="inp evf-status">' + opt(EV_STATUSES, st) + '</select></div></div>'
+    + '<div class="acts"><button type="button" class="btn btn-xs btn-accent" data-act="evEditSave" data-col="events" data-id="' + esc(item.id) + '">Save changes</button>'
+    + '<button type="button" class="btn btn-xs btn-line" data-act="evEditCancel" data-col="events" data-id="' + esc(item.id) + '">Cancel</button></div>'
+    + '</div>';
+}
 function evCard(item, pendingView) {
   var d = item.d, org = d.organiser || {}, st = d.status || 'UPCOMING';
   var h = '<div class="item"><h3>' + esc(d.name || '(no name)') + pill(st, evTone(st)) + '</h3>'
@@ -626,12 +714,16 @@ function evCard(item, pendingView) {
     h += btn('Approve — go live', 'evStatus', 'events', item.id, 'btn-ok', ' data-val="UPCOMING"')
       + btn('Reject', 'evStatus', 'events', item.id, 'btn-bad', ' data-val="REJECTED"');
   } else {
-    h += '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-evsel="' + esc(item.id) + '" aria-label="Status">'
+    h += btn('Edit', 'evEdit', 'events', item.id, 'btn-line')
+      + btn('Approve', 'evStatus', 'events', item.id, 'btn-ok', ' data-val="UPCOMING"')
+      + btn('Go live', 'evStatus', 'events', item.id, 'btn-ok', ' data-val="LIVE"')
+      + btn('Reject', 'evStatus', 'events', item.id, 'btn-bad', ' data-val="REJECTED"')
+      + '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-evsel="' + esc(item.id) + '" aria-label="Status">'
       + EV_STATUSES.map(function (s) { return '<option value="' + s + '"' + (s === st ? ' selected' : '') + '>' + s.charAt(0) + s.slice(1).toLowerCase() + '</option>'; }).join('')
       + '</select>' + btn('Save status', 'evSave', 'events', item.id, 'btn-line')
       + btn('Delete', 'del', 'events', item.id, 'btn-bad');
   }
-  return h + '</div>' + itemMsg(item.id) + '</div>';
+  return h + evEditForm(item) + '</div>' + itemMsg(item.id) + '</div>';
 }
 LOADERS.events = function () {
   loading('eventsPending'); loading('events');
@@ -667,6 +759,17 @@ LOADERS.hireRequests = function () {
     var pend = arr.filter(function (x) { return x.d.status === 'PENDING'; });
     setBadge('hireRequests', pend.length, arr.length);
     setSum('hireRequests', arr.length + ' requests · ' + pend.length + ' waiting for approval');
+    var wm = function (x) { return String(x.d.workMode || '').toLowerCase(); };
+    var nRemote = arr.filter(function (x) { var w = wm(x); return w === 'remote' || w === 'wfm'; }).length;
+    var nOnsite = arr.filter(function (x) { var w = wm(x); return w === 'onsite' || w === 'site'; }).length;
+    var nWfhPromo = arr.filter(function (x) { return String(x.d.category || '') === 'Promote from home'; }).length;
+    var hc = document.getElementById('hireCounts');
+    if (hc) {
+      hc.innerHTML = '<div class="cbox"><b>' + arr.length + '</b><span>Total requests</span></div>'
+        + '<div class="cbox"><b>' + nRemote + '</b><span>Remote / work from home</span></div>'
+        + '<div class="cbox"><b>' + nOnsite + '</b><span>Onsite</span></div>'
+        + '<div class="cbox"><b>' + nWfhPromo + '</b><span>&ldquo;Promote from home&rdquo;</span></div>';
+    }
     listEl('hireRequestsPending').innerHTML = pend.length ? pend.map(function (x) { return hireCard(x, true); }).join('') : '<p class="empty">No hire requests waiting for approval.</p>';
     listEl('hireRequests').innerHTML = arr.length ? arr.map(function (x) { return hireCard(x, false); }).join('') : '<p class="empty">No hire requests yet.</p>';
   }, function () { listEl('hireRequestsPending').innerHTML = ''; listEl('hireRequests').innerHTML = ''; });
@@ -1044,6 +1147,27 @@ document.addEventListener('click', function (e) {
   } else if (act === 'evSave') {
     var sel = document.querySelector('[data-evsel="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     run(b, c, id, ref.update({ status: sel.value, reviewedAt: nowIso() }), 'update the event');
+  } else if (act === 'evEdit') {
+    var f = document.querySelector('[data-evform="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (f) f.hidden = !f.hidden;
+  } else if (act === 'evEditCancel') {
+    var f2 = document.querySelector('[data-evform="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (f2) f2.hidden = true;
+  } else if (act === 'evEditSave') {
+    var form = document.querySelector('[data-evform="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (!form) return;
+    var g = function (cls) { var el = form.querySelector('.' + cls); return el ? el.value : ''; };
+    var upd = {
+      name: g('evf-name').trim(),
+      date: g('evf-date').trim(),
+      venue: g('evf-venue').trim(),
+      type: g('evf-type'),
+      pool: parseFloat(g('evf-pool')) || 0,
+      status: g('evf-status'),
+      reviewedAt: nowIso()
+    };
+    if (!upd.name || !upd.date || !upd.venue) { showItemMsg(id, 'Fill in the event name, date and venue.', false); return; }
+    run(b, c, id, ref.update(upd), 'save the event changes');
   } else if (act === 'setStatus') {
     run(b, c, id, ref.update({ status: b.getAttribute('data-val'), reviewedAt: nowIso() }), 'update this item');
   } else if (act === 'del') {
@@ -1093,13 +1217,102 @@ document.addEventListener('click', function (e) {
 });
 document.getElementById('userSearch').addEventListener('input', renderUsers);
 
+/* ---------- 1c. ADMIN CREATE EVENT (saves UPCOMING, organiser = the admin) ---------- */
+var admEvLoc = 'site';
+function admPickLoc(m) {
+  admEvLoc = m;
+  ['site', 'wfm'].forEach(function (k) {
+    var btn = document.getElementById('admEvLoc' + (k === 'site' ? 'Site' : 'Wfm'));
+    if (btn) btn.classList.toggle('active', k === m);
+  });
+}
+function admToggleType(btn) { btn.classList.toggle('active'); }
+function admEvTypes() {
+  var out = [];
+  document.querySelectorAll('#admEvTypes .adm-pill.active').forEach(function (b) { out.push(b.getAttribute('data-type')); });
+  return out;
+}
+/* Audio file upload (Cloudinary, same project as clip uploads). Fills the
+   audio link field on success; if it fails, the admin can paste a link. */
+var ADM_CL_CLOUD = 'gmppxw8j', ADM_CL_PRESET = 'reelmela-clips';
+function admEvAudioUpload(file) {
+  var msg = document.getElementById('admEvAudioMsg'); if (msg) msg.textContent = 'Uploading audio…';
+  var fd = new FormData(); fd.append('file', file); fd.append('upload_preset', ADM_CL_PRESET); fd.append('folder', 'reelmela-audio');
+  return fetch('https://api.cloudinary.com/v1_1/' + ADM_CL_CLOUD + '/auto/upload', { method: 'POST', body: fd }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.secure_url) { document.getElementById('admEvAudio').value = j.secure_url; if (msg) msg.textContent = 'Audio uploaded \u2713'; }
+    else if (msg) msg.textContent = 'Upload did not work — paste an audio link instead.';
+  }).catch(function () { if (msg) msg.textContent = 'Upload failed — paste an audio link instead.'; });
+}
+document.addEventListener('change', function (e) {
+  if (e.target && e.target.id === 'admEvAudioFile' && e.target.files && e.target.files[0]) admEvAudioUpload(e.target.files[0]);
+});
+function createAdminEvent(e) {
+  e.preventDefault();
+  var msg = document.getElementById('admEvMsg');
+  var u = auth.currentUser;
+  if (!u) { msg.textContent = 'You are not signed in.'; msg.className = 'msg bad'; msg.hidden = false; return false; }
+  var v = {
+    name: document.getElementById('admEvName').value.trim(),
+    date: document.getElementById('admEvDate').value.trim(),
+    venue: document.getElementById('admEvVenue').value.trim(),
+    type: document.getElementById('admEvType').value,
+    visibility: document.getElementById('admEvVis').value,
+    pool: parseFloat(document.getElementById('admEvPool').value) || 0,
+    status: 'UPCOMING',
+    workMode: admEvLoc,
+    creatorTypes: admEvTypes(),
+    script: document.getElementById('admEvScript').value.trim(),
+    audioUrl: document.getElementById('admEvAudio').value.trim(),
+    notes: document.getElementById('admEvNotes').value.trim(),
+    organiser: { uid: u.uid, name: u.displayName || '', email: u.email || '' },
+    phone: '',
+    createdAt: nowIso(),
+    reviewedAt: nowIso()
+  };
+  if (!v.name || !v.date || !v.venue) { msg.textContent = 'Fill in the event name, date and venue.'; msg.className = 'msg bad'; msg.hidden = false; return false; }
+  msg.textContent = 'Creating…'; msg.className = 'msg'; msg.hidden = false;
+  db.collection('events').add(v).then(function () {
+    msg.textContent = 'Event created — it is live now (Upcoming).'; msg.className = 'msg good'; msg.hidden = false;
+    document.getElementById('admEvForm').reset();
+    admPickLoc('site');
+    document.querySelectorAll('#admEvTypes .adm-pill.active').forEach(function (b) { b.classList.remove('active'); });
+    load('events');
+  }).catch(function (err) {
+    msg.textContent = errText(err, 'create the event'); msg.className = 'msg bad'; msg.hidden = false;
+  });
+  return false;
+}
+
+/* ---------- 1d. DISPLAY STATS (siteStats/display — the public numbers) ---------- */
+function loadDisplayStats() {
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = (v == null ? '' : v); };
+  db.collection('siteStats').doc('display').get().then(function (doc) {
+    var d = doc.exists ? (doc.data() || {}) : {};
+    set('dsLiveEvents', d.liveEvents); set('dsCreators', d.creators);
+    set('dsClips', d.clips); set('dsTotalViews', d.totalViews);
+  }).catch(function () { /* leave the fields blank — they fall back to live counts */ });
+}
+function saveDisplayStats() {
+  var btn = document.getElementById('dsSave'), msg = document.getElementById('dsMsg');
+  var num = function (id) { var el = document.getElementById(id); var n = el ? parseFloat(el.value) : NaN; return isNaN(n) || n < 0 ? 0 : Math.round(n); };
+  var v = { liveEvents: num('dsLiveEvents'), creators: num('dsCreators'), clips: num('dsClips'), totalViews: num('dsTotalViews'), updatedAt: nowIso() };
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  db.collection('siteStats').doc('display').set(v, { merge: true }).then(function () {
+    if (msg) { msg.textContent = 'Display stats saved — the public site now shows these numbers.'; msg.className = 'msg good'; msg.hidden = false; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Save display stats'; }
+  }).catch(function (err) {
+    if (msg) { msg.textContent = errText(err, 'save the display stats'); msg.className = 'msg bad'; msg.hidden = false; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Save display stats'; }
+  });
+}
+
 /* ---------- tabs ---------- */
 var LOADED = {};
 function selectTab(name) {
   document.querySelectorAll('.adm-tab[data-tab], .adm-tab-m[data-tab]').forEach(function (t) { t.setAttribute('aria-selected', t.getAttribute('data-tab') === name ? 'true' : 'false'); });
   var mb = document.getElementById('moreBtn'); if (mb) mb.setAttribute('aria-selected', ['insights', 'events', 'clips', 'users'].indexOf(name) < 0 ? 'true' : 'false');
   document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
-  if (name === 'settings') document.getElementById('adminEmail2').textContent = document.getElementById('adminEmail').textContent;
+  if (name === 'settings') { document.getElementById('adminEmail2').textContent = document.getElementById('adminEmail').textContent; loadDisplayStats(); }
   if (name === 'insights' && DATA.profiles) renderSignupChart();
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}

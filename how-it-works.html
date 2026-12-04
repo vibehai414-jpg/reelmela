@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261203c">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204a">
 
 <meta name="description" content="Scan the QR at Harda College Fest, film 15–30 seconds, and ReelMela makes one collab reel plus a free aftermovie. Your own video earns from verified views.">
 <meta name="keywords" content="ReelMela, earn money attending events, collaborative event reels, collab reel, event reels Harda, Indore events, Bhopal events, college fest reels, free aftermovie, earn money from verified views, earn by views, upload clips, Madhya Pradesh events">
@@ -24,17 +24,17 @@
 <meta property="og:url" content="https://reelmela.overc.in/how-it-works.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261203c">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261204a">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How Collab Reels Work — One Event, One Reel | ReelMela">
 <meta name="twitter:description" content="Scan the QR at Harda College Fest, film 15–30 seconds, and ReelMela makes one collab reel plus a free aftermovie. Your own video earns from verified views.">
-<link rel="icon" href="/icon.svg?v=20261203c" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261203c" sizes="192x192" type="image/png">
+<link rel="icon" href="/icon.svg?v=20261204a" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261204a" sizes="192x192" type="image/png">
 <title>How Collab Reels Work — One Event, One Reel | ReelMela</title>
 <script type="application/ld+json">
 {
@@ -67,7 +67,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261203c">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261204a">
 </head>
 <body>
 <h1 class="sr-h1">How Collab Reels Work</h1>
@@ -141,7 +141,7 @@
           <p style="color:var(--muted);font-size:13px;margin-top:5px">@reelmela tagged · #HardaCollegeFest · From your clips</p>
           <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-accent" style="min-height:40px;padding:8px 14px;font-size:13px" onclick="goEvents()">Join Event</button><button class="btn btn-line" style="min-height:40px;padding:8px 14px;font-size:13px">♥ Like</button><button class="btn btn-line" style="min-height:40px;padding:8px 14px;font-size:13px">Share</button></div>
         </div>
-        <div class="stat-row"><div class="stat"><b>1.2M</b><small>Views</small></div><div class="stat"><b>42</b><small>Creators</small></div><div class="stat"><b>128</b><small>Clips</small></div></div>
+        <div class="stat-row"><div class="stat"><b id="hiwViews">1.2M</b><small>Views</small></div><div class="stat"><b id="hiwCreators">42</b><small>Creators</small></div><div class="stat"><b id="hiwClips">128</b><small>Clips</small></div></div>
       </div>
       <div class="screen" id="scr-events">
         <h3>Events near you</h3><p style="color:var(--muted);font-size:13px;margin-top:4px">Harda · Indore · Bhopal · Ujjain</p>
@@ -274,8 +274,44 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261203c" defer></script>
+<script src="/assets/js/site.js?v=20261204a" defer></script>
 
-<script src="/assets/chatbot.js?v=20261203c"></script>
+<script src="/assets/chatbot.js?v=20261204a"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* DISPLAY STATS — the stat row (views / creators / clips) reads
+   siteStats/display first; a display value > 0 wins. Otherwise the
+   published totals stay as they are. */
+(function () {
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  var fmtBig = function (n) {
+    n = Number(n || 0);
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    return String(n);
+  };
+  var fmtInt = function (n) { return Number(n || 0).toLocaleString('en-IN'); };
+  if (typeof firebase === 'undefined') return;
+  try {
+    var firebaseConfig = {
+      apiKey: "AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
+      authDomain: "reelmela-82217.firebaseapp.com",
+      projectId: "reelmela-82217",
+      storageBucket: "reelmela-82217.firebasestorage.app",
+      messagingSenderId: "155518655931",
+      appId: "1:155518655931:web:ca918d139a2c17799c389e"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    firebase.firestore().collection('siteStats').doc('display').get().then(function (doc) {
+      if (!doc.exists) return;
+      var d = doc.data() || {};
+      if (Number(d.totalViews || 0) > 0) set('hiwViews', fmtBig(d.totalViews));
+      if (Number(d.creators || 0) > 0) set('hiwCreators', fmtInt(d.creators));
+      if (Number(d.clips || 0) > 0) set('hiwClips', fmtInt(d.clips));
+    }).catch(function () { /* keep the published totals */ });
+  } catch (err) { /* keep the published totals */ }
+})();
+</script>
 </body>
 </html>
