@@ -382,7 +382,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div data-list="referralsPending"></div>
       <h3 class="subh">All referrals</h3>
       <div data-list="referrals"></div>
-      <div class="note">Confirm only after the event has booked and the organiser fee is known — pick the package and the 10% credit is issued in ReelMela credits (not cash). Confirm only for verified creators: the card shows whether the Instagram ID matches an approved creator. Rejected referrals stay in the list for the record.</div>
+      <div class="note">Confirm only after the event has booked and the organiser fee is known — pick the package and the gift card brand, and a gift card worth 10% of the fee is issued (not cash). You can add the card code now or later. Confirm only for verified creators: the card shows whether the Instagram ID matches an approved creator. Rejected referrals stay in the list for the record.</div>
     </div>
 
     <!-- CLIPS -->
@@ -751,9 +751,10 @@ LOADERS.hireRequests = function () {
 };
 
 
-/* ---------- 1c. REFERRALS (refer and earn: verified creators get 10% of the
-   organiser fee back as ReelMela credits, not cash) ---------- */
+/* ---------- 1c. REFERRALS (refer and earn: verified creators get a gift
+   card worth 10% of the organiser fee, not cash) ---------- */
 var REF_PACKAGES = [{label:'Basic — free', fee:0}, {label:'Growth — ₹4,999', fee:4999}, {label:'Premium — ₹19,999', fee:19999}];
+var REF_GIFT_BRANDS = ['Amazon', 'Flipkart', 'ReelMela'];
 function refTone(s) { return s === 'CONFIRMED' ? 'green' : s === 'PENDING' ? 'pink' : s === 'REJECTED' ? 'red' : ''; }
 function refPackageLabel(fee) { return fee === 19999 ? 'Premium' : fee === 4999 ? 'Growth' : 'Basic'; }
 /* Verified = the referrer's Instagram ID matches a creator the admin
@@ -774,14 +775,22 @@ function refCard(item, pendingView) {
     + '<p class="body">Organiser contact: <b>' + esc(d.contact || '—') + '</b>' + (d.date ? ' · Event date ' + esc(d.date) : '') + '</p>'
     + '<p class="meta">Referred ' + esc(fmtTime(d.createdAt)) + '</p>';
   if (st === 'CONFIRMED') {
-    h += '<p class="meta">Package <b style="color:#fff">' + esc(refPackageLabel(d.fee)) + ' (' + rs(d.fee) + ')</b> · Credit issued <b style="color:#fff">' + rs(d.credit) + ' in ReelMela credits</b>' + (d.confirmedAt ? ' · ' + esc(fmtTime(d.confirmedAt)) : '') + '</p>';
+    h += '<p class="meta">Package <b style="color:#fff">' + esc(refPackageLabel(d.fee)) + ' (' + rs(d.fee) + ')</b> · Gift card <b style="color:#fff">' + esc(d.giftBrand || 'Amazon') + ' ' + rs(d.credit) + '</b>' + (d.giftCode ? ' · Code <b style="color:#fff">' + esc(d.giftCode) + '</b>' : ' · <span style="color:var(--gold)">code not added yet</span>') + (d.confirmedAt ? ' · ' + esc(fmtTime(d.confirmedAt)) : '') + '</p>';
+    if (!d.giftCode) {
+      h += '<p class="meta"><input class="inp" style="width:220px;min-height:38px;padding:6px 10px;font-size:14px" data-refcode="' + esc(item.id) + '" type="text" placeholder="Gift card code" aria-label="Gift card code"> '
+        + btn('Save code', 'refCode', 'referrals', item.id, 'btn-line') + '</p>';
+    }
   }
   h += '<div class="acts">';
   if (pendingView) {
     h += '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-refpkg="' + esc(item.id) + '" aria-label="Organiser package">'
       + REF_PACKAGES.map(function (p) { return '<option value="' + p.fee + '">' + esc(p.label) + '</option>'; }).join('')
       + '</select>'
-      + btn('Confirm — issue 10% credits', 'refConfirm', 'referrals', item.id, 'btn-ok')
+      + '<select class="inp" style="width:auto;min-height:38px;padding:6px 10px;font-size:14px" data-refbrand="' + esc(item.id) + '" aria-label="Gift card brand">'
+      + REF_GIFT_BRANDS.map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + ' gift card</option>'; }).join('')
+      + '</select>'
+      + '<input class="inp" style="width:200px;min-height:38px;padding:6px 10px;font-size:14px" data-refcode="' + esc(item.id) + '" type="text" placeholder="Gift card code (optional)" aria-label="Gift card code">'
+      + btn('Confirm — issue gift card', 'refConfirm', 'referrals', item.id, 'btn-ok')
       + btn('Reject', 'setStatus', 'referrals', item.id, 'btn-bad', ' data-val="REJECTED"');
   } else {
     h += btn('Delete', 'del', 'referrals', item.id, 'btn-bad');
@@ -798,13 +807,13 @@ LOADERS.referrals = function () {
     var conf = arr.filter(function (x) { return x.d.status === 'CONFIRMED'; });
     var credits = conf.reduce(function (s, x) { return s + (Number(x.d.credit) || 0); }, 0);
     setBadge('referrals', pend.length, arr.length);
-    setSum('referrals', arr.length + ' referrals · ' + pend.length + ' waiting · ' + rs(credits) + ' credits issued');
+    setSum('referrals', arr.length + ' referrals · ' + pend.length + ' waiting · ' + rs(credits) + ' in gift cards issued');
     var rc = document.getElementById('refCounts');
     if (rc) {
       rc.innerHTML = '<div class="cbox"><b>' + arr.length + '</b><span>Total referrals</span></div>'
         + '<div class="cbox"><b>' + pend.length + '</b><span>Waiting</span></div>'
         + '<div class="cbox"><b>' + conf.length + '</b><span>Confirmed</span></div>'
-        + '<div class="cbox"><b>' + rs(credits) + '</b><span>Credits issued</span></div>';
+        + '<div class="cbox"><b>' + rs(credits) + '</b><span>Gift cards issued</span></div>';
     }
     listEl('referralsPending').innerHTML = pend.length ? pend.map(function (x) { return refCard(x, true); }).join('') : '<p class="empty">No referrals waiting for approval.</p>';
     listEl('referrals').innerHTML = arr.length ? arr.map(function (x) { return refCard(x, false); }).join('') : '<p class="empty">No referrals yet.</p>';
@@ -1210,7 +1219,16 @@ document.addEventListener('click', function (e) {
     var sel = document.querySelector('[data-refpkg="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
     var fee = parseFloat(sel ? sel.value : 0) || 0;
     var credit = Math.round(fee * 0.10);
-    run(b, c, id, ref.update({ status: 'CONFIRMED', fee: fee, credit: credit, reviewedAt: nowIso(), confirmedAt: nowIso() }), 'confirm the referral and issue the credits');
+    var bsel = document.querySelector('[data-refbrand="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    var brand = bsel ? bsel.value : 'Amazon';
+    var cel = document.querySelector('[data-refcode="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    var code = cel ? cel.value.trim() : '';
+    run(b, c, id, ref.update({ status: 'CONFIRMED', fee: fee, credit: credit, giftBrand: brand, giftCode: code, reviewedAt: nowIso(), confirmedAt: nowIso() }), 'confirm the referral and issue the gift card');
+  } else if (act === 'refCode') {
+    var cel2 = document.querySelector('[data-refcode="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    var code2 = cel2 ? cel2.value.trim() : '';
+    if (!code2) { showItemMsg(id, 'Enter the gift card code first.', false); return; }
+    run(b, c, id, ref.update({ giftCode: code2 }), 'save the gift card code');
   } else if (act === 'del') {
     if (!confirmed(b, 'Delete this for good?', 'This cannot be undone.', 'Delete')) return;
     run(b, c, id, ref.delete(), 'delete this item');

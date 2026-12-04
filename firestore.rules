@@ -134,11 +134,11 @@ service cloud.firestore {
     }
 
     // ---------- referrals (earn.html — refer and earn: verified creators get
-    // 10% of the organiser fee back as ReelMela credits, not cash) ----------
+    // a gift card worth 10% of the organiser fee, not cash) ----------
     // Public create (no sign-in, like hireRequests); the admin matches the
     // referrer's Instagram ID against approved creators before confirming.
     // Confirmed referrals are public-read so the creator's Wallet can show
-    // their credits; PENDING ones stay admin-only (they hold the organiser's
+    // their gift cards; PENDING ones stay admin-only (they hold the organiser's
     // contact). Fee/credit start at 0 and are set by the admin on confirm.
     match /referrals/{id} {
       allow create: if data().status == 'PENDING'
