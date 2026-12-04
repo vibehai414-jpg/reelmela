@@ -248,7 +248,7 @@ function saveOrgEvent(v, editing){
   var u=(typeof firebase!=='undefined' && firebase.auth) ? firebase.auth().currentUser : null;
   if(!u) return Promise.reject({code:'unauthenticated'});
   var doc={name:v.name,date:v.date,venue:v.venue,type:v.type,visibility:v.visibility,
-    pool:v.pool,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
+    pool:v.pool,quota:v.quota,quotaRange:v.quotaRange,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
     script:v.script,audioUrl:v.audioUrl,notes:v.notes,
     organiser:{uid:u.uid,name:v.orgName,email:v.orgEmail},
     phone:v.orgPhone,createdAt:new Date().toISOString()};
@@ -341,7 +341,6 @@ function loadMyEventsList(){
   <a href="feed.html" data-tab="feed.html"><span class="ic" aria-hidden="true">▶</span><span class="lbl">Feed</span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/wheel-loader.js?v=20261204c" defer></script>
 <script src="/assets/js/site.js?v=20261204b" defer></script>
 
 </body>

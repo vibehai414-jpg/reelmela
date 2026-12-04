@@ -274,6 +274,13 @@ function getDb(){
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmtRs(n){ return '₹'+Math.round(n).toLocaleString('en-IN'); }
+function quotaPctNum(v){ var q=parseInt(v.quota,10)||20; var a=parseInt(v.approvedCount,10)||0; return Math.min(100,Math.round(100*a/q)); }
+function quotaLine(v){
+  if(!(parseInt(v.quota,10)>0)) return '';
+  var pct=quotaPctNum(v);
+  return '<p style="color:var(--muted);font-weight:700;font-size:13.5px;margin:8px 0 0">'+pct+'% of creator spots approved · expected '+esc(v.quotaRange||('up to '+(parseInt(v.quota,10)||20)))+' creators</p>'
+    +'<div style="height:8px;background:#2A1749;border-radius:99px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:'+pct+'%;background:var(--gold)"></i></div>';
+}
 function burstConfetti(x,y){
   if(carnivalReduced) return;
   var colors=['#FF4D5E','#FFB62E','#2ED3B7','#FF5DA2','#FFF3D6','#FF7A29'];
@@ -326,6 +333,7 @@ function evCard(v){
     +'<div class="ev-meta"><div><b>'+esc(v.status||'UPCOMING')+'</b><small>Status</small></div>'
     +'<div><b>₹'+Number(v.pool||0).toLocaleString('en-IN')+'</b><small>Prize pool</small></div>'
     +'<div><b>'+esc(v.visibility||'public')+'</b><small>Access</small></div></div>'
+    +quotaLine(v)
     +rateRow(v.name)
     +'<a href="'+durl+'" class="btn btn-line punch-btn" style="width:100%;margin-top:10px">🎟️ Punch ticket</a>'
     +'<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Upload your clip</a></div></article>';
@@ -383,7 +391,7 @@ function saveEvEvent(v, editing){
   var db=getDb();
   if(!db) return Promise.reject({code:'unavailable'});
   var doc={name:v.name,date:v.date,venue:v.venue,type:v.type,visibility:v.visibility,
-    pool:v.pool,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
+    pool:v.pool,quota:v.quota,quotaRange:v.quotaRange,status:'PENDING',workMode:v.workMode,creatorTypes:v.creatorTypes,
     script:v.script,audioUrl:v.audioUrl,notes:v.notes,
     organiser:{uid:evUser.uid,name:v.orgName,email:v.orgEmail},
     phone:v.orgPhone,createdAt:new Date().toISOString()};

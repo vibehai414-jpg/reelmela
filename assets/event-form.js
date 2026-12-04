@@ -11,7 +11,7 @@
    - user: the signed-in user {uid, displayName, email} (or null)
    - onSave(values, editing): returns a Promise that writes the event.
      values = {orgName, orgEmail, orgPhone, type, name, date, venue,
-     visibility, pool, workMode, creatorTypes, script, audioUrl, notes}
+     visibility, pool, quota, quotaRange, workMode, creatorTypes, script, audioUrl, notes}
    - beforeSave(): optional, returns an error string or null
      (e.g. the organiser-blocked check on events.html)
    - onSaved(values, editing): optional, runs after a successful save.
@@ -24,6 +24,16 @@
 (function () {
   var CREATOR_TYPES = ['Vlog', 'Foodie', 'Travel', 'Fashion', 'Tech',
     'Fitness', 'Comedy', 'Music', 'Dance', 'Lifestyle'];
+  /* How many creators can join this event — the organiser picks a band.
+     The band's top number is the quota: creators only ever see the quota
+     as a % approved, never the raw counts. */
+  var QUOTA_RANGES = [
+    { label: '10–20', max: 20 },
+    { label: '20–30', max: 30 },
+    { label: '30–50', max: 50 },
+    { label: '50–90', max: 90 },
+    { label: '90–100', max: 100 }
+  ];
   var LOC_HINTS = {
     site: 'On site: creators come to your event / venue, film there and post.',
     wfm: 'Work from home: creators make the reel from home using your photos, products or brief — no visit needed.'
@@ -78,6 +88,7 @@
       + '<div class="field"><label>Venue</label><input type="text" data-field="venue" placeholder="e.g. Main Ground" required></div>'
       + '<div class="field"><label>Public or private?</label><select data-field="visibility"><option value="public">Public — anyone can join</option><option value="private">Private — QR / invite only</option></select></div>'
       + '<div class="field"><label>Prize pool (&#8377;)</label><input type="number" data-field="pool" value="10000" min="0" required></div>'
+      + '<div class="field"><label>How many creators can join? (expected creators)</label><select data-field="quota">' + QUOTA_RANGES.map(function (r) { return '<option value="' + r.max + '">' + r.label + ' creators</option>'; }).join('') + '</select><p class="hint">Pick the band you expect. The top number is the quota — creators only see how much of the quota is approved, as a %, and when they apply they join the waiting list.</p></div>'
       + '<div style="margin-top:4px"><div class="sec-label">WHERE WILL CREATORS WORK?</div>'
       + '<div class="toggle-row" style="margin-top:10px" role="group" aria-label="Work location">'
       + '<button type="button" data-loc="site" class="active" aria-pressed="true">\uD83D\uDCCD On site</button>'
@@ -139,6 +150,8 @@
         venue: q('venue').value.trim(),
         visibility: q('visibility').value,
         pool: parseFloat(q('pool').value) || 0,
+        quota: parseInt(q('quota').value, 10) || 20,
+        quotaRange: (function () { var m = parseInt(q('quota').value, 10) || 20; var r = QUOTA_RANGES.filter(function (x) { return x.max === m; })[0]; return r ? r.label : '10–20'; })(),
         workMode: loc,
         creatorTypes: types(),
         script: q('script').value.trim(),
@@ -177,6 +190,8 @@
       setVal('venue', d.venue);
       setVal('visibility', d.visibility);
       if (d.pool != null) setVal('pool', d.pool);
+      var qv = d.quota != null ? d.quota : (QUOTA_RANGES.filter(function (x) { return x.label === d.quotaRange; })[0] || {}).max;
+      if (qv != null) setVal('quota', qv);
       setVal('script', d.script);
       setVal('audio', d.audioUrl);
       setVal('notes', d.notes);

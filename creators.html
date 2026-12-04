@@ -327,6 +327,13 @@ var OPEN_NOW_FALLBACK = [
   { name: 'Indore Garba Night', venue: 'Indore', when: 'Friday · 7 PM', pool: 15000, status: 'UPCOMING', blurb: 'Indore · 2,000 people in one circle, 2,000 phones up.' },
   { name: 'Bhopal Music Fest', venue: 'Bhopal', when: 'Next Sat · 5 PM', pool: 25000, status: 'UPCOMING', blurb: 'Bhopal · Two stages, local bands, lake-side crowd.' }
 ];
+function openNowQuota(ev) {
+  if (!(parseInt(ev.quota, 10) > 0)) return '';
+  var q = parseInt(ev.quota, 10), a = parseInt(ev.approvedCount, 10) || 0;
+  var pct = Math.min(100, Math.round(100 * a / q));
+  return '<p style="color:var(--muted);font-weight:700;font-size:13.5px;margin:8px 0 0">' + pct + '% of creator spots approved · expected ' + esc(ev.quotaRange || ('up to ' + q)) + ' creators</p>'
+    + '<div style="height:8px;background:#2A1749;border-radius:99px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:' + pct + '%;background:var(--gold)"></i></div>';
+}
 function openNowCard(ev) {
   var pool = ev.pool ? fmtRs(ev.pool) : '₹10,000';
   var when = ev.when || ev.date || '';
@@ -337,6 +344,7 @@ function openNowCard(ev) {
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">' + esc(ev.name) + '</h3>' + badge + '</div>' +
     '<p style="margin-top:8px">' + esc(ev.blurb || (venue ? venue + ' · Join and upload your clip.' : 'Join and upload your clip.')) + '</p>' +
     '<div class="ev-meta"><div><b>' + esc(pool) + '</b><small>Prize pool</small></div><div><b>' + esc(when || '—') + '</b><small>Date</small></div><div><b>' + esc(venue || '—') + '</b><small>Venue</small></div></div>' +
+    openNowQuota(ev) +
     '<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Join — upload your clip</a>' +
     '<a href="' + (ev.id ? 'event.html?id=' + encodeURIComponent(ev.id) : 'event.html?name=' + encodeURIComponent(ev.name)) + '" class="btn btn-line" style="width:100%;margin-top:10px">View event details →</a>' +
     '</div></article>';
@@ -358,7 +366,7 @@ function renderOpenNow(list) {
       var v = d.data() || {};
       var st = String(v.status || '').toUpperCase();
       if (st !== 'UPCOMING' && st !== 'LIVE') return;
-      list.push({ id: d.id, name: v.name || 'Untitled event', venue: v.venue || v.city || '', when: v.date || '', pool: v.pool || 10000, status: st, blurb: v.description || v.blurb || '' });
+      list.push({ id: d.id, name: v.name || 'Untitled event', venue: v.venue || v.city || '', when: v.date || '', pool: v.pool || 10000, status: st, blurb: v.description || v.blurb || '', quota: v.quota, quotaRange: v.quotaRange, approvedCount: v.approvedCount });
     });
     renderOpenNow(list);
   }).catch(function () { renderOpenNow(null); });

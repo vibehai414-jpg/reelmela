@@ -61,6 +61,7 @@
     <div class="sec-head"><div class="kicker" id="evKicker">Event detail</div><h2 id="evName">—</h2><p id="evIntro" style="color:var(--muted)"></p></div>
     <div class="ev-meta" id="evMeta" style="margin-bottom:18px"></div>
     <div id="evTypes" style="margin-bottom:18px"></div>
+    <div class="plain-card" id="evQuota" style="margin-bottom:18px" hidden></div>
 
     <div class="plain-card" style="margin-bottom:18px">
       <h3 style="margin:0 0 4px">What the organiser needs</h3>
@@ -120,9 +121,9 @@ function qp(k){ try{ return new URLSearchParams(location.search).get(k)||''; }ca
 /* The 3 public demo events (same as events.html / creators.html) — shown when
    Firestore is empty or unreachable, and when the link names one of them. */
 var BUILTIN=[
-  {name:'College Fest',date:'Today · 4 PM',venue:'Main Ground',pool:10000,status:'LIVE',type:'College Fest',visibility:'public',workMode:'onsite',creatorTypes:['Vlog','Dance','Music'],blurb:'Main Ground · Dance, music & the annual fest crowd.'},
-  {name:'Indore Garba Night',date:'Friday · 7 PM',venue:'Indore',pool:15000,status:'UPCOMING',type:'Garba',visibility:'public',workMode:'onsite',creatorTypes:['Dance','Music','Vlog'],blurb:'Indore · 2,000 people in one circle, 2,000 phones up.'},
-  {name:'Bhopal Music Fest',date:'Next Sat · 5 PM',venue:'Bhopal',pool:25000,status:'UPCOMING',type:'Music',visibility:'public',workMode:'onsite',creatorTypes:['Music','Vlog','Lifestyle'],blurb:'Bhopal · Two stages, local bands, lake-side crowd.'}
+  {name:'College Fest',date:'Today · 4 PM',venue:'Main Ground',pool:10000,status:'LIVE',type:'College Fest',visibility:'public',workMode:'onsite',creatorTypes:['Vlog','Dance','Music'],quotaRange:'10–20',quota:20,approvedCount:0,blurb:'Main Ground · Dance, music & the annual fest crowd.'},
+  {name:'Indore Garba Night',date:'Friday · 7 PM',venue:'Indore',pool:15000,status:'UPCOMING',type:'Garba',visibility:'public',workMode:'onsite',creatorTypes:['Dance','Music','Vlog'],quotaRange:'10–20',quota:20,approvedCount:0,blurb:'Indore · 2,000 people in one circle, 2,000 phones up.'},
+  {name:'Bhopal Music Fest',date:'Next Sat · 5 PM',venue:'Bhopal',pool:25000,status:'UPCOMING',type:'Music',visibility:'public',workMode:'onsite',creatorTypes:['Music','Vlog','Lifestyle'],quotaRange:'10–20',quota:20,approvedCount:0,blurb:'Bhopal · Two stages, local bands, lake-side crowd.'}
 ];
 var ev=null; /* the loaded event */
 
@@ -152,6 +153,21 @@ function render(){
   var types=(ev.creatorTypes||[]);
   document.getElementById('evTypes').innerHTML=types.length?'<span style="color:var(--muted);font-weight:700;font-size:13px">Creators wanted: </span>'+types.map(function(t){ return '<span class="pill">'+esc(t)+'</span>'; }).join(''):'';
   document.getElementById('evPoolNote').textContent=fmtRs(ev.pool)+' pool';
+  /* Quota: creators only ever see the % approved, never raw counts.
+     Live events (from Firestore) show the bar; the 3 demo events only
+     show the expected range, since they have no live count behind them. */
+  var qEl=document.getElementById('evQuota');
+  var q=parseInt(ev.quota,10);
+  if(q>0){
+    qEl.hidden=false;
+    if(ev._id){
+      var a=parseInt(ev.approvedCount,10)||0;
+      var pct=Math.min(100,Math.round(100*a/q));
+      qEl.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14px;flex-wrap:wrap"><span>'+pct+'% of creator spots approved</span><span style="color:var(--muted)">Expected creators: '+esc(ev.quotaRange||('up to '+q))+'</span></div><div style="height:10px;background:#2A1749;border-radius:99px;overflow:hidden;margin-top:8px"><i style="display:block;height:100%;width:'+pct+'%;background:repeating-linear-gradient(45deg,var(--gold) 0 10px,#FF8A1F 10px 20px);background-size:28px 100%"></i></div>';
+    } else {
+      qEl.innerHTML='<div style="font-weight:700;font-size:14px">Expected creators: '+esc(ev.quotaRange||('up to '+q))+'</div><p style="color:var(--muted);font-size:13.5px;margin:6px 0 0">The organiser picks creators from everyone who applies.</p>';
+    }
+  } else qEl.hidden=true;
   var reqs=[];
   if(ev.script) reqs.push(['Script','<p>'+esc(ev.script)+'</p>']);
   if(ev.audioUrl) reqs.push(['Audio for the reel','<a href="'+esc(ev.audioUrl)+'" target="_blank" rel="noopener">'+esc(ev.audioUrl)+'</a>']);
@@ -226,7 +242,14 @@ document.getElementById('applyForm').addEventListener('submit',function(e){
   db.collection('applications').add(doc).then(function(){
     btn.disabled=false; btn.textContent='Apply to join →';
     document.getElementById('applyForm').style.display='none';
-    ok.textContent='Applied ✓ — @'+ig+' is in for '+ev.name+'. The organiser will confirm you on Instagram.';
+    /* The waiting list only ever says the quota % approved. */
+    var q=parseInt(ev.quota,10);
+    if(ev._id && q>0){
+      var pct=Math.min(100,Math.round(100*(parseInt(ev.approvedCount,10)||0)/q));
+      ok.textContent='You are on the waiting list ✓ — '+pct+'% of the creator quota is approved so far. The organiser will confirm @'+ig+' on Instagram.';
+    } else {
+      ok.textContent='Applied ✓ — @'+ig+' is in for '+ev.name+'. The organiser will confirm you on Instagram.';
+    }
     ok.style.display='block';
   }).catch(function(er){
     btn.disabled=false; btn.textContent='Apply to join →';
