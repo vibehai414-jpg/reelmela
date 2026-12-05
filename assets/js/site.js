@@ -422,7 +422,7 @@
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
-  var V = '20261205c';
+  var V = '20261205d';
   (function boot() {
     var flag = lsGet('rm_auth');
     var start = function () { if (window.RM) RM.onUser(onUser); else if (!root.classList.contains('rm-in')) setState('out'); };
