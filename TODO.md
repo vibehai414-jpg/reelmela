@@ -24,3 +24,11 @@
 ## Current status
 
 Implementation and validation are complete. Checks passed across 68 HTML pages and local links/assets, all 33 root and 30 mirror Creator menus, changed-page inline scripts, shared/helper JavaScript syntax, CSS brace balance, visible-name checks, and `git diff --check`. The admin email allowlist remains unchanged because changing it would change who can access admin. The redesign does not resolve the separate Mela Meet privacy or payout-validation risks in `UI_UX_AUDIT.md`.
+
+
+## Event listing trust and alert consent — 5 December 2026
+
+- [x] Remove misleading hard-coded event cards, pilot-event claims, and fallback counts from the Creator feed and both root and `/site` Events pages. Only named Firestore records with an approved `UPCOMING` or `LIVE` status are eligible; public lists exclude private events.
+- [x] Distinguish loading, a successfully loaded empty feed, and a failed load. Retry actions and creator/organizer next steps remain available; the Creator count is shown only after a successful read.
+- [x] Capture explicit WhatsApp opt-in for creator-opportunity contact in the creator signup form.
+- [ ] Implement and test automated, consent-based alert delivery, opt-out processing, and failure handling. The current change only records consent; it does not send automated alerts.

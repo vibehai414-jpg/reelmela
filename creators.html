@@ -103,6 +103,15 @@
 .check-row{display:flex;flex-wrap:wrap;gap:8px}
 .check-row label{display:inline-flex;align-items:center;gap:6px;margin:0;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:999px;padding:9px 14px;font-family:Nunito,sans-serif;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer;min-height:44px}
 .check-row input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.opportunity-state{grid-column:1/-1;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(145deg,rgba(46,26,82,.82),rgba(24,12,46,.96));padding:24px;min-height:145px;display:flex;flex-direction:column;justify-content:center}
+.opportunity-state h3{font-size:21px;margin:0;color:var(--cream)}
+.opportunity-state p{color:var(--muted);font-size:14.5px;margin:8px 0 0;max-width:620px}
+.opportunity-state .cta-row{margin-top:14px}
+.consent-row{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:14px;line-height:1.5}
+.consent-row input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--gold)}
+.opportunity-skeleton{height:190px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,#1D0F36 20%,#2A1749 38%,#1D0F36 56%);background-size:200% 100%;animation:opportunityShimmer 1.4s linear infinite}
+@keyframes opportunityShimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.opportunity-skeleton{animation:none;background:#241243}}
 </style>
 </head>
 <body>
@@ -146,10 +155,10 @@
   </div>
 </div></section>
 
-<section id="open-now" aria-label="Events and campaigns you can join right now"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Open now</div><h2>Events &amp; campaigns you can join.</h2><p>These are live right now. Pick one, upload your 15–30 sec clip, and earn from verified views — no follower minimum.</p><p style="font-size:20px;font-weight:800;color:#fff;margin-top:10px"><span class="live-dot" style="background:#2ED3B7"></span> <b id="liveEventsNum">…</b> events live now</p></div>
-  <div id="openNowList" class="events" aria-live="polite"><p style="color:var(--muted)">Loading open events…</p></div>
-  <div class="plain-card" style="margin-top:16px"><span class="pathway-label">Brand campaigns · Reel Ka Kuan</span><h3 style="margin-top:8px">Brands are hiring creators for swarms.</h3><p>Reel Ka Kuan floods a product with reels from many creators at once — 25, 100 or 350+ creators per campaign. Sign up as a creator and we message you on WhatsApp when a campaign opens for your city.</p><div class="pathway-actions"><a href="reel-ka-kuan.html" class="btn btn-line">How Reel Ka Kuan works →</a><a href="#signup">Sign up as a creator</a></div></div>
+<section id="open-now" aria-label="Confirmed events open to creators"><div class="wrap">
+  <div class="sec-head"><div class="kicker">Creator opportunities</div><h2>Events you can join.</h2><p>Only confirmed events accepting creators appear here. See an event that fits? Open its details to review the brief and apply.</p><p style="font-size:18px;font-weight:800;color:#fff;margin-top:10px"><b id="liveEventsNum" aria-live="polite">Checking for open opportunities…</b></p></div>
+  <div id="openNowList" class="events" aria-live="polite"><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div></div>
+  <div class="plain-card" style="margin-top:16px"><span class="pathway-label">Future creator campaigns</span><h3 style="margin-top:8px">Opt in for creator opportunity updates.</h3><p>Join the creator list and opt in below. Our team may contact you on WhatsApp when a suitable event or brand campaign is available.</p><div class="pathway-actions"><a href="#signup" class="btn btn-accent">Join the creator list →</a><a href="earn.html">How creator earnings work</a></div></div>
 </div></section>
 
 <section id="payout" aria-label="How creators get paid — the payout model and creator groups" style="background:#1D0F36;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
@@ -172,7 +181,7 @@
 </div></section>
 
 <section id="signup" aria-label="Creator signup form"><div class="wrap">
-  <div class="sec-head"><div class="kicker">Join · 2 minutes</div><h2>Sign up as a creator.</h2><p>Tell us who you are and what you make. We message you on WhatsApp when the next event opens — and when an organiser wants to hire you.</p></div>
+  <div class="sec-head"><div class="kicker">Join · 2 minutes</div><h2>Sign up as a creator.</h2><p>Tell us who you are and what you make. If you opt in below, our team may contact you on WhatsApp when a relevant event or campaign opens.</p></div>
   <div class="plain-card">
     <form id="crForm" class="waitlist" onsubmit="saveCreator(event)">
       <div class="field"><label for="crName">Your name</label><input type="text" id="crName" placeholder="Your full name" required></div>
@@ -193,6 +202,7 @@
       <div class="field"><label for="crFollowers">Followers on Instagram</label><select id="crFollowers"><option>Under 1k</option><option>1k–10k</option><option>10k–50k</option><option>50k+</option></select></div>
       <div class="field"><label for="crUpi">UPI ID for payouts (optional)</label><input type="text" id="crUpi" placeholder="e.g. yourname@okhdfcbank"></div>
       <div class="field"><label for="crPro">Interested in PRO?</label><select id="crPro"><option value="yes">Yes — tell me more</option><option value="no">No — not now</option></select></div>
+      <div class="field"><label class="consent-row"><input type="checkbox" id="crAlerts" required><span>I agree to receive WhatsApp messages from ReelMela about relevant creator events and campaigns. I can opt out at any time by replying STOP.</span></label></div>
       <button type="submit" class="btn btn-accent">Join as a creator</button>
     </form>
     <div id="crOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
@@ -212,7 +222,7 @@
   <div class="wrap">
   <div class="kicker">ReelMela · Indore · Bhopal</div>
   <h2 style="margin-top:14px;max-width:720px;font-size:clamp(26px,4vw,38px)">Your next event could pay you.</h2>
-  <p style="color:var(--muted);max-width:620px;margin-top:12px;font-size:15.5px">Sign up once, and we will message you on WhatsApp when the next event opens near you.</p>
+  <p style="color:var(--muted);max-width:620px;margin-top:12px;font-size:15.5px">If you opt in on the form, our team may message you on WhatsApp when a suitable event opens near you.</p>
   <div class="cta-row" style="margin-top:20px"><a href="#signup" class="btn btn-accent">Join as a creator ↑</a><a href="earn.html" class="btn btn-line">Check the earnings calculator →</a></div>
   </div>
 </div>
@@ -309,9 +319,12 @@ function saveCreator(e){
     followerRange:document.getElementById('crFollowers').value,
     upiId:document.getElementById('crUpi').value.trim(),
     proInterest:document.getElementById('crPro').value,
+    opportunityAlertsOptIn:document.getElementById('crAlerts').checked,
+    opportunityAlertsOptInAt:new Date().toISOString(),
     createdAt:new Date().toISOString()};
   if(!v.name||!v.instagramId||!v.whatsapp){ err.textContent='Please add your name, Instagram ID and WhatsApp number.'; err.style.display='block'; return; }
   if(!types.length){ err.textContent='Please pick at least one content type.'; err.style.display='block'; return; }
+  if(!v.opportunityAlertsOptIn){ err.textContent='Please opt in before we contact you about creator opportunities.'; err.style.display='block'; return; }
   var db=getDb();
   if(!db){ err.textContent='Could not reach the service. Please check your connection.'; err.style.display='block'; return; }
   db.collection('creators').add(v).then(function(){
@@ -320,84 +333,43 @@ function saveCreator(e){
   }).catch(function(er){ err.textContent='Could not save your signup'+(er&&er.code?' ('+er.code+')':'')+'. The “creators” rules may not be published yet.'; err.style.display='block'; });
 }
 
-/* OPEN NOW — events a creator can join (Creator mode home).
-   Live/upcoming events from Firestore 'events'; falls back to the 3 public
-   events when Firestore is empty or unreachable. */
-var OPEN_NOW_FALLBACK = [
-  { name: 'College Fest', venue: 'Main Ground', when: 'Today · 4 PM', pool: 10000, status: 'LIVE', blurb: 'Main Ground · Dance, music & the annual fest crowd.' },
-  { name: 'Indore Garba Night', venue: 'Indore', when: 'Friday · 7 PM', pool: 15000, status: 'UPCOMING', blurb: 'Indore · 2,000 people in one circle, 2,000 phones up.' },
-  { name: 'Bhopal Music Fest', venue: 'Bhopal', when: 'Next Sat · 5 PM', pool: 25000, status: 'UPCOMING', blurb: 'Bhopal · Two stages, local bands, lake-side crowd.' }
-];
-function openNowQuota(ev) {
-  if (!(parseInt(ev.quota, 10) > 0)) return '';
-  var q = parseInt(ev.quota, 10), a = parseInt(ev.approvedCount, 10) || 0;
-  var pct = Math.min(100, Math.round(100 * a / q));
-  return '<p style="color:var(--muted);font-weight:700;font-size:13.5px;margin:8px 0 0">' + pct + '% of creator spots approved · expected ' + esc(ev.quotaRange || ('up to ' + q)) + ' creators</p>'
-    + '<div style="height:8px;background:#2A1749;border-radius:99px;overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:' + pct + '%;background:var(--gold)"></i></div>';
+/* Show opportunities only after a successful Firestore read; never substitute examples. */
+function openNowState(kind, detail) {
+  var box=document.getElementById('openNowList'), count=document.getElementById('liveEventsNum');
+  if(!box||!count)return;
+  if(kind==='loading'){
+    count.textContent='Checking for open opportunities…';
+    box.innerHTML='<div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div>';
+  } else if(kind==='empty'){
+    count.textContent='0 open events right now';
+    box.innerHTML='<div class="opportunity-state"><h3>No events are accepting creators right now.</h3><p>New opportunities will appear here when organizers publish them. Join the creator list so we can contact you when a suitable event or campaign opens.</p><div class="cta-row"><a href="#signup" class="btn btn-accent">Join the creator list →</a> <a href="reel-ka-kuan.html" class="btn btn-line">Explore Reel Ka Kuan</a></div></div>';
+  } else if(kind==='error'){
+    count.textContent='Could not check opportunities';
+    box.innerHTML='<div class="opportunity-state" role="alert"><h3>Opportunities could not be loaded.</h3><p>'+(detail||'Check your connection and try again. We will not show example events as if they were live.')+'</p><div class="cta-row"><button class="btn btn-accent" type="button" onclick="loadOpenNow()">Try again</button> <a href="#signup" class="btn btn-line">Join the creator list</a></div></div>';
+  }
 }
 function openNowCard(ev) {
-  var pool = ev.pool ? fmtRs(ev.pool) : '₹10,000';
-  var when = ev.when || ev.date || '';
-  var venue = ev.venue || ev.city || '';
-  var status = String(ev.status || 'UPCOMING').toUpperCase();
-  var badge = status === 'LIVE' ? '<span class="badge-live"><span class="live-dot" style="background:#fff"></span> LIVE</span>' : '<span class="badge">' + esc(status) + '</span>';
-  return '<article class="event"><div class="event-body">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">' + esc(ev.name) + '</h3>' + badge + '</div>' +
-    '<p style="margin-top:8px">' + esc(ev.blurb || (venue ? venue + ' · Join and upload your clip.' : 'Join and upload your clip.')) + '</p>' +
-    '<div class="ev-meta"><div><b>' + esc(pool) + '</b><small>Prize pool</small></div><div><b>' + esc(when || '—') + '</b><small>Date</small></div><div><b>' + esc(venue || '—') + '</b><small>Venue</small></div></div>' +
-    openNowQuota(ev) +
-    '<a href="upload.html" class="btn btn-accent" style="width:100%;margin-top:10px">Join — upload your clip</a>' +
-    '<a href="' + (ev.id ? 'event.html?id=' + encodeURIComponent(ev.id) : 'event.html?name=' + encodeURIComponent(ev.name)) + '" class="btn btn-line" style="width:100%;margin-top:10px">View event details →</a>' +
-    '</div></article>';
+  var venue=ev.venue||ev.city||'', when=ev.date||ev.when||'', pool=ev.pool;
+  var meta=(pool!==undefined&&pool!==null&&pool!==''?'<div><b>'+esc(fmtRs(pool))+'</b><small>Prize pool</small></div>':'')+(when?'<div><b>'+esc(when)+'</b><small>Date</small></div>':'')+(venue?'<div><b>'+esc(venue)+'</b><small>Venue</small></div>':'');
+  return '<article class="event"><div class="event-body"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+esc(ev.name)+'</h3><span class="badge">'+esc(ev.status)+'</span></div><p style="margin-top:8px">'+esc(ev.description||ev.blurb||'Review the event details and participation requirements.')+'</p>'+(meta?'<div class="ev-meta">'+meta+'</div>':'')+'<a href="event.html?id='+encodeURIComponent(ev.id)+'" class="btn btn-accent" style="width:100%;margin-top:10px">Review event &amp; apply →</a></div></article>';
 }
-function renderOpenNow(list) {
-  var box = document.getElementById('openNowList');
-  if (!box) return;
-  if (!list || !list.length) list = OPEN_NOW_FALLBACK;
-  box.innerHTML = list.map(openNowCard).join('');
-}
-(function loadOpenNow() {
-  var box = document.getElementById('openNowList');
-  if (!box) return;
-  var db = getDb();
-  if (!db) { renderOpenNow(null); return; }
-  db.collection('events').orderBy('createdAt', 'desc').limit(20).get().then(function (snap) {
-    var list = [];
-    snap.forEach(function (d) {
-      var v = d.data() || {};
-      var st = String(v.status || '').toUpperCase();
-      if (st !== 'UPCOMING' && st !== 'LIVE') return;
-      list.push({ id: d.id, name: v.name || 'Untitled event', venue: v.venue || v.city || '', when: v.date || '', pool: v.pool || 10000, status: st, blurb: v.description || v.blurb || '', quota: v.quota, quotaRange: v.quotaRange, approvedCount: v.approvedCount });
+function loadOpenNow() {
+  openNowState('loading');
+  var db=getDb();
+  if(!db){openNowState('error','The event service is unavailable. Please try again shortly.');return;}
+  db.collection('events').limit(101).get().then(function(snap){
+    var list=[];
+    snap.forEach(function(doc){
+      var v=doc.data()||{}, status=String(v.status||'').toUpperCase(), visibility=String(v.visibility||'public').toLowerCase();
+      if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name)list.push({id:doc.id,name:v.name,status:status,venue:v.venue,city:v.city,date:v.date,when:v.when,pool:v.pool,description:v.description,blurb:v.blurb});
     });
-    renderOpenNow(list);
-  }).catch(function () { renderOpenNow(null); });
-})();
-
-/* LIVE EVENTS COUNT — the number above the Open Now list.
-   Reads siteStats/display.liveEvents first (the admin's public number);
-   otherwise counts real UPCOMING / LIVE events; if Firestore is empty or
-   unreachable, shows the fallback count (never 0). */
-function fmtLiveNum(n) { return Number(n || 0).toLocaleString('en-IN'); }
-function setLiveCount(n) {
-  var el = document.getElementById('liveEventsNum');
-  if (el) el.textContent = fmtLiveNum(n);
+    var count=document.getElementById('liveEventsNum');
+    count.textContent=(list.length>100?'100+':list.length.toLocaleString('en-IN'))+' open event'+(list.length===1?'':'s');
+    if(!list.length){openNowState('empty');return;}
+    document.getElementById('openNowList').innerHTML=list.slice(0,100).map(openNowCard).join('');
+  }).catch(function(){openNowState('error');});
 }
-function loadLiveCount() {
-  var fallback = OPEN_NOW_FALLBACK.length;
-  var db = getDb();
-  if (!db) { setLiveCount(fallback); return; }
-  db.collection('siteStats').doc('display').get().then(function (doc) {
-    var d = doc.exists ? (doc.data() || {}) : {};
-    var dv = Number(d.liveEvents || 0);
-    if (dv > 0) { setLiveCount(dv); return; }
-    return db.collection('events').get().then(function (snap) {
-      var n = 0;
-      snap.forEach(function (x) { var s = String((x.data() || {}).status || '').toUpperCase(); if (s === 'UPCOMING' || s === 'LIVE') n++; });
-      setLiveCount(n > 0 ? n : fallback);
-    });
-  }).catch(function () { setLiveCount(fallback); });
-}
-loadLiveCount();
+loadOpenNow();
 
 </script>
 
