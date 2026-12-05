@@ -139,6 +139,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://reelmela.overc.in/my-campaigns.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://reelmela.overc.in/my-work.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://reelmela.overc.in/shops.html</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>

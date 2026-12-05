@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ReelMela">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261204b">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261205b">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="ReelMela admin dashboard.">
 <title>Admin dashboard | ReelMela</title>
@@ -268,11 +268,11 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 @media(max-width:640px){.ds-grid{grid-template-columns:1fr}}
 </style>
 
-<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261204b">
+<meta property="og:image" content="https://reelmela.overc.in/icon-512.png?v=20261205b">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta property="og:image:alt" content="ReelMela — Earn Money Attending Events">
-<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261204b">
+<meta name="twitter:image" content="https://reelmela.overc.in/icon-512.png?v=20261205b">
 <meta name="twitter:image:alt" content="ReelMela — Earn Money Attending Events">
 </head>
 <body class="adm-body">
@@ -578,8 +578,8 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/assets/js/account.js?v=20261204b"></script>
-<script src="/assets/event-form.js?v=20261204b"></script>
+<script src="/assets/js/account.js?v=20261205b"></script>
+<script src="/assets/event-form.js?v=20261205b"></script>
 <script>
 /* ADMIN DASHBOARD (v2) — sign-in happens on /auth.html (Google only); this page
    checks admins/{uid} (or the transition email) via RM.isAdmin and shows
@@ -685,7 +685,7 @@ function bulkUpdate(col, fee, brand) {
   if (col === 'events') return { status: 'UPCOMING', reviewedAt: nowIso() };
   if (col === 'hireRequests') return { status: 'CONFIRMED', reviewedAt: nowIso() };
   if (col === 'referrals') return { status: 'CONFIRMED', fee: fee, credit: Math.round(fee * 0.10), giftBrand: brand, giftCode: '', reviewedAt: nowIso(), confirmedAt: nowIso() };
-  if (col === 'applications') return { status: 'ACCEPTED', reviewedAt: nowIso() };
+  if (col === 'applications') return { status: 'ACCEPTED', reviewedAt: nowIso(), deliverable: 'not_started' };
   return { status: 'approved', reviewedAt: nowIso() }; /* creators, clips, payoutPosts */
 }
 function bulkWhat(col, fee, brand) {
@@ -1011,6 +1011,68 @@ LOADERS.creators = function () {
 /* ---------- 4b. APPLICATIONS (creators applying to live hire-request projects) ---------- */
 function appStatus(d) { return d.status === 'ACCEPTED' ? 'accepted' : d.status === 'REJECTED' ? 'rejected' : 'new'; }
 function appTone(s) { return s === 'accepted' ? 'green' : s === 'rejected' ? 'red' : 'pink'; }
+/* Deliverable states for the collaboration workspace (gaps 2-3). An
+   accepted application is a live collaboration: the brief, the creator,
+   and where the deliverable stands. */
+var DELIV_LABEL = {not_started:'Not started', clip_submitted:'Draft submitted', draft_submitted:'Draft submitted', under_review:'Under review', revision_requested:'Revision requested', approved:'Approved', published:'Published', verified:'Verified ✓'};
+function delivLabel(v){ return DELIV_LABEL[v] || 'Not started'; }
+/* The brief for a project: the event's script / audio / notes (or the
+   hire request's fields) — matched by project name. Falls back to what
+   the application itself carries. */
+function appBrief(d){
+  var name = d.projectName || '';
+  var ev = (DATA.events || []).filter(function (x) { return (x.d.name || '') === name; })[0];
+  var hr = !ev ? (DATA.hireRequests || []).filter(function (x) { return (x.d.place || '') === name; })[0] : null;
+  var src = ev ? ev.d : (hr ? hr.d : null);
+  var bits = [];
+  if (src) {
+    if (src.creatorTypes && src.creatorTypes.length) bits.push('<b>' + esc(src.creatorTypes.join(', ')) + '</b>');
+    if (src.workMode) bits.push(src.workMode === 'wfm' || src.workMode === 'remote' ? '🏠 Work from home' : '📍 On site');
+    if (src.script) bits.push('Script: ' + esc(src.script));
+    if (src.audioUrl) bits.push('Audio: <a href="' + esc(src.audioUrl) + '" target="_blank" rel="noopener">listen →</a>');
+    if (src.notes) bits.push('Notes: ' + esc(src.notes));
+  }
+  bits.push('Clip: 15–30 sec');
+  return bits.join(' · ');
+}
+function appWorkspace(item){
+  var d = item.d, st = appStatus(d);
+  if (st !== 'accepted') return '';
+  var dv = d.deliverable || 'not_started';
+  var h = '<div style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.02)">'
+    + '<div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--dim)">WORKSPACE — COLLABORATION</div>'
+    + '<p class="body" style="margin-top:8px">Brief: ' + appBrief(d) + '</p>'
+    + '<p class="meta">Deliverable: <b>' + esc(delivLabel(dv)) + '</b>' + (d.revisionReason ? ' · Revision asked: <b>' + esc(d.revisionReason) + '</b>' : '') + '</p>'
+    + (d.draftUrl ? '<p class="meta" style="margin-top:6px">Draft: <a href="' + esc(d.draftUrl) + '" target="_blank" rel="noopener">view draft →</a></p>' : '')
+    + (d.postUrl ? '<p class="meta" style="margin-top:6px">Published post: <a href="' + esc(d.postUrl) + '" target="_blank" rel="noopener">view post →</a>' + (dv === 'verified' ? ' <b style="color:var(--gold)">✓ Verified</b>' + (d.verifiedViews != null ? ' · ' + Number(d.verifiedViews).toLocaleString('en-IN') + ' verified views' : '') : ' <span style="color:var(--gold)">awaiting verification</span>') + '</p>' : '')
+    + appTimes(d)
+    + '<div class="acts">'
+    + ((dv === 'not_started' || dv === 'revision_requested') ? btn('Mark draft submitted', 'appDeliverable', 'applications', item.id, 'btn-ok', ' data-val="draft_submitted"') : '')
+    + (dv === 'draft_submitted' ? btn('Start review', 'appDeliverable', 'applications', item.id, 'btn-ok', ' data-val="under_review"') : '')
+    + (dv === 'under_review' ? btn('Approve', 'appDeliverable', 'applications', item.id, 'btn-ok', ' data-val="approved"') : '')
+    + ((dv === 'draft_submitted' || dv === 'under_review') ? btn('Request revision', 'appRevision', 'applications', item.id, 'btn-line') : '')
+    + (dv === 'published' ? btn('Mark verified ✓', 'appVerify', 'applications', item.id, 'btn-ok') : '')
+    + (dv === 'approved' ? '<span style="color:var(--muted);font-size:14px">Approved — waiting for the creator to publish it.</span>' : '')
+    + (dv === 'verified' ? '<span style="color:var(--gold);font-size:14px">✓ Verified — the views count toward the payout.</span>' : '')
+    + '</div></div>';
+  return h;
+}
+/* In-app notification to the creator of an application (Firestore messages).
+   Fire-and-forget — a failure never blocks the action. */
+function notifyCreator(app, appId, title, text){
+  if (!app || !app.creatorId) return;
+  db.collection('messages').add({to: app.creatorId, from: 'admin', title: title, text: text, createdAt: nowIso(), readBy: [], applicationId: appId || ''}).catch(function(){});
+}
+/* Timestamps recorded on the application as the work moves through the
+   workflow — shown on the workspace card. */
+function appTimes(d){
+  var bits=[];
+  if(d.draftSubmittedAt) bits.push('Draft: '+fmtTime(d.draftSubmittedAt));
+  if(d.approvedAt) bits.push('Approved: '+fmtTime(d.approvedAt));
+  if(d.publishedAt) bits.push('Published: '+fmtTime(d.publishedAt));
+  if(d.verifiedAt) bits.push('Verified: '+fmtTime(d.verifiedAt));
+  return bits.length ? '<p class="meta" style="margin-top:6px">' + bits.map(esc).join(' · ') + '</p>' : '';
+}
 function appCard(item) {
   var d = item.d, st = appStatus(d);
   return '<div class="item"><h3>' + esc(d.creatorName || '—') + pill(st, appTone(st)) + '</h3>'
@@ -1018,7 +1080,7 @@ function appCard(item) {
     + '<p class="body">Project: <b>' + esc(d.projectName || '—') + '</b>' + (d.projectCategory ? ' · ' + esc(d.projectCategory) : '') + (d.projectBudget != null ? ' · Budget <b style="color:#fff">' + rs(d.projectBudget) + '</b>' : '') + '</p>'
     + '<div class="acts">' + (st !== 'accepted' ? btn('Accept', 'setStatus', 'applications', item.id, 'btn-ok', ' data-val="ACCEPTED"') : '')
     + (st !== 'rejected' ? btn('Reject', 'setStatus', 'applications', item.id, 'btn-bad', ' data-val="REJECTED"') : '')
-    + btn('Delete', 'del', 'applications', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
+    + btn('Delete', 'del', 'applications', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + appWorkspace(item) + '</div>';
 }
 function renderApplications() {
   var arr = DATA.applications || [], items = filtered('applications', appStatus);
@@ -1028,7 +1090,12 @@ function renderApplications() {
 }
 LOADERS.applications = function () {
   loading('applicationsPending'); loading('applications');
-  return fetchCol('applications').then(function (arr) {
+  /* The workspace brief needs the matching event / hire request, so load
+     those too (best-effort — the list still renders without them). */
+  var pe = Array.isArray(DATA.events) ? Promise.resolve(DATA.events) : fetchCol('events').catch(function () { return []; });
+  var ph = Array.isArray(DATA.hireRequests) ? Promise.resolve(DATA.hireRequests) : fetchCol('hireRequests').catch(function () { return []; });
+  return Promise.all([fetchCol('applications'), pe, ph]).then(function (res) {
+    var arr = res[0] || [];
     var pend = arr.filter(function (x) { return (x.d.status || 'PENDING') === 'PENDING'; });
     var acc = arr.filter(function (x) { return x.d.status === 'ACCEPTED'; }).length;
     var rej = arr.filter(function (x) { return x.d.status === 'REJECTED'; }).length;
@@ -1376,14 +1443,46 @@ document.addEventListener('click', function (e) {
     } else if (c === 'applications') {
       var oldApp = find('applications', id);
       var oldSt = oldApp ? (oldApp.d.status || 'PENDING') : 'PENDING';
-      run(b, c, id, ref.update({ status: val, reviewedAt: nowIso() }), 'update this item', function () {
+      var appUpd = { status: val, reviewedAt: nowIso() };
+      if (val === 'ACCEPTED') appUpd.deliverable = 'not_started';
+      run(b, c, id, ref.update(appUpd), 'update this item', function () {
         if (oldSt !== 'ACCEPTED' && val === 'ACCEPTED') bumpEventApproved(oldApp.d.projectName, 1);
         else if (oldSt === 'ACCEPTED' && val !== 'ACCEPTED') bumpEventApproved(oldApp.d.projectName, -1);
+        if (oldApp) {
+          if (val === 'ACCEPTED') notifyCreator(oldApp.d, id, 'Application accepted — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was accepted. Open My collaborations to see the brief and submit your draft.');
+          else if (val === 'REJECTED') notifyCreator(oldApp.d, id, 'Application update — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was not accepted this time.');
+        }
         load('events');
       });
     } else {
       run(b, c, id, ref.update({ status: val, reviewedAt: nowIso() }), 'update this item');
     }
+  } else if (act === 'appDeliverable') {
+    var dv = b.getAttribute('data-val');
+    var upd = { deliverable: dv, reviewedAt: nowIso() };
+    if (dv === 'approved') upd.approvedAt = nowIso();
+    run(b, c, id, ref.update(upd), 'update the deliverable', function () {
+      var ap = find('applications', id);
+      if (ap && dv === 'approved') notifyCreator(ap.d, id, 'Deliverable approved — ' + (ap.d.projectName || ''), 'Your draft for ' + (ap.d.projectName || 'the campaign') + ' was approved. Publish it on your own account, then submit the post link.');
+    });
+  } else if (act === 'appVerify') {
+    var views = prompt('Verified views on the published post (numbers only)?');
+    if (views === null) return;
+    views = parseInt(String(views).replace(/[^0-9]/g, ''), 10);
+    if (isNaN(views) || views < 0) { showItemMsg(id, 'Enter the verified views as a number.', false); return; }
+    run(b, c, id, ref.update({ deliverable: 'verified', verifiedAt: nowIso(), verifiedViews: views, reviewedAt: nowIso() }), 'verify the post', function () {
+      var ap2 = find('applications', id);
+      if (ap2) notifyCreator(ap2.d, id, 'Post verified — ' + (ap2.d.projectName || ''), 'Your published post for ' + (ap2.d.projectName || 'the campaign') + ' was verified with ' + views.toLocaleString('en-IN') + ' views. The views count toward your payout.');
+    });
+  } else if (act === 'appRevision') {
+    var reason = prompt('What should the creator change?');
+    if (reason === null) return;
+    reason = String(reason).trim();
+    if (!reason) { showItemMsg(id, 'Add a short reason so the creator knows what to fix.', false); return; }
+    run(b, c, id, ref.update({ deliverable: 'revision_requested', revisionReason: reason, reviewedAt: nowIso() }), 'request the revision', function () {
+      var ap3 = find('applications', id);
+      if (ap3) notifyCreator(ap3.d, id, 'Revision requested — ' + (ap3.d.projectName || ''), 'A change was asked on your draft for ' + (ap3.d.projectName || 'the campaign') + ': ' + reason);
+    });
   } else if (act === 'bulkApprove') {
     var items = bulkPending(c);
     if (!items.length) return;
@@ -1814,6 +1913,6 @@ LOADERS.insights = loadInsights;
 </script>
 
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}</script>
-<script src="/assets/js/wheel-loader.js?v=20261204c" defer></script>
+<script src="/assets/js/wheel-loader.js?v=20261205b" defer></script>
 </body>
 </html>

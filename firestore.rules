@@ -44,6 +44,15 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.get('adminBlocked', false) != true
       );
     }
+    // True when uid is one of the two parties of an application (its
+    // organiser or its creator). Used by the messages rule so a business
+    // or creator can notify the other party of a collaboration — and
+    // nobody else.
+    function appParty(appId, uid) {
+      return exists(/databases/$(database)/documents/applications/$(appId))
+        && (get(/databases/$(database)/documents/applications/$(appId)).data.get('organiserUid', '') == uid
+            || get(/databases/$(database)/documents/applications/$(appId)).data.get('creatorId', '') == uid);
+    }
 
     // ---------- events (events.html create, public list, admin approval) ----------
     match /events/{id} {
@@ -122,7 +131,8 @@ service cloud.firestore {
     // ---------- hireRequests (business.html — hire creators, no sign-in) ----------
     // An organiser/shop hires creators for a shop or event. Born PENDING; the
     // admin confirms (CONFIRMED) or declines (REJECTED) in admin.html.
-    // Private (email / WhatsApp): only the admin reads them.
+    // Private (email / WhatsApp): only the admin reads them — plus the
+    // signed-in business that submitted the request (My campaigns).
     match /hireRequests/{id} {
       allow create: if data().status == 'PENDING'
         && str(data().name, 200) && data().name.size() > 0
@@ -133,8 +143,16 @@ service cloud.firestore {
         && data().creatorTypes is list
         && str(data().category, 100)
         && data().budget is number && data().budget >= 0
-        && str(data().createdAt, 100);
-      allow read, update, delete: if isAdmin();
+        && str(data().createdAt, 100)
+        // A signed-in business may attach its own uid/email so the request
+        // shows in My campaigns. Unsigned-in requests carry no uid and stay
+        // admin-only. Nobody may claim another user's uid.
+        && (!('organiserUid' in data()) || (signedIn() && data().organiserUid == request.auth.uid))
+        && (!('organiserEmail' in data()) || str(data().organiserEmail, 200));
+      // The owner reads only their own requests (contact info never public).
+      // Unsigned-in requests (no organiserUid) stay admin-only.
+      allow read: if isAdmin() || (signedIn() && resource.data.organiserUid == request.auth.uid);
+      allow update, delete: if isAdmin();
     }
 
     // ---------- referrals (earn.html — refer and earn: verified creators get
@@ -161,7 +179,19 @@ service cloud.firestore {
     // ---------- applications (creators applying to live hire-request projects) ----------
     // A creator applies to a shop/event project to upload reels for it. Born
     // PENDING; the admin accepts (ACCEPTED) or declines (REJECTED).
-    // Public create (no sign-in, like hireRequests); admin-only read/update/delete.
+    // Public create (no sign-in, like hireRequests). Reads and updates are
+    // admin-only, plus the project owner (My campaigns) and the creator who
+    // applied (My work): the application carries organiserUid, set by the
+    // event page from the event's organiser. The owner may only Accept/Reject
+    // and run the workspace (deliverable, revision reason, approvedAt) —
+    // never the draft, the post link, or Verified. The creator may only
+    // submit a draft or the published post link — never approve their own work.
+    // LIMIT: applications link to projects BY NAME, not by doc id, so the
+    // rules cannot verify ownership from the project. They trust the
+    // organiserUid written on the application at creation. The create rule
+    // forbids organiserUid equalling the creator's own id, so a creator
+    // cannot accept their own application. Applications created before
+    // this field existed carry no organiserUid and stay admin-only.
     match /applications/{id} {
       allow create: if data().status == 'PENDING'
         && str(data().creatorId, 200) && data().creatorId.size() > 0
@@ -170,8 +200,46 @@ service cloud.firestore {
         && str(data().projectName, 200) && data().projectName.size() > 0
         && str(data().projectCategory, 100)
         && data().projectBudget is number && data().projectBudget >= 0
-        && str(data().createdAt, 100);
-      allow read, update, delete: if isAdmin();
+        && str(data().createdAt, 100)
+        && (!('organiserUid' in data()) || (str(data().organiserUid, 200) && data().organiserUid != data().creatorId));
+      // Read: the admin, the project owner (organiserUid), or the creator
+      // who applied (creatorId). The client must query by organiserUid ==
+      // own uid (My campaigns) or creatorId == own uid (My work).
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.organiserUid == request.auth.uid)
+        || (signedIn() && resource.data.creatorId == request.auth.uid);
+      // Update: the admin (everything), the project owner (Accept/Reject
+      // and the workspace — but never the draft, the post link, or the
+      // Verified mark), or the creator (only submitting a draft or the
+      // published post link — never approving their own work).
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.organiserUid == request.auth.uid
+        && onlyChanged(['status', 'reviewedAt', 'deliverable', 'revisionReason', 'approvedAt'])
+        && (!data().diff(resource.data).affectedKeys().hasAny(['deliverable'])
+            || data().deliverable in ['not_started', 'under_review', 'revision_requested', 'approved']))
+        || (signedIn()
+        && resource.data.creatorId == request.auth.uid
+        && onlyChanged(['deliverable', 'draftUrl', 'draftSubmittedAt', 'postUrl', 'publishedAt'])
+        && (!data().diff(resource.data).affectedKeys().hasAny(['deliverable'])
+            || data().deliverable in ['draft_submitted', 'published']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------- savedCreators (my-campaigns.html — repeat-hire / CRM) ----------
+    // A business saves a creator they worked with, then hires them again
+    // in one tap. Only the business that saved them (or the admin) can
+    // read or remove them.
+    match /savedCreators/{id} {
+      allow create: if signedIn()
+        && data().businessUid == request.auth.uid
+        && str(data().creatorId, 200) && data().creatorId.size() > 0
+        && str(data().creatorName, 200) && data().creatorName.size() > 0
+        && str(data().creatorInstagram, 100) && data().creatorInstagram.size() > 0
+        && str(data().creatorCategory, 100)
+        && str(data().savedAt, 100);
+      allow read: if isAdmin() || (signedIn() && resource.data.businessUid == request.auth.uid);
+      allow delete: if isAdmin() || (signedIn() && resource.data.businessUid == request.auth.uid);
+      allow update: if isAdmin();
     }
 
     // ---------- withdrawals (wallet.html — sign-in required on the page since Auth v2) ----------
@@ -236,7 +304,22 @@ service cloud.firestore {
         && onlyChanged(['readBy'])
         && data().readBy.hasAll(resource.data.readBy)
         && data().readBy.toSet().difference(resource.data.readBy.toSet()).hasOnly([request.auth.uid]);
-      allow create, delete: if isAdmin();
+      // Admins may send anything (announcements to 'all' or one user).
+      // A business or creator may also send a notification, but ONLY to the
+      // other party of an application they belong to — the message must
+      // carry that application's id, the sender must be its organiser or
+      // its creator, and the recipient must be the other one. No broadcast,
+      // no messaging yourself, no messaging strangers.
+      allow create: if isAdmin() || (signedIn()
+        && str(data().to, 200) && data().to != 'all' && data().to != request.auth.uid
+        && str(data().from, 200) && data().from == request.auth.uid
+        && str(data().title, 200) && data().title.size() > 0
+        && str(data().text, 2000) && data().text.size() > 0
+        && str(data().createdAt, 100)
+        && str(data().applicationId, 200)
+        && appParty(data().applicationId, request.auth.uid)
+        && appParty(data().applicationId, data().to));
+      allow delete: if isAdmin();
     }
 
     // ---------- kuanCampaigns (reel-ka-kuan.html — merchant swarm orders, no sign-in) ----------
