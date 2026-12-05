@@ -176,6 +176,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/js/event-date.js?v=20261205b"></script>
 <script>
 
 /* Shared Firestore helper — project reelmela-82217 (Spark, no Blaze) */
@@ -261,7 +262,7 @@ function loadEvents(){
     var items=[];
     snap.forEach(function(d){
       var v=d.data()||{}, status=String(v.status||'').toUpperCase(), visibility=String(v.visibility||'public').toLowerCase();
-      if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name){v._id=d.id;v.status=status;items.push(v);}
+      if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name&&!RMEventDate.isPastUpcoming(v)){v._id=d.id;v.status=status;items.push(v);}
     });
     if(!items.length){eventListState('empty');return;}
     list.setAttribute('aria-busy','false');

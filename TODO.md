@@ -28,7 +28,8 @@ Implementation and validation are complete. Checks passed across 68 HTML pages a
 
 ## Event listing trust and alert consent — 5 December 2026
 
-- [x] Remove misleading hard-coded event cards, pilot-event claims, and fallback counts from the Creator feed and both root and `/site` Events pages. Only named Firestore records with an approved `UPCOMING` or `LIVE` status are eligible; public lists exclude private events.
+- [x] Remove misleading hard-coded event cards, pilot-event claims, and fallback counts from the Creator feed and both root and `/site` Events pages. Only named Firestore records with an approved `UPCOMING` or `LIVE` status are eligible; public lists exclude private events. Clearly elapsed, parseable `UPCOMING` dates are filtered; date formats that are unparseable or year-ambiguous remain visible rather than being guessed.
 - [x] Distinguish loading, a successfully loaded empty feed, and a failed load. Retry actions and creator/organizer next steps remain available; the Creator count is shown only after a successful read.
 - [x] Capture explicit WhatsApp opt-in for creator-opportunity contact in the creator signup form.
+- [x] Live smoke-test Creator and Events pages, CTA anchors, and the opt-in form. The check caught a record still marked `UPCOMING` after its same-day 11 AM date; the feed now excludes that record without changing Firestore or hiding records with unrecognized dates. Automated date/state tests pass.
 - [ ] Implement and test automated, consent-based alert delivery, opt-out processing, and failure handling. The current change only records consent; it does not send automated alerts.
