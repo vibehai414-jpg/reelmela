@@ -11,7 +11,7 @@
   'use strict';
   if (window.track) return;
   var NAMES = ['page_view', 'auth_view', 'signup_start', 'signup_complete', 'login_success', 'login_error',
-    'upload_start', 'upload_complete', 'event_create', 'waitlist_join', 'organiser_lead'];
+    'upload_start', 'upload_complete', 'event_create', 'waitlist_join', 'organiser_lead', 'mode_switch'];
   var PROJECT = 'reelmela-82217';
   var KEY = 'AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M';
   var BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents';

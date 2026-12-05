@@ -67,7 +67,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205b">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261205c">
 </head>
 <body>
 <h1 class="sr-h1">ReelMela for Event Organisers</h1>
@@ -90,7 +90,7 @@
     </div>
     <div class="drawer-group"><h2>Hire Creators</h2><a href="business.html">Business overview</a><a href="my-campaigns.html">My campaigns</a><details class="drawer-option"><summary>Grow your event</summary><div class="drawer-links"><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="pricing.html">Pricing</a></div></details><details class="drawer-option"><summary>Sponsors &amp; shops</summary><div class="drawer-links"><a href="sponsors.html">Sponsors</a><a href="shops.html">Shops</a></div></details></div>
     <div class="drawer-group"><h2>Launch a Swarm</h2><a href="reel-ka-kuan.html" style="color:var(--gold);font-weight:800">Reel Ka Kuan 🔥</a></div>
-    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="events.html" class="btn btn-accent">See live events</a></div></div>
+    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><a href="announcements.html">Announcements</a><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="events.html" class="btn btn-accent">See live events</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -105,6 +105,7 @@
   <div id="mcContent" style="display:none">
     <div class="cta-row" style="margin-bottom:16px"><a href="business.html" class="btn btn-accent">+ New campaign — hire creators</a></div>
     <div id="mcList" aria-live="polite"><p style="color:var(--muted)">Loading your campaigns…</p></div>
+    <div id="mcEvents" aria-live="polite"></div>
     <h3 style="margin-top:28px">Saved creators</h3>
     <p style="color:var(--muted);font-size:14px">Creators you worked with and saved — hire them again in one tap.</p>
     <div id="mcSaved" aria-live="polite"><p style="color:var(--muted)">Loading saved creators…</p></div>
@@ -296,13 +297,57 @@ function mcCampaignCard(c){
     +'</article>';
   return h;
 }
+function mcEventApps(){
+  /* Applications that do not belong to a hire request — they are for one of
+     the organiser's own events (event.html stamps organiserUid on them).
+     Grouped by event name so the organiser can see and manage them here
+     too, instead of only in admin. */
+  var places={};
+  MC.campaigns.forEach(function(c){ if(c.place) places[c.place]=1; });
+  var groups={};
+  MC.apps.forEach(function(a){
+    var name=a.projectName||'';
+    if(!name||places[name]) return;
+    (groups[name]=groups[name]||[]).push(a);
+  });
+  return groups;
+}
+function mcEventCard(name, apps){
+  var ev=(MC.events||[]).filter(function(x){ return (x.name||'')===name; })[0];
+  var acc=apps.filter(function(a){ return String(a.status||'').toUpperCase()==='ACCEPTED'; });
+  var clipped=acc.filter(function(a){ return (a.deliverable||'not_started')!=='not_started'; });
+  var pub=acc.filter(function(a){ return mcIsPublished(a.deliverable||''); });
+  var views=acc.reduce(function(s,a){ return s+(Number(a.verifiedViews)||0); },0);
+  var h='<article class="plain-card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+mcEsc(name)+'</h3><span class="badge">Event</span></div>'
+    +'<p style="margin-top:8px">'
+    +(ev&&ev.date?mcEsc(mcDate(ev.date))+' · ':'')
+    +(ev&&ev.venue?mcEsc(ev.venue)+' · ':'')
+    +(ev&&ev.status?mcEsc(ev.status):'')
+    +'</p>'
+    +'<p class="meta" style="margin-top:8px">'
+    +'Applications <b>'+apps.length+'</b> · Accepted <b>'+acc.length+'</b> · Clips submitted <b>'+clipped.length+'</b> · Published <b>'+pub.length+'</b> · Verified views <b>'+views.toLocaleString('en-IN')+'</b></p>'
+    +'<h4 style="margin-top:16px;font-size:15px">Applicants ('+apps.length+')</h4>'+apps.map(function(a){ return mcAppCard(a,null); }).join('')
+    +'</article>';
+  return h;
+}
+function renderMcEvents(){
+  var box=document.getElementById('mcEvents'); if(!box) return;
+  var groups=mcEventApps();
+  var names=Object.keys(groups);
+  if(!names.length){ box.innerHTML=''; return; }
+  names.sort(function(a,b){ return String((groups[b][0]||{}).createdAt||'').localeCompare(String((groups[a][0]||{}).createdAt||'')); });
+  box.innerHTML='<h3 style="margin-top:28px">Your events</h3>'
+    +'<p style="color:var(--muted);font-size:14px">Applications to events you created — accept or reject them here, just like a hire campaign.</p>'
+    +names.map(function(n){ return mcEventCard(n, groups[n]); }).join('');
+}
 function renderMcCampaigns(){
   var box=document.getElementById('mcList'); if(!box) return;
   if(!MC.campaigns.length){
-    box.innerHTML='<p style="color:var(--muted)">No campaigns yet. Hire creators from the Business page while signed in and they will show up here.</p>';
-    return;
+    box.innerHTML='<p style="color:var(--muted)">No hire campaigns yet. Hire creators from the Business page while signed in and they will show up here.</p>';
+  } else {
+    box.innerHTML=MC.campaigns.map(mcCampaignCard).join('');
   }
-  box.innerHTML=MC.campaigns.map(mcCampaignCard).join('');
+  renderMcEvents();
 }
 function renderMcSaved(){
   var box=document.getElementById('mcSaved'); if(!box) return;
@@ -358,17 +403,53 @@ function mcDo(act, id, btn){
       done('Approved — the creator has been notified.');
     }).catch(fail);
   } else if(act==='revision'){
-    var reason=prompt('What should the creator change?');
-    if(reason===null){ if(btn){ btn.disabled=false; btn.textContent=btn.getAttribute('data-label')||'Request revision'; } return; }
-    reason=String(reason).trim();
-    if(!reason){ mcShowMsg(id,'Add a short reason so the creator knows what to fix.',false); if(btn){ btn.disabled=false; btn.textContent=btn.getAttribute('data-label')||'Request revision'; } return; }
-    ref.update({deliverable:'revision_requested', revisionReason:reason, reviewedAt:mcNow()}).then(function(){
-      mcNotify(app.creatorId, id, 'Revision requested — '+app.projectName, 'A change was asked on your draft for '+(app.projectName||'the campaign')+': '+reason);
-      done('Revision requested — the creator has been notified.');
-    }).catch(fail);
+    /* Inline form (not a browser prompt) — the reason is required so the
+       creator knows what to fix. */
+    if(btn){ btn.disabled=false; btn.textContent=btn.getAttribute('data-label')||'Request revision'; }
+    mcShowRevisionForm(id);
+    return;
   } else if(act==='save'){
     db.collection('savedCreators').add({businessUid:MC.uid, creatorId:app.creatorId||'', creatorName:app.creatorName||'', creatorInstagram:app.creatorInstagram||'', creatorCategory:app.projectCategory||'', savedAt:mcNow()}).then(function(){ done('Creator saved — find them under Saved creators.'); }).catch(fail);
   }
+}
+/* Inline revision form — rendered in the application's message area instead
+   of a browser prompt(), which is clumsy on phones. */
+function mcShowRevisionForm(id){
+  var el=document.querySelector('[data-mc-msg="'+id+'"]');
+  if(!el) return;
+  el.innerHTML='<div style="margin-top:8px"><label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px" for="mc-rev-'+mcEsc(id)+'">What should the creator change?</label>'
+    +'<input type="text" id="mc-rev-'+mcEsc(id)+'" data-mc-rev-input="'+mcEsc(id)+'" placeholder="e.g. Shoot it again in daylight, closer to the product" maxlength="500" style="width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:15px">'
+    +'<div class="acts" style="margin-top:8px"><button type="button" class="btn btn-ok" data-mc-rev-send="'+mcEsc(id)+'">Send revision</button><button type="button" class="btn btn-line" data-mc-rev-cancel="'+mcEsc(id)+'">Cancel</button></div></div>';
+  var inp=el.querySelector('[data-mc-rev-input]');
+  if(inp) inp.focus();
+}
+function mcSendRevision(id){
+  var db=mcDb(); if(!db) return;
+  var app=mcFindApp(id); if(!app) return;
+  var inp=document.querySelector('[data-mc-rev-input="'+id+'"]');
+  var reason=inp?String(inp.value||'').trim():'';
+  if(!reason){ mcShowMsg(id,'Add a short reason so the creator knows what to fix.',false); if(inp) inp.focus(); return; }
+  var ref=db.collection('applications').doc(id);
+  ref.update({deliverable:'revision_requested', revisionReason:reason, reviewedAt:mcNow()}).then(function(){
+    mcNotify(app.creatorId, id, 'Revision requested — '+app.projectName, 'A change was asked on your draft for '+(app.projectName||'the campaign')+': '+reason);
+    mcShowMsg(id,'Revision requested — the creator has been notified.',true); mcLoad();
+  }).catch(function(er){ mcShowMsg(id,'Could not save'+(er&&er.code?' ('+er.code+')':'')+'.',false); });
+}
+function mcFetchEvents(names){
+  /* Fetch only the events the applications actually refer to (by name), in
+     chunks of 10 — the Firestore `in` limit. This replaces limit(50), which
+     silently missed events once the site grew past 50. */
+  var uniq=[]; var seen={};
+  (names||[]).forEach(function(n){ n=String(n||''); if(n&&!seen[n]){ seen[n]=1; uniq.push(n); } });
+  if(!uniq.length) return Promise.resolve([]);
+  var chunks=[]; for(var i=0;i<uniq.length;i+=10) chunks.push(uniq.slice(i,i+10));
+  return Promise.all(chunks.map(function(ch){
+    return mcDb().collection('events').where('name','in',ch).get();
+  })).then(function(snaps){
+    var out=[], ids={};
+    snaps.forEach(function(snap){ snap.forEach(function(d){ if(!ids[d.id]){ ids[d.id]=1; var v=d.data()||{}; v._id=d.id; out.push(v); } }); });
+    return out;
+  });
 }
 function mcLoad(){
   var box=document.getElementById('mcList'); if(!box) return;
@@ -378,15 +459,16 @@ function mcLoad(){
   Promise.all([
     db.collection('hireRequests').where('organiserUid','==',u).get(),
     db.collection('applications').where('organiserUid','==',u).get(),
-    db.collection('savedCreators').where('businessUid','==',u).get(),
-    db.collection('events').limit(50).get()
+    db.collection('savedCreators').where('businessUid','==',u).get()
   ]).then(function(res){
     MC.campaigns=[]; res[0].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MC.campaigns.push(v); });
     MC.apps=[]; res[1].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MC.apps.push(v); });
     MC.saved=[]; res[2].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MC.saved.push(v); });
-    MC.events=[]; res[3].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MC.events.push(v); });
     MC.campaigns.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
     MC.apps.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+    return mcFetchEvents(MC.apps.map(function(a){ return a.projectName||''; }));
+  }).then(function(events){
+    MC.events=events||[];
     renderMcCampaigns(); renderMcSaved();
   }).catch(function(er){
     box.innerHTML='<p style="color:var(--muted)">Could not load your campaigns'+(er&&er.code?' ('+er.code+')':'')+'. If this keeps happening, the owner-read rules may not be published yet — the admin can still see everything.</p>';
@@ -395,6 +477,10 @@ function mcLoad(){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-mc-act]');
   if(b){ e.preventDefault(); mcDo(b.getAttribute('data-mc-act'), b.getAttribute('data-id'), b); return; }
+  var rs=e.target.closest('[data-mc-rev-send]');
+  if(rs){ e.preventDefault(); mcSendRevision(rs.getAttribute('data-mc-rev-send')); return; }
+  var rc=e.target.closest('[data-mc-rev-cancel]');
+  if(rc){ e.preventDefault(); var el=document.querySelector('[data-mc-msg="'+rc.getAttribute('data-mc-rev-cancel')+'"]'); if(el) el.innerHTML=''; return; }
   var u=e.target.closest('[data-mc-unsave]');
   if(u){
     var db=mcDb(); if(!db) return;
@@ -433,8 +519,8 @@ document.addEventListener('click',function(e){
     <a href="announcements.html" data-tab="announcements.html" aria-label="Announcements"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 10.5v3h3.5L12 18V6L5.5 10.5H2Z" fill="currentColor"/><path d="M12 6l8-2.5v17L12 18V6Z" fill="currentColor" opacity=".6"/><path d="M21.5 9.5c1.2 1.4 1.2 3.6 0 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/wheel-loader.js?v=20261205b" defer></script>
-<script src="/assets/js/site.js?v=20261205b" defer></script>
+<script src="/assets/js/wheel-loader.js?v=20261205c" defer></script>
+<script src="/assets/js/site.js?v=20261205c" defer></script>
 
 </body>
 </html>

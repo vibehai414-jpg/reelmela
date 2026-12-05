@@ -67,7 +67,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205b">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261205c">
 </head>
 <body>
 <h1 class="sr-h1">ReelMela for Event Organisers</h1>
@@ -90,7 +90,7 @@
     </div>
     <div class="drawer-group"><h2>Hire Creators</h2><a href="business.html">Business overview</a><a href="my-campaigns.html">My campaigns</a><details class="drawer-option"><summary>Grow your event</summary><div class="drawer-links"><a href="organisers.html">Organisers</a><a href="hire-creators.html">Hire creators</a><a href="pricing.html">Pricing</a></div></details><details class="drawer-option"><summary>Sponsors &amp; shops</summary><div class="drawer-links"><a href="sponsors.html">Sponsors</a><a href="shops.html">Shops</a></div></details></div>
     <div class="drawer-group"><h2>Launch a Swarm</h2><a href="reel-ka-kuan.html" style="color:var(--gold);font-weight:800">Reel Ka Kuan 🔥</a></div>
-    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="events.html" class="btn btn-accent">See live events</a></div></div>
+    <div class="drawer-group"><h2>Account &amp; resources</h2><a href="auth.html?mode=signup">Create account</a><details class="drawer-option"><summary>Account</summary><div class="drawer-links"><a href="auth.html">Sign in</a><a href="profile.html">Profile</a></div></details><a href="announcements.html">Announcements</a><details class="drawer-option"><summary>Cities</summary><div class="drawer-links"><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a></div></details><details class="drawer-option"><summary>Legal</summary><div class="drawer-links"><a href="legal.html">Terms &amp; Privacy</a></div></details><div class="drawer-cta"><a href="events.html" class="btn btn-accent">See live events</a></div></div>
   </nav>
 </div>
 <main id="main">
@@ -276,28 +276,58 @@ function mwFindApp(id){ return MW.apps.filter(function(a){ return a._id===id; })
 function mwDo(act, id, btn){
   var db=mwDb(); if(!db) return;
   var app=mwFindApp(id); if(!app) return;
+  /* Inline form (not a browser prompt()) — a real input field is far better
+     on phones, and the URL is validated in place. */
+  if(act==='draft'||act==='publish'){ mwShowUrlForm(id, act); return; }
+}
+/* Inline link form — rendered in the application's message area. */
+function mwShowUrlForm(id, kind){
+  var el=document.querySelector('[data-mw-msg="'+id+'"]');
+  if(!el) return;
+  var label=kind==='draft'?'Paste your draft link — a clip file link or the content URL (Drive, Cloudinary, Instagram draft link).':'Paste the link to your published Instagram post / reel.';
+  var ph=kind==='draft'?'https://… (Drive, Cloudinary, or draft link)':'https://www.instagram.com/reel/…';
+  el.innerHTML='<div style="margin-top:8px"><label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px">'+label+'</label>'
+    +'<input type="url" inputmode="url" data-mw-url-input="'+mwEsc(id)+'" data-mw-url-kind="'+kind+'" placeholder="'+ph+'" maxlength="1000" style="width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-size:15px">'
+    +'<div class="acts" style="margin-top:8px"><button type="button" class="btn btn-accent" data-mw-url-send="'+mwEsc(id)+'">'+(kind==='draft'?'Submit draft':'Submit post link')+'</button><button type="button" class="btn btn-line" data-mw-url-cancel="'+mwEsc(id)+'">Cancel</button></div></div>';
+  var inp=el.querySelector('[data-mw-url-input]');
+  if(inp) inp.focus();
+}
+function mwSendUrl(id){
+  var db=mwDb(); if(!db) return;
+  var app=mwFindApp(id); if(!app) return;
+  var inp=document.querySelector('[data-mw-url-input="'+id+'"]');
+  if(!inp) return;
+  var kind=inp.getAttribute('data-mw-url-kind');
+  var url=String(inp.value||'').trim();
+  if(!url||!/^https?:\/\//i.test(url)){ mwShowMsg(id,'Paste a full link starting with http:// or https://.',false); inp.focus(); return; }
   var ref=db.collection('applications').doc(id);
-  if(act==='draft'){
-    var url=prompt('Paste your draft link — a clip file link or the content URL (Drive, Cloudinary, Instagram draft link).');
-    if(url===null) return;
-    url=String(url).trim();
-    if(!url||!/^https?:\/\//i.test(url)){ mwShowMsg(id,'Paste a full link starting with http:// or https://.',false); return; }
-    if(btn){ btn.disabled=true; btn.textContent='Submitting…'; }
+  if(kind==='draft'){
     ref.update({deliverable:'draft_submitted', draftUrl:url, draftSubmittedAt:mwNow()}).then(function(){
       mwNotify(app.organiserUid, id, 'Draft submitted — '+app.projectName, (app.creatorName||'A creator')+' submitted a draft for '+(app.projectName||'your campaign')+'. Open My campaigns to review it.');
       mwShowMsg(id,'Draft submitted — the business has been notified.',true); mwLoad();
-    }).catch(function(er){ mwShowMsg(id,'Could not submit'+(er&&er.code?' ('+er.code+')':'')+'. The creator rules may not be published yet.',false); if(btn){ btn.disabled=false; btn.textContent='Submit draft'; } });
-  } else if(act==='publish'){
-    var post=prompt('Paste the link to your published Instagram post / reel.');
-    if(post===null) return;
-    post=String(post).trim();
-    if(!post||!/^https?:\/\//i.test(post)){ mwShowMsg(id,'Paste a full link starting with http:// or https://.',false); return; }
-    if(btn){ btn.disabled=true; btn.textContent='Submitting…'; }
-    ref.update({deliverable:'published', postUrl:post, publishedAt:mwNow()}).then(function(){
+    }).catch(function(er){ mwShowMsg(id,'Could not submit'+(er&&er.code?' ('+er.code+')':'')+'.',false); });
+  } else {
+    ref.update({deliverable:'published', postUrl:url, publishedAt:mwNow()}).then(function(){
       mwNotify(app.organiserUid, id, 'Post published — '+app.projectName, (app.creatorName||'A creator')+' published their video for '+(app.projectName||'your campaign')+'. Open My campaigns to see the post link.');
       mwShowMsg(id,'Published post submitted — the business and admin can see the link now.',true); mwLoad();
-    }).catch(function(er){ mwShowMsg(id,'Could not submit'+(er&&er.code?' ('+er.code+')':'')+'. The creator rules may not be published yet.',false); if(btn){ btn.disabled=false; btn.textContent='Submit published post link'; } });
+    }).catch(function(er){ mwShowMsg(id,'Could not submit'+(er&&er.code?' ('+er.code+')':'')+'.',false); });
   }
+}
+function mwFetchEvents(names){
+  /* Fetch only the events the applications actually refer to (by name), in
+     chunks of 10 — the Firestore `in` limit. This replaces limit(50), which
+     silently missed events once the site grew past 50. */
+  var uniq=[]; var seen={};
+  (names||[]).forEach(function(n){ n=String(n||''); if(n&&!seen[n]){ seen[n]=1; uniq.push(n); } });
+  if(!uniq.length) return Promise.resolve([]);
+  var chunks=[]; for(var i=0;i<uniq.length;i+=10) chunks.push(uniq.slice(i,i+10));
+  return Promise.all(chunks.map(function(ch){
+    return mwDb().collection('events').where('name','in',ch).get();
+  })).then(function(snaps){
+    var out=[], ids={};
+    snaps.forEach(function(snap){ snap.forEach(function(d){ if(!ids[d.id]){ ids[d.id]=1; var v=d.data()||{}; v._id=d.id; out.push(v); } }); });
+    return out;
+  });
 }
 function mwLoad(){
   var box=document.getElementById('mwList'); if(!box) return;
@@ -305,12 +335,13 @@ function mwLoad(){
   if(!db||!u){ box.innerHTML='<p style="color:var(--muted)">Could not reach the service.</p>'; return; }
   box.innerHTML='<p style="color:var(--muted)">Loading your collaborations…</p>';
   Promise.all([
-    db.collection('applications').where('creatorId','==',u).get(),
-    db.collection('events').limit(50).get()
+    db.collection('applications').where('creatorId','==',u).get()
   ]).then(function(res){
     MW.apps=[]; res[0].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MW.apps.push(v); });
-    MW.events=[]; res[1].forEach(function(d){ var v=d.data()||{}; v._id=d.id; MW.events.push(v); });
     MW.apps.sort(function(a,b){ return String(b.createdAt||'').localeCompare(String(a.createdAt||'')); });
+    return mwFetchEvents(MW.apps.map(function(a){ return a.projectName||''; }));
+  }).then(function(events){
+    MW.events=events||[];
     renderMw();
   }).catch(function(er){
     box.innerHTML='<p style="color:var(--muted)">Could not load your collaborations'+(er&&er.code?' ('+er.code+')':'')+'. If this keeps happening, the creator-read rules may not be published yet.</p>';
@@ -318,7 +349,11 @@ function mwLoad(){
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-mw-act]');
-  if(b){ e.preventDefault(); mwDo(b.getAttribute('data-mw-act'), b.getAttribute('data-id'), b); }
+  if(b){ e.preventDefault(); mwDo(b.getAttribute('data-mw-act'), b.getAttribute('data-id'), b); return; }
+  var us=e.target.closest('[data-mw-url-send]');
+  if(us){ e.preventDefault(); mwSendUrl(us.getAttribute('data-mw-url-send')); return; }
+  var uc=e.target.closest('[data-mw-url-cancel]');
+  if(uc){ e.preventDefault(); var el=document.querySelector('[data-mw-msg="'+uc.getAttribute('data-mw-url-cancel')+'"]'); if(el) el.innerHTML=''; return; }
 });
 (function initMw(){
   var gate=document.getElementById('mwGate'), content=document.getElementById('mwContent');
@@ -351,8 +386,8 @@ document.addEventListener('click',function(e){
     <a href="announcements.html" data-tab="announcements.html" aria-label="Announcements"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 10.5v3h3.5L12 18V6L5.5 10.5H2Z" fill="currentColor"/><path d="M12 6l8-2.5v17L12 18V6Z" fill="currentColor" opacity=".6"/><path d="M21.5 9.5c1.2 1.4 1.2 3.6 0 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/wheel-loader.js?v=20261205b" defer></script>
-<script src="/assets/js/site.js?v=20261205b" defer></script>
+<script src="/assets/js/wheel-loader.js?v=20261205c" defer></script>
+<script src="/assets/js/site.js?v=20261205c" defer></script>
 
 </body>
 </html>

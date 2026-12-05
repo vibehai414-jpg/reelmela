@@ -256,7 +256,7 @@
   if (actions) {
     meEl = document.createElement('details');
     meEl.className = 'nav-me rm-member';
-    meEl.innerHTML = '<summary aria-label="Your account menu"><span class="av"></span></summary>' +
+    meEl.innerHTML = '<summary aria-label="Your account menu"><span class="av"></span><span class="nav-me-name"></span></summary>' +
       '<div class="nav-me-menu" role="menu"><div class="nav-me-hi"><b></b><small></small></div>' +
       '<a href="profile.html" role="menuitem"><span aria-hidden="true">&#128100;</span> My profile</a>' +
       '<a href="wallet.html" role="menuitem"><span aria-hidden="true">&#128176;</span> My wallet</a>' +
@@ -347,6 +347,10 @@
     if (meEl) {
       meEl.querySelector('.nav-me-hi b').textContent = nm;
       meEl.querySelector('.nav-me-hi small').textContent = m.email || 'Signed in';
+      /* Name next to the avatar in the top bar (desktop; hidden on narrow
+         phones by CSS so the top bar does not crowd). */
+      var nmEl = meEl.querySelector('.nav-me-name');
+      if (nmEl) nmEl.textContent = firstName(nm);
     }
     document.querySelectorAll('.drawer-me b').forEach(function (b) { b.textContent = 'Hi, ' + firstName(nm) + '!'; });
     document.querySelectorAll('[data-rm-firstname]').forEach(function (el) { el.textContent = firstName(nm); });
@@ -418,7 +422,7 @@
       s.onload = res; s.onerror = rej; document.head.appendChild(s);
     });
   }
-  var V = '20261203b';
+  var V = '20261205c';
   (function boot() {
     var flag = lsGet('rm_auth');
     var start = function () { if (window.RM) RM.onUser(onUser); else if (!root.classList.contains('rm-in')) setState('out'); };

@@ -309,6 +309,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h2>Moderate</h2>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge="events">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge="hireRequests">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="kuanCampaigns" aria-selected="false"><span class="ic" aria-hidden="true">&#127942;</span><span>Kuan orders</span> <i class="badge" data-badge="kuanCampaigns">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="referrals" aria-selected="false"><span class="ic" aria-hidden="true">🎁</span><span>Referrals</span> <i class="badge" data-badge="referrals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
@@ -376,6 +377,14 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h3 class="subh">All requests</h3>
       <div data-list="hireRequests"></div>
       <div class="note">Confirm means you will arrange the creators — contact the organiser on the email / WhatsApp they gave and agree the next step. Rejected requests stay in the list for the record.</div>
+    </div>
+
+    <!-- KUAN ORDERS (Reel Ka Kuan swarm orders) -->
+    <div class="panel" data-panel="kuanCampaigns" hidden>
+      <div class="phead"><div><h2>Kuan orders <span class="hi">· कुआँ</span></h2><p class="muted sum" data-sum="kuanCampaigns"></p></div><button class="btn btn-line btn-sm" data-refresh="kuanCampaigns" type="button">Refresh</button></div>
+      <div class="err" data-err="kuanCampaigns" hidden></div>
+      <div data-list="kuanCampaigns"></div>
+      <div class="note">Swarm orders from reel-ka-kuan.html — the merchant's product link, hook, tier and phone. There is no approval step; contact the merchant on the phone they gave to confirm the campaign. Deleting an order removes it from the record.</div>
     </div>
 
     <!-- REFERRALS -->
@@ -549,6 +558,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="insights" aria-selected="false"><span class="ic" aria-hidden="true">&#128202;</span><span>Insights</span></button>
       <button type="button" role="tab" class="adm-tab" data-tab="events" aria-selected="false"><span class="ic" aria-hidden="true">&#127914;</span><span>Events</span> <i class="badge" data-badge-m="events">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="hireRequests" aria-selected="false"><span class="ic" aria-hidden="true">&#129309;</span><span>Hire requests</span> <i class="badge" data-badge-m="hireRequests">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="kuanCampaigns" aria-selected="false"><span class="ic" aria-hidden="true">&#127942;</span><span>Kuan orders</span> <i class="badge" data-badge-m="kuanCampaigns">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="referrals" aria-selected="false"><span class="ic" aria-hidden="true">🎁</span><span>Referrals</span> <i class="badge" data-badge-m="referrals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="clips" aria-selected="false"><span class="ic" aria-hidden="true">&#127916;</span><span>Clips</span> <i class="badge" data-badge-m="clips">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
@@ -578,7 +588,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/assets/js/account.js?v=20261205b"></script>
+<script src="/assets/js/account.js?v=20261205c"></script>
 <script src="/assets/event-form.js?v=20261205b"></script>
 <script>
 /* ADMIN DASHBOARD (v2) — sign-in happens on /auth.html (Google only); this page
@@ -856,6 +866,34 @@ LOADERS.hireRequests = function () {
     listEl('hireRequestsPending').innerHTML = pend.length ? pend.map(function (x) { return hireCard(x, true); }).join('') : '<p class="empty">No hire requests waiting for approval.</p>';
     listEl('hireRequests').innerHTML = arr.length ? arr.map(function (x) { return hireCard(x, false); }).join('') : '<p class="empty">No hire requests yet.</p>';
   }, function () { listEl('hireRequestsPending').innerHTML = ''; listEl('hireRequests').innerHTML = ''; });
+};
+
+/* ---------- 1b2. KUAN ORDERS (Reel Ka Kuan swarm orders) ---------- */
+/* No status field on kuanCampaigns — there is no approval step. The admin
+   reads the order and contacts the merchant on the phone they gave. */
+function kuanTierLabel(t) {
+  return t === '200cc' ? '200 CC · 25 creators · ₹2,999' : t === '350cc' ? '350 CC · 100 creators · ₹9,999' : t === 'maruti' ? 'Maruti · 350–500 creators · ₹29,999' : String(t || '');
+}
+function kuanCard(item) {
+  var d = item.d;
+  var h = '<div class="item"><h3>' + esc(kuanTierLabel(d.tier) || '(no tier)') + '</h3>'
+    + '<p class="meta">Ordered ' + esc(fmtTime(d.createdAt)) + (d.source ? ' · ' + esc(d.source) : '') + '</p>'
+    + (d.productLink ? '<p class="body">Product: <a href="' + esc(d.productLink) + '" target="_blank" rel="noopener">' + esc(d.productLink) + '</a></p>' : '')
+    + (d.hook ? '<p class="body">Hook: <b>' + esc(d.hook) + '</b></p>' : '')
+    + '<p class="body">Phone: <b>' + esc(d.phone || '—') + '</b></p>'
+    + '<div class="acts">'
+    + (d.phone ? '<a class="btn btn-line" href="https://wa.me/' + esc(String(d.phone).replace(/[^0-9]/g, '')) + '" target="_blank" rel="noopener">WhatsApp →</a>' : '')
+    + btn('Delete', 'del', 'kuanCampaigns', item.id, 'btn-bad')
+    + '</div>' + itemMsg(item.id) + '</div>';
+  return h;
+}
+LOADERS.kuanCampaigns = function () {
+  loading('kuanCampaigns');
+  return fetchCol('kuanCampaigns').then(function (arr) {
+    setBadge('kuanCampaigns', 0, arr.length);
+    setSum('kuanCampaigns', arr.length + ' orders');
+    listEl('kuanCampaigns').innerHTML = arr.length ? arr.map(function (x) { return kuanCard(x); }).join('') : '<p class="empty">No Kuan orders yet.</p>';
+  }, function () { listEl('kuanCampaigns').innerHTML = ''; });
 };
 
 
@@ -1666,7 +1704,7 @@ function selectTab(name) {
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['insights', 'events', 'hireRequests', 'referrals', 'clips', 'comments', 'creators', 'applications', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
+var ORDER = ['insights', 'events', 'hireRequests', 'kuanCampaigns', 'referrals', 'clips', 'comments', 'creators', 'applications', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   loadInsights();
@@ -1913,6 +1951,6 @@ LOADERS.insights = loadInsights;
 </script>
 
 <script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){});}catch(e){}}</script>
-<script src="/assets/js/wheel-loader.js?v=20261205b" defer></script>
+<script src="/assets/js/wheel-loader.js?v=20261205c" defer></script>
 </body>
 </html>

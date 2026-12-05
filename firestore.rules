@@ -383,7 +383,7 @@ service cloud.firestore {
       allow create: if data().keys().hasOnly(['name', 'page', 'uid', 'ts', 'day', 'device', 'ref', 'utm', 'props'])
         && data().keys().hasAll(['name', 'page', 'uid', 'ts', 'day', 'device'])
         && data().name in ['page_view', 'auth_view', 'signup_start', 'signup_complete', 'login_success',
-                           'login_error', 'upload_start', 'upload_complete', 'event_create', 'waitlist_join', 'organiser_lead']
+                           'login_error', 'upload_start', 'upload_complete', 'event_create', 'waitlist_join', 'organiser_lead', 'mode_switch']
         && str(data().page, 120)
         && (data().uid == null || (signedIn() && data().uid == request.auth.uid))
         && data().ts == request.time
