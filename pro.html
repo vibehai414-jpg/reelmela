@@ -102,36 +102,26 @@
   <div class="sec-head"><div class="kicker">People</div><h2>Go PRO — get seen first, earn more.</h2><p>₹99/event or ₹199/month. PRO is for creators who want the opening 15 seconds, HD downloads and the 1.5× earning boost (capped at ₹3,000, as always).</p></div>
 
   <div class="prices">
-    <!-- SUBSCRIPTION COMPLIANCE — read before wiring Razorpay (legal audit, Dec 2026).
-         PRO payment is NOT live yet (no Razorpay account / test key). When it is wired:
-         1. Show the renewal price + billing interval + auto-renewal terms RIGHT NEXT TO
-            the Pay / Subscribe button — not in the footer or Terms. E.g. next to
-            "Start PRO — ₹199/month": "Renews at ₹199/month, auto-renews until you cancel."
-         2. Cancel in 1 click from the profile / PRO page — no email-or-call-to-cancel.
-         3. Email a receipt BEFORE every renewal, with the renewal date and amount.
-         Until then, do not promise a live checkout on this page. -->
+    <!-- PRO is applied for by email (manual, Dec 2026) — no Razorpay, no instant
+         checkout. The creator emails vibehai414@gmail.com with name + Instagram
+         handle + plan; the admin sends the payment details and activates PRO by
+         hand after payment. Do not promise a live checkout on this page. -->
     <div class="price-card"><h3>PRO — one event</h3><div class="price">₹99<span>/event</span></div>
       <ul class="tick" style="margin-top:14px;color:var(--muted)">
         <li>PRO badge on your profile</li><li>First-15-seconds placement flag in the aftermovie</li><li>HD download, no watermark</li><li>1.5× earning boost (₹3,000 cap still applies)</li>
       </ul>
-      <button type="button" class="btn btn-accent proBtn" data-plan="₹99/event" style="width:100%;margin-top:16px">Start PRO — ₹99/event</button></div>
+      <button type="button" class="btn btn-accent proBtn" data-plan="₹99/event" style="width:100%;margin-top:16px">Apply for PRO — ₹99/event</button></div>
     <div class="price-card"><h3>PRO — monthly</h3><div class="price">₹199<span>/month</span></div>
       <ul class="tick" style="margin-top:14px;color:var(--muted)">
         <li>Everything in PRO per event</li><li>Every event that month, no extra charge</li><li>Priority in the feed ranking</li><li>1.5× earning boost (₹3,000 cap still applies)</li>
       </ul>
-      <button type="button" class="btn btn-accent proBtn" data-plan="₹199/month" style="width:100%;margin-top:16px">Start PRO — ₹199/month</button></div>
+      <button type="button" class="btn btn-accent proBtn" data-plan="₹199/month" style="width:100%;margin-top:16px">Apply for PRO — ₹199/month</button></div>
   </div>
-  <div class="plain-card" style="margin-top:20px" id="proTest">
-    <h3>Test payment — Razorpay (test mode)</h3>
-    <p style="color:var(--muted)">No real payment is taken on this page. A Razorpay account and test key are still needed before a real test payment can run.</p>
-    <ol style="color:var(--muted);font-weight:700;line-height:2;margin-top:10px">
-      <li>☐ Create a Razorpay account (free) and copy the <b style="color:#fff">test key ID</b></li>
-      <li>☐ Add the test key to the PRO checkout and run a ₹1 test payment</li>
-      <li>☐ Confirm the payment lands in the Razorpay test dashboard</li>
-      <li>☐ Refund the ₹1 test payment and check the refund shows</li>
-      <li>☐ Only then switch the key to live mode</li>
-    </ol>
-    <button type="button" class="btn btn-solid" id="proSim">Simulate a test payment (demo only)</button>
+  <div class="plain-card" style="margin-top:20px" id="proApplyCard">
+    <h3>Apply for PRO by email</h3>
+    <p style="color:var(--muted)">There is no instant checkout — PRO is activated by hand. Pick a plan above, or email us directly. Tell us your name, Instagram handle and the plan you want, and we will send the payment details. Once you have paid, we activate PRO on your account.</p>
+    <p style="margin-top:12px">Email to apply: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></p>
+    <button type="button" class="btn btn-solid" id="proApply">Email to apply for PRO</button>
     <p id="proSimOut" style="color:var(--muted);margin-top:12px"></p>
   </div>
 
@@ -212,14 +202,26 @@ function burstConfetti(x,y){
   }
 }
 
+/* Apply for PRO — opens a pre-filled email to the ReelMela team (manual, Dec 2026).
+   No checkout, no Razorpay: the admin sends payment details and activates PRO by hand. */
+var PRO_EMAIL='vibehai414@gmail.com';
+function proMailto(plan){
+  var subject='PRO application — '+plan;
+  var body='Hi ReelMela team,\n\nI want to apply for PRO ('+plan+').\n\nName: \nInstagram handle: \nEvent (for the per-event plan): \n\nThanks!';
+  return 'mailto:'+PRO_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
 document.querySelectorAll('.proBtn').forEach(function(b){
   b.addEventListener('click',function(){
-    document.getElementById('proTest').scrollIntoView({behavior:'smooth',block:'center'});
-    document.getElementById('proSimOut').textContent='You picked PRO '+b.getAttribute('data-plan')+'. To take a real payment, a Razorpay test key is needed first — see the checklist above.';
+    var plan=b.getAttribute('data-plan');
+    window.location.href=proMailto(plan);
+    var out=document.getElementById('proSimOut');
+    if(out) out.textContent='Opening your email app to apply for PRO '+plan+'. If it did not open, email '+PRO_EMAIL+' with your name and Instagram handle.';
   });
 });
-document.getElementById('proSim').addEventListener('click',function(){
-  document.getElementById('proSimOut').textContent='Demo: a ₹1 test payment would run here in Razorpay test mode. No money moved — this is a simulation until the test key is added.';
+document.getElementById('proApply').addEventListener('click',function(){
+  window.location.href=proMailto('PRO');
+  var out=document.getElementById('proSimOut');
+  if(out) out.textContent='Opening your email app. If it did not open, email '+PRO_EMAIL+' with your name, Instagram handle and the plan you want.';
 });
 
 </script>
