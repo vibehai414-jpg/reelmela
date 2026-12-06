@@ -366,51 +366,74 @@ upForm.addEventListener('submit',function(e){
     if(window.track) track('upload_start',{event:eventName});
     upSubmit.disabled=true; upSubmit.textContent='Uploading…';
     upProgress.style.display='block'; upBar.style.width='0%'; upPct.textContent='Uploading… 0%';
-    var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CL_PRESET); fd.append('folder','reelmela-clips');
-    var xhr=new XMLHttpRequest();
-    xhr.open('POST',CL_UPLOAD);
-    xhr.upload.onprogress=function(ev2){
-      if(ev2.lengthComputable){ var pc=Math.round(ev2.loaded/ev2.total*100); upBar.style.width=pc+'%'; upPct.textContent='Uploading… '+pc+'%'; }
-    };
-    xhr.onload=function(){
-      upSubmit.disabled=false; upSubmit.textContent='Upload my clip';
-      var res=null; try{ res=JSON.parse(xhr.responseText); }catch(_e){}
-      if(xhr.status<200||xhr.status>=300||!res||!res.secure_url){
-        upProgress.style.display='none';
-        upShowError('Upload failed'+(res&&res.error&&res.error.message?' — '+res.error.message:'')+'. Please check your connection and try again.');
-        return;
-      }
-      upBar.style.width='100%'; upPct.textContent='Upload done — saving your clip…';
-      lastClipUrl=res.secure_url;
-      var db=getClipDb();
-      if(!db){
-        upProgress.style.display='none';
-        upShowError('Your video uploaded to Cloudinary, but its details could not be saved — the sign-up service could not be reached. Your clip link: '+res.secure_url);
-        return;
-      }
-      db.collection('clips').add({
-        uid:upUser.uid, event:eventName, creatorName:name, instagramId:insta,
-        videoUrl:res.secure_url, publicId:res.public_id||'',
-        durationSec:durationSec, createdAt:new Date().toISOString()
-      }).then(function(docRef){
-        lastClipDocId=docRef.id; upProgress.style.display='none';
-        if(window.track) track('upload_complete',{event:eventName,sec:Math.round(durationSec||0)});
-        document.getElementById('upPlayLink').href=res.secure_url;
-        upSuccess.style.display='block';
-        upForm.reset(); upPreview.style.display='none'; upMeta.textContent='';
-        var r=upSuccess.getBoundingClientRect(); burstConfetti(r.left+r.width/2, Math.max(10,r.top));
-        upSuccess.scrollIntoView({behavior:'smooth',block:'center'});
-        loadClipCounts();
-      }).catch(function(err2){
-        upProgress.style.display='none';
-        upShowError('Your video uploaded to Cloudinary, but its details could not be saved to the event list'+(err2&&err2.code?' ('+err2.code+')':'')+'. The clips list in Firebase still needs to be enabled for uploads. Your clip link: '+res.secure_url);
-      });
-    };
-    xhr.onerror=function(){
-      upSubmit.disabled=false; upSubmit.textContent='Upload my clip'; upProgress.style.display='none';
-      upShowError('Upload failed — please check your connection and try again.');
-    };
-    xhr.send(fd);
+    /* Upload auto-retry: a stalled or dropped connection retries the same
+       upload up to 2 more times (3 attempts total) instead of failing at
+       once. A fresh FormData + XHR is built per attempt — a used one cannot
+       be re-sent. Retries happen only for network errors, timeouts and
+       HTTP 5xx; a 4xx means the request itself is bad and would fail again. */
+    var MAX_ATTEMPTS=3;
+    function sendAttempt(attempt){
+      var fd=new FormData(); fd.append('file',file); fd.append('upload_preset',CL_PRESET); fd.append('folder','reelmela-clips');
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST',CL_UPLOAD);
+      xhr.timeout=120000;
+      xhr.upload.onprogress=function(ev2){
+        if(ev2.lengthComputable){ var pc=Math.round(ev2.loaded/ev2.total*100); upBar.style.width=pc+'%'; upPct.textContent='Uploading… '+pc+'%'; }
+      };
+      var failNow=function(msg){
+        upSubmit.disabled=false; upSubmit.textContent='Upload my clip'; upProgress.style.display='none';
+        upShowError(msg);
+      };
+      var retryOrFail=function(msg){
+        if(attempt<MAX_ATTEMPTS){
+          /* Button stays disabled and progress stays visible while waiting. */
+          upBar.style.width='0%';
+          upPct.textContent='Connection dropped — retrying… (attempt '+(attempt+1)+' of '+MAX_ATTEMPTS+')';
+          setTimeout(function(){ sendAttempt(attempt+1); }, attempt===1?2000:4000);
+        } else {
+          failNow(msg);
+        }
+      };
+      xhr.onload=function(){
+        var res=null; try{ res=JSON.parse(xhr.responseText); }catch(_e){}
+        if(xhr.status>=500){ retryOrFail('Upload failed — the upload service is having trouble. Please try again.'); return; }
+        if(xhr.status<200||xhr.status>=300||!res||!res.secure_url){
+          upSubmit.disabled=false; upSubmit.textContent='Upload my clip'; upProgress.style.display='none';
+          upShowError('Upload failed'+(res&&res.error&&res.error.message?' — '+res.error.message:'')+'. Please check your connection and try again.');
+          return;
+        }
+        upSubmit.disabled=false; upSubmit.textContent='Upload my clip';
+        upBar.style.width='100%'; upPct.textContent='Upload done — saving your clip…';
+        lastClipUrl=res.secure_url;
+        var db=getClipDb();
+        if(!db){
+          upProgress.style.display='none';
+          upShowError('Your video uploaded to Cloudinary, but its details could not be saved — the sign-up service could not be reached. Your clip link: '+res.secure_url);
+          return;
+        }
+        db.collection('clips').add({
+          uid:upUser.uid, event:eventName, creatorName:name, instagramId:insta,
+          videoUrl:res.secure_url, publicId:res.public_id||'',
+          durationSec:durationSec, createdAt:new Date().toISOString()
+        }).then(function(docRef){
+          lastClipDocId=docRef.id; upProgress.style.display='none';
+          if(window.track) track('upload_complete',{event:eventName,sec:Math.round(durationSec||0)});
+          document.getElementById('upPlayLink').href=res.secure_url;
+          upSuccess.style.display='block';
+          upForm.reset(); upPreview.style.display='none'; upMeta.textContent='';
+          var r=upSuccess.getBoundingClientRect(); burstConfetti(r.left+r.width/2, Math.max(10,r.top));
+          upSuccess.scrollIntoView({behavior:'smooth',block:'center'});
+          loadClipCounts();
+        }).catch(function(err2){
+          upProgress.style.display='none';
+          upShowError('Your video uploaded to Cloudinary, but its details could not be saved to the event list'+(err2&&err2.code?' ('+err2.code+')':'')+'. The clips list in Firebase still needs to be enabled for uploads. Your clip link: '+res.secure_url);
+        });
+      };
+      xhr.onerror=function(){ retryOrFail('Upload failed — please check your connection and try again.'); };
+      xhr.ontimeout=function(){ retryOrFail('Upload timed out — please check your connection and try again.'); };
+      xhr.send(fd);
+    }
+    sendAttempt(1);
   }
   upCheckDuration(file).then(doUpload).catch(function(msg){ upShowError(msg); });
 });

@@ -640,6 +640,8 @@ function fmtTime(v) {
 function rs(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 function safeUrl(u) { u = String(u || ''); return /^https?:\/\//i.test(u) ? u : ''; }
 function errText(err, what) {
+  /* A quota abort is a business message, not a failure — show it as-is. */
+  if (err && err.message && err.message.indexOf('Quota full') === 0) return err.message;
   var code = (err && err.code) || '';
   if (code === 'permission-denied' || code === 'firestore/permission-denied' || /permission/i.test(String(err && err.message))) {
     return 'Permission denied while trying to ' + what + ' — Firestore rules need publishing. Copy firestore.rules from the repo into Firebase console → Firestore → Rules, then Publish.';
@@ -742,6 +744,37 @@ function bumpEventApproved(projectName, delta) {
     if (snap.empty) return;
     return apply(snap.docs[0].id);
   }).catch(function () {});
+}
+/* Quota-checked accept: the application status flip and the event's
+   approvedCount bump happen in one Firestore transaction, so two admins
+   accepting at the same time cannot push approvedCount past the event's
+   quota. The transaction aborts with "Quota full — N/N accepted" when the
+   quota is already reached. Notifications still go out after the commit,
+   never from inside the transaction. */
+function acceptWithQuota(appId, projectName, appUpd) {
+  var appRef = db.collection('applications').doc(appId);
+  var resolveEv = function () {
+    var ev = (DATA.events || []).filter(function (x) { return (x.d.name || '') === projectName; })[0];
+    if (ev) return Promise.resolve(db.collection('events').doc(ev.id));
+    if (!projectName) return Promise.resolve(null);
+    return db.collection('events').where('name', '==', projectName).limit(1).get().then(function (snap) {
+      return snap.empty ? null : db.collection('events').doc(snap.docs[0].id);
+    }).catch(function () { return null; });
+  };
+  return resolveEv().then(function (evRef) {
+    if (!evRef) return appRef.update(appUpd); /* no event doc — keep the old behaviour */
+    return db.runTransaction(function (tx) {
+      return tx.get(evRef).then(function (evSnap) {
+        var evd = evSnap.exists ? (evSnap.data() || {}) : {};
+        var q = quotaOf(evd);
+        var a = parseInt(evd.approvedCount, 10) || 0;
+        if (a >= q) throw new Error('Quota full — ' + a + '/' + q + ' accepted');
+        tx.update(appRef, appUpd);
+        tx.update(evRef, { approvedCount: a + 1 });
+        return true;
+      });
+    });
+  });
 }
 /* One +1 per accepted application, grouped by event name. */
 function bumpAppsAccepted(apps) {
@@ -1483,15 +1516,25 @@ document.addEventListener('click', function (e) {
       var oldSt = oldApp ? (oldApp.d.status || 'PENDING') : 'PENDING';
       var appUpd = { status: val, reviewedAt: nowIso() };
       if (val === 'ACCEPTED') appUpd.deliverable = 'not_started';
-      run(b, c, id, ref.update(appUpd), 'update this item', function () {
-        if (oldSt !== 'ACCEPTED' && val === 'ACCEPTED') bumpEventApproved(oldApp.d.projectName, 1);
-        else if (oldSt === 'ACCEPTED' && val !== 'ACCEPTED') bumpEventApproved(oldApp.d.projectName, -1);
-        if (oldApp) {
-          if (val === 'ACCEPTED') notifyCreator(oldApp.d, id, 'Application accepted — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was accepted. Open My collaborations to see the brief and submit your draft.');
-          else if (val === 'REJECTED') notifyCreator(oldApp.d, id, 'Application update — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was not accepted this time.');
-        }
-        load('events');
-      });
+      if (val === 'ACCEPTED' && oldSt !== 'ACCEPTED') {
+        /* New accept: the status flip and the approvedCount bump happen in one
+           transaction, so two admins accepting at once cannot push the event
+           past its quota. The notification still goes out only after the
+           transaction commits, so a transaction retry cannot notify twice. */
+        run(b, c, id, acceptWithQuota(id, oldApp ? oldApp.d.projectName : '', appUpd), 'update this item', function () {
+          if (oldApp) notifyCreator(oldApp.d, id, 'Application accepted — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was accepted. Open My collaborations to see the brief and submit your draft.');
+          load('events');
+        });
+      } else {
+        run(b, c, id, ref.update(appUpd), 'update this item', function () {
+          if (oldSt === 'ACCEPTED' && val !== 'ACCEPTED') bumpEventApproved(oldApp.d.projectName, -1);
+          if (oldApp) {
+            if (val === 'ACCEPTED') notifyCreator(oldApp.d, id, 'Application accepted — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was accepted. Open My collaborations to see the brief and submit your draft.');
+            else if (val === 'REJECTED') notifyCreator(oldApp.d, id, 'Application update — ' + (oldApp.d.projectName || ''), 'Your application to ' + (oldApp.d.projectName || 'the campaign') + ' was not accepted this time.');
+          }
+          load('events');
+        });
+      }
     } else {
       run(b, c, id, ref.update({ status: val, reviewedAt: nowIso() }), 'update this item');
     }
@@ -1599,6 +1642,7 @@ document.addEventListener('click', function (e) {
   } else if (act === 'wdPaid') {
     var w = find('withdrawals', id);
     if (!w) return;
+    if (w.d.status === 'paid') return; /* already paid — the ledger entry exists, do nothing */
     var cw = confirmed(b, 'Mark ' + rs(w.d.amount) + ' as paid?', 'To ' + (w.d.upiId || '?') + '. Only do this after you have sent the money by UPI.', 'Mark paid', { danger: false, input: 'UPI transaction ID (optional)' });
     if (!cw) return;
     var txn = (cw.value || '').trim();
@@ -1606,7 +1650,7 @@ document.addEventListener('click', function (e) {
     var upd = { status: 'paid', paidAt: nowIso() };
     if (txn) upd.upiTxn = txn;
     batch.update(ref, upd);
-    batch.set(db.collection('ledger').doc(), {
+    batch.set(db.collection('ledger').doc('wd_' + id), { /* deterministic id: a repeat commit overwrites the same entry instead of adding a second one */
       kind: 'disbursement',
       from: 'ReelMela pool',
       to: 'creator:' + (w.d.creatorName || ''),

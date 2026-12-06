@@ -378,16 +378,48 @@ function mcBumpApproved(projectName, delta){
   if(!ev) return;
   db.collection('events').doc(ev._id).update({approvedCount:firebase.firestore.FieldValue.increment(delta)}).catch(function(){});
 }
+/* Quota-checked accept: status flip + approvedCount bump in one transaction.
+   Aborts with "Quota full — N/N accepted" when the event is already full. */
+function mcAcceptWithQuota(id, app){
+  var db=mcDb(); if(!db) return Promise.reject({code:'unavailable'});
+  var appRef=db.collection('applications').doc(id);
+  var upd={status:'ACCEPTED', reviewedAt:mcNow(), deliverable:'not_started'};
+  var resolveEv=function(){
+    var ev=(MC.events||[]).filter(function(x){ return (x.name||'')===(app.projectName||''); })[0];
+    if(ev) return Promise.resolve(db.collection('events').doc(ev._id));
+    if(!app.projectName) return Promise.resolve(null);
+    return db.collection('events').where('name','==',app.projectName).limit(1).get().then(function(snap){
+      return snap.empty?null:db.collection('events').doc(snap.docs[0].id);
+    }).catch(function(){ return null; });
+  };
+  return resolveEv().then(function(evRef){
+    if(!evRef) return appRef.update(upd); /* no event doc — keep the old behaviour */
+    return db.runTransaction(function(tx){
+      return tx.get(evRef).then(function(evSnap){
+        var evd=evSnap.exists?(evSnap.data()||{}):{};
+        var q=parseInt(evd.quota,10); q=q>0?q:20;
+        var a=parseInt(evd.approvedCount,10)||0;
+        if(a>=q) throw new Error('Quota full — '+a+'/'+q+' accepted');
+        tx.update(appRef, upd);
+        tx.update(evRef, {approvedCount:a+1});
+        return true;
+      });
+    });
+  });
+}
 function mcDo(act, id, btn){
   var db=mcDb(); if(!db) return;
   var app=mcFindApp(id); if(!app) return;
   var ref=db.collection('applications').doc(id);
   var done=function(msg){ mcShowMsg(id,msg,true); mcLoad(); };
-  var fail=function(er){ mcShowMsg(id,'Could not save'+(er&&er.code?' ('+er.code+')':'')+'. The owner rules may not be published yet.',false); if(btn){ btn.disabled=false; btn.textContent=btn.getAttribute('data-label')||btn.textContent; } };
+  var fail=function(er){ if(er&&er.message&&er.message.indexOf('Quota full')===0){ mcShowMsg(id,er.message,false); } else { mcShowMsg(id,'Could not save'+(er&&er.code?' ('+er.code+')':'')+'. The owner rules may not be published yet.',false); } if(btn){ btn.disabled=false; btn.textContent=btn.getAttribute('data-label')||btn.textContent; } };
   if(btn){ btn.setAttribute('data-label',btn.textContent); btn.disabled=true; btn.textContent='Saving…'; }
   if(act==='accept'){
-    ref.update({status:'ACCEPTED', reviewedAt:mcNow(), deliverable:'not_started'}).then(function(){
-      mcBumpApproved(app.projectName, 1);
+    /* Quota-checked accept: the status flip and the approvedCount bump happen
+       in one transaction, so two owners accepting at once cannot push the
+       event past its quota. The notification goes out only after the
+       transaction commits, so a transaction retry cannot notify twice. */
+    mcAcceptWithQuota(id, app).then(function(){
       mcNotify(app.creatorId, id, 'Application accepted — '+app.projectName, 'Your application to '+(app.projectName||'the campaign')+' was accepted. Open My collaborations to see the brief and submit your draft.');
       done('Accepted — the creator has been notified.');
     }).catch(fail);
