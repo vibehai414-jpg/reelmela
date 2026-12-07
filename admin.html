@@ -824,6 +824,8 @@ function evEditForm(item) {
     + '<div class="row"><div><label>Prize pool (&#8377;)</label><input class="inp evf-pool" type="number" min="0" value="' + esc(d.pool == null ? 0 : d.pool) + '"></div>'
     + '<div><label>Status</label><select class="inp evf-status">' + opt(EV_STATUSES, st) + '</select></div></div>'
     + '<div class="row"><div><label>Expected creators (quota)</label><select class="inp evf-quota">' + opt(['10–20', '20–30', '30–50', '50–90', '90–100'], d.quotaRange || '10–20') + '</select></div></div>'
+    + '<div class="row"><div><label>Script for creators</label><textarea class="inp evf-script" rows="3">' + esc(d.script || '') + '</textarea></div>'
+    + '<div><label>Comments / notes for creators</label><textarea class="inp evf-notes" rows="3">' + esc(d.notes || '') + '</textarea></div></div>'
     + '<div class="acts"><button type="button" class="btn btn-xs btn-accent" data-act="evEditSave" data-col="events" data-id="' + esc(item.id) + '">Save changes</button>'
     + '<button type="button" class="btn btn-xs btn-line" data-act="evEditCancel" data-col="events" data-id="' + esc(item.id) + '">Cancel</button></div>'
     + '</div>';
@@ -1503,6 +1505,8 @@ document.addEventListener('click', function (e) {
       quotaRange: g('evf-quota') || '10–20',
       quota: { '10–20': 20, '20–30': 30, '30–50': 50, '50–90': 90, '90–100': 100 }[g('evf-quota')] || 20,
       status: g('evf-status'),
+      script: g('evf-script').trim(),
+      notes: g('evf-notes').trim(),
       reviewedAt: nowIso()
     };
     if (!upd.name || !upd.date || !upd.venue) { showItemMsg(id, 'Fill in the event name, date and venue.', false); return; }
