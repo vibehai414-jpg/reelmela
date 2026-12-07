@@ -3,10 +3,10 @@
    Auth-sensitive pages (auth, signup, welcome, admin, admin-login, /site/*) are never
    served from or written to the cache — always the network (Auth v2, Dec 2026).
    CSS/JS/images: stale-while-revalidate. Bump CACHE when the shell changes. */
-var CACHE = 'reelmela-shell-v29';
+var CACHE = 'reelmela-shell-v30';
 var SHELL = [
   '/', '/index.html', '/404.html', '/manifest.json',
-  '/assets/css/site.css', '/assets/js/site.js', '/assets/js/wheel-loader.js',
+  '/assets/css/site.css', '/assets/js/site.js', '/assets/js/wheel-loader.js', '/assets/js/coaster-loader.js',
   '/icon.svg', '/icon-192.png', '/apple-touch-icon.png'
 ];
 
