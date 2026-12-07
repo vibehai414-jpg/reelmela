@@ -1,6 +1,6 @@
 # ReelMela
 
-> ReelMela is where you earn money by attending events. Attendees at a college fest or local event in Indore or Bhopal upload 15–30 second clips to that event; ReelMela turns them into one collab reel and one free aftermovie. Creators earn from verified views on the one video they post on their own account — a ₹10,000 prize pool per event, split by verified views, capped at ₹3,000 per creator, with a ₹100 minimum payout. PRO is ₹99 per event or ₹199 per month; Organizer Growth is ₹4,999 per event; Sponsor is ₹3,000–₹10,000.
+> ReelMela is where you earn money by attending events. Attendees at a college fest or local event in Indore or Bhopal upload 15–30 second clips to that event; ReelMela turns them into one collab reel and one free aftermovie. Creators earn from verified views on the one video they post on their own account — a ₹10,000 prize pool per event, split by verified views, capped at ₹3,000 per creator, with a ₹100 minimum payout. PRO is ₹99 per event or ₹199 per month; Organizer Growth is ₹4,999 per event; Sponsor is ₹3,000–₹10,000. Shops and organisers can hire creators in Indore and Bhopal in one go — hire local influencers with one budget from ₹5,000, paid by verified views, using the hire form on the hire-creators page.
 
 ## Pages
 
@@ -21,7 +21,7 @@
 - [My campaigns](https://reelmela.overc.in/my-campaigns.html): A business's own hire requests and event applications — accept or reject applicants, run the collaboration workspace, track deliverables.
 - [Event Coverage for Organisers](https://reelmela.overc.in/organisers.html): One collab reel + one free aftermovie for your event, QR clip collection at the gate. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
 - [Promote Your Shop](https://reelmela.overc.in/shops.html): Flood your shop with local creators for one day — one budget, paid by verified views. Example: ₹5,000 for about 20 rising creators.
-- [Hire Local Influencers](https://reelmela.overc.in/hire-creators.html): Hire star creators or rising local creators in one go — one budget, no per-creator deals, paid by verified views.
+- [Hire Local Influencers](https://reelmela.overc.in/hire-creators.html): Hire creators in Indore and Bhopal — hire local influencers in one go with the hire form on this page. One budget from ₹5,000 for about 20 rising creators or about 3–5 star creators, no per-creator deals, paid by verified views (cap 30%, ₹100 minimum).
 - [Sponsor Events](https://reelmela.overc.in/sponsors.html): Your brand inside the reel everyone watches — sponsor placements ₹3,000–₹10,000 per event.
 - [Indore](https://reelmela.overc.in/indore.html): 7 live events in Indore — Indore Garba Night (Fri 11 Dec, Dussehra Maidan, ₹15,000 pool), IPS Annual College Fest (Sat 12 Dec, ₹10,000), Indore Food Fest (Sun 20 Dec, ₹10,000), plus shop promotions and a wedding.
 - [Bhopal](https://reelmela.overc.in/bhopal.html): Bhopal Music Fest is live — Sat 19 Dec, Bharat Bhavan, ₹25,000 prize pool.
