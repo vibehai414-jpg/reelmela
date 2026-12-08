@@ -316,7 +316,7 @@ function renderFollowerSync(v){
   var cooledDown=!last||(Date.now()-last>=24*60*60*1000);
   if(profSyncState.requested){
     btn.disabled=true; btn.textContent='Sync requested…';
-    fsShowMsg('Sync requested — your count updates within about 15 minutes.',true);
+    fsShowMsg('Sync requested — your count updates within 3 days.',true);
   } else if(!cooledDown){
     btn.disabled=true; btn.textContent='Synced — come back tomorrow';
   } else {
@@ -337,7 +337,7 @@ function requestFollowerSync(){
   },{merge:true}).then(function(){
     profSyncState.requested=true;
     if(btn){ btn.disabled=true; btn.textContent='Sync requested…'; }
-    fsShowMsg('Sync requested — your count updates within about 15 minutes.',true);
+    fsShowMsg('Sync requested — your count updates within 3 days.',true);
   }).catch(function(err){
     if(btn){ btn.disabled=false; btn.textContent='Sync my followers'; }
     fsShowMsg('Could not request the sync'+(err&&err.code?' ('+err.code+')':'')+'. Please try again.',false);
