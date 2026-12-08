@@ -58,6 +58,7 @@
 <main id="main">
 <section aria-label="Event details"><div class="wrap">
   <p id="evLoading" style="color:var(--muted);font-weight:700">Loading event…</p>
+  <noscript><p style="color:var(--muted);font-weight:700">This event's details load with JavaScript — see the <a href="events.html" style="color:var(--gold)">events list</a>.</p></noscript>
   <div id="evNotFound" hidden>
     <div class="sec-head"><div class="kicker">Event details</div><h2>That event isn't here.</h2><p>It may have been removed, or the link is old.</p></div>
     <a href="events.html" class="btn btn-accent">See live events →</a>
@@ -141,6 +142,17 @@ function render(){
   document.getElementById('evLoading').hidden=true;
   document.getElementById('evMain').hidden=false;
   document.title=ev.name+' | ReelMela';
+  /* Keep share/search tags in step with the loaded event. The description
+     uses venue, date and blurb only — no pool figure, so a seeded
+     prize-pool number is never written into a share tag. Fallbacks stay
+     generic when a field is missing. */
+  var evDesc=[ev.venue,ev.date].filter(Boolean).join(' · ')+(ev.blurb?' — '+ev.blurb:'');
+  var setMeta=function(sel,attr,val){ var m=document.querySelector(sel); if(m&&val) m.setAttribute(attr,val); };
+  setMeta('meta[name="description"]','content',evDesc||'Event details | ReelMela');
+  setMeta('meta[property="og:title"]','content',ev.name+' | ReelMela');
+  setMeta('meta[property="og:description"]','content',evDesc||'Event details | ReelMela');
+  setMeta('meta[name="twitter:title"]','content',ev.name+' | ReelMela');
+  setMeta('meta[name="twitter:description"]','content',evDesc||'Event details | ReelMela');
   document.getElementById('evKicker').textContent='Event detail · '+String(ev.status||'UPCOMING');
   document.getElementById('evName').textContent=ev.name;
   document.getElementById('evIntro').textContent=[ev.venue,ev.date].filter(Boolean).join(' · ')+(ev.blurb?' — '+ev.blurb:'');
