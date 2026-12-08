@@ -349,21 +349,21 @@ body.drawer-open{overflow:hidden}
 .foot-bottom a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .foot-price{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.02em}
 /* Bottom app bar (phones/tablets) */
-.appbar{position:sticky;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:2px;background:rgba(21,10,38,.98);border-top:1px solid rgba(255,182,46,.45);padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+.appbar{position:sticky;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:2px;background:rgba(21,10,38,.98);border-top:1px solid rgba(255,182,46,.45);padding:4px 6px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.4)}
 .appbar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#B7A3DE;font-size:11px;font-weight:800;min-height:56px;padding:4px 2px;border-radius:12px;text-decoration:none;white-space:nowrap}
 .appbar a .ic{font-size:21px;line-height:1;height:24px;display:flex;align-items:center}
 .appbar a.active{color:var(--gold)}
 .appbar a.active .lbl{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .appbar a.upload-tab .ic{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:linear-gradient(180deg,#FF8A3D,#F43F4E);color:#fff;justify-content:center;font-size:26px;box-shadow:0 6px 18px rgba(255,77,94,.5);border:3px solid #150A26}
-/* Six tabs, no single middle slot: the raised Upload button is taken out of
-   flow and centred, and the other five tabs sit in a 6-column grid with the
-   4th column left empty for it. */
+/* Five tabs: Upload sits in its own middle slot (column 3) so the raised
+   button never overlaps a label, and the labelless Announcements icon is out
+   of the bar (still in the drawer). */
 .appbar a[data-tab="index.html"]{grid-column:1}
 .appbar a[data-tab="events.html"]{grid-column:2}
-.appbar a[data-tab="feed.html"]{grid-column:3}
-.appbar a[data-tab="announcements.html"]{grid-column:5}
-.appbar a[data-tab="creators.html"],.appbar a[data-tab="organisers.html"]{grid-column:6}
-.appbar a.upload-tab{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;min-width:0;flex:none;padding:0;min-height:0}
+.appbar a[data-tab="feed.html"]{grid-column:4}
+.appbar a[data-tab="creators.html"],.appbar a[data-tab="organisers.html"]{grid-column:5}
+.appbar a[data-tab="announcements.html"]{display:none}
+.appbar a.upload-tab{grid-column:3;position:static;transform:none;z-index:2}
 @media(min-width:900px){.appbar{display:none}}
 /* Notes */
 .demo-note{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#FFD97A;background:rgba(255,182,46,.1);border:1px dashed rgba(255,182,46,.5);border-radius:999px;padding:4px 10px}
