@@ -120,6 +120,14 @@
     </form>
     <div id="profError" role="alert" style="display:none;margin-top:18px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
     <div id="profOk" style="display:none;margin-top:18px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
+    <div class="plain-card" id="followerSyncCard" style="margin-top:16px">
+      <h3 style="margin-top:0">Instagram followers</h3>
+      <p style="color:var(--muted);font-size:14px;margin:6px 0 0">Sync your current Instagram follower count. It also places you in the right group — 10,000 followers or more is Star, below that is Rising.</p>
+      <p style="margin:12px 0 0;font-size:15px">Followers: <b id="fsCount" style="color:#fff">Not synced yet</b> <span id="fsGroup" style="color:var(--muted)"></span></p>
+      <p style="color:var(--dim);font-size:13px;margin:6px 0 0" id="fsSynced">You can sync once a day.</p>
+      <p style="margin-top:12px"><button type="button" id="fsBtn" class="btn btn-accent" style="min-height:44px" onclick="requestFollowerSync()">Sync my followers</button></p>
+      <p id="fsMsg" style="display:none;margin-top:10px;font-weight:700;font-size:14px"></p>
+    </div>
     <div style="margin-top:16px"><div class="rm-fold"><button type="button" class="rm-fold-btn" aria-expanded="false">Where your data is stored</button><div class="rm-fold-body"><p style="color:var(--dim);font-size:13px;margin-top:0">Your profile is saved in Firestore (collection “profiles”). Your photo goes to Cloudinary (folder reelmela-profiles) — free, no card.</p></div></div></div>
   </div>
   <div class="plain-card" style="margin-top:16px;border-color:rgba(255,77,94,.5)">
@@ -246,6 +254,7 @@ function loadProfile(){
       if(v.meetOptIn) document.getElementById('pfMeet').checked=true;
       document.getElementById('pfDpdp').checked=v.dpdp===true;
       if(v.photoUrl){ profPhotoUrl=v.photoUrl; var im=document.getElementById('pfPreview'); im.src=v.photoUrl; im.style.display='block'; }
+      renderFollowerSync(v);
       form.style.display='block'; gate.textContent='Signed in as '+(u.displayName||u.email||u.phoneNumber||'creator')+'. Your profile is ready to edit.';
       /* Completed campaigns (repeat-hire / CRM) — accepted applications
          whose deliverable reached Approved, Published or Verified. */
@@ -277,6 +286,63 @@ document.getElementById('pfPhoto').addEventListener('change',function(){
     profPhotoUpload=null; input.disabled=false; saveBtn.disabled=false; saveBtn.textContent='Save my profile';
   });
 });
+/* Follower sync: the site cannot call Instagram from the browser, so this
+   only records a sync request on the creator's own profile doc. A background
+   job reads the request, fetches the current follower count from Instagram
+   and writes it back with the group (10,000+ = star, below = rising).
+   One sync a day. */
+var profSyncState={lastSyncedAt:null,requested:false};
+function fsShowMsg(text,ok){
+  var m=document.getElementById('fsMsg'); if(!m) return;
+  m.style.display='block'; m.style.color=ok?'#86EFAC':'#FFB3B8'; m.textContent=text;
+}
+function renderFollowerSync(v){
+  v=v||{};
+  var btn=document.getElementById('fsBtn'), count=document.getElementById('fsCount'),
+      grp=document.getElementById('fsGroup'), syn=document.getElementById('fsSynced');
+  if(!btn||!count||!grp||!syn) return;
+  profSyncState.lastSyncedAt=v.followerCountSyncedAt||null;
+  profSyncState.requested=v.followerSyncRequested===true;
+  if(typeof v.followerCount==='number'){
+    count.textContent=v.followerCount.toLocaleString('en-IN');
+    grp.textContent=v.followerGroup==='star'?' · Star creator':(v.followerGroup==='rising'?' · Rising creator':'');
+  }
+  if(v.followerCountSyncedAt){
+    var d=new Date(v.followerCountSyncedAt);
+    syn.textContent='Last synced: '+d.toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  }
+  if(v.followerSyncError){ fsShowMsg(v.followerSyncError,false); }
+  var last=profSyncState.lastSyncedAt?new Date(profSyncState.lastSyncedAt).getTime():0;
+  var cooledDown=!last||(Date.now()-last>=24*60*60*1000);
+  if(profSyncState.requested){
+    btn.disabled=true; btn.textContent='Sync requested…';
+    fsShowMsg('Sync requested — your count updates within about 15 minutes.',true);
+  } else if(!cooledDown){
+    btn.disabled=true; btn.textContent='Synced — come back tomorrow';
+  } else {
+    btn.disabled=false; btn.textContent='Sync my followers';
+  }
+}
+function requestFollowerSync(){
+  var m=document.getElementById('fsMsg'); if(m) m.style.display='none';
+  if(!profUser){ fsShowMsg('Please sign in first (auth.html), then sync.',false); return; }
+  var insta=(document.getElementById('pfInsta')?document.getElementById('pfInsta').value:'').trim().replace(/^@/,'');
+  if(!insta){ fsShowMsg('Add your Instagram ID above and save your profile first.',false); return; }
+  var last=profSyncState.lastSyncedAt?new Date(profSyncState.lastSyncedAt).getTime():0;
+  if(last&&(Date.now()-last<24*60*60*1000)){ fsShowMsg('You already synced today — you can sync again tomorrow.',false); return; }
+  var db=getDb(); if(!db){ fsShowMsg('Could not reach the service. Please check your connection.',false); return; }
+  var btn=document.getElementById('fsBtn'); if(btn){ btn.disabled=true; btn.textContent='Requesting sync…'; }
+  db.collection('profiles').doc(profUser.uid).set({
+    instagramId:insta, followerSyncRequested:true, followerSyncRequestedAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+  },{merge:true}).then(function(){
+    profSyncState.requested=true;
+    if(btn){ btn.disabled=true; btn.textContent='Sync requested…'; }
+    fsShowMsg('Sync requested — your count updates within about 15 minutes.',true);
+  }).catch(function(err){
+    if(btn){ btn.disabled=false; btn.textContent='Sync my followers'; }
+    fsShowMsg('Could not request the sync'+(err&&err.code?' ('+err.code+')':'')+'. Please try again.',false);
+  });
+}
 function saveProfile(e){
   e.preventDefault();
   document.getElementById('profError').style.display='none'; document.getElementById('profOk').style.display='none';
