@@ -68,7 +68,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209a">
 <style>
 /* Creator-type pills — same look as the toggle-row buttons, multi-select */
 #evTypes button{border:1px solid var(--line);background:#150A26;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;min-height:38px;font-family:"Baloo 2";font-size:13.5px;transition:.15s}
@@ -109,7 +109,7 @@
 
 <section id="all-events" aria-label="Approved public events and event creation"><div class="wrap">
   <div class="sec-head"><div class="kicker">Approved public events</div><h2>See what’s open.</h2><div class="rm-fold"><button type="button" class="rm-fold-btn" aria-expanded="false">About this list</button><div class="rm-fold-body"><p>Events added by organizers show up here. Public events anyone can join; private events by QR / invite only.</p></div></div></div>
-  <div id="evList" class="events" aria-live="polite" aria-busy="true"><p role="status" style="color:var(--muted);font-weight:700">Loading approved public events…</p></div>
+  <div id="evList" class="events" aria-live="polite" aria-busy="true"><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div></div>
   <noscript>
     <div class="plain-card" style="margin-top:16px">
       <h3>Events need JavaScript to load here.</h3>
@@ -269,7 +269,7 @@ function eventListState(kind){
   var list=document.getElementById('evList'); if(!list)return;
   list.setAttribute('aria-busy',kind==='loading'?'true':'false');
   if(kind==='loading'){
-    list.innerHTML='<p role="status" style="color:var(--muted);font-weight:700">Loading approved public events…</p>';
+    list.innerHTML='<div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div>';
   }else if(kind==='empty'){
     list.innerHTML='<div class="plain-card" style="grid-column:1/-1"><h3>No approved public events are open right now.</h3><p>Check back later, join the creator list for future opportunities, or create an event as an organizer. Private events remain invite-only.</p><div class="cta-row"><a href="creators.html#signup" class="btn btn-accent">Join the creator list →</a><a href="#all-events" class="btn btn-line">Create an event</a></div></div>';
   }else{
@@ -288,7 +288,9 @@ function loadEvents(){
     });
     if(!items.length){eventListState('empty');return;}
     list.setAttribute('aria-busy','false');
-    list.innerHTML=items.map(evCard).join(''); refreshRatings();
+    list.innerHTML=items.map(evCard).join('');
+    Array.prototype.forEach.call(list.children,function(el,i){ el.classList.add('rm-stagger-in'); el.style.animationDelay=Math.min(i,8)*70+'ms'; });
+    refreshRatings();
   }).catch(function(){eventListState('error');});
 }
 /* EVENT FORM — one shared form (assets/event-form.js). The same form is
@@ -508,7 +510,7 @@ refreshRatings();
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
 <script src="/assets/js/wheel-loader.js?v=20261205d" defer></script>
-<script src="/assets/js/site.js?v=20261205d" defer></script>
+<script src="/assets/js/site.js?v=20261209a" defer></script>
 
 <script src="/assets/chatbot.js?v=20261205a"></script>
 </body>

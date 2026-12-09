@@ -98,7 +98,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209a">
 <style>
 /* CREATOR SIGNUP — content-type checkboxes */
 .check-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -370,7 +370,9 @@ function loadOpenNow() {
     var count=document.getElementById('liveEventsNum');
     count.textContent=(list.length>100?'100+':list.length.toLocaleString('en-IN'))+' open event'+(list.length===1?'':'s');
     if(!list.length){openNowState('empty');return;}
-    document.getElementById('openNowList').innerHTML=list.slice(0,100).map(openNowCard).join('');
+    var openBox=document.getElementById('openNowList');
+    openBox.innerHTML=list.slice(0,100).map(openNowCard).join('');
+    Array.prototype.forEach.call(openBox.children,function(el,i){ el.classList.add('rm-stagger-in'); el.style.animationDelay=Math.min(i,8)*70+'ms'; });
   }).catch(function(){openNowState('error');});
 }
 loadOpenNow();
@@ -386,7 +388,7 @@ loadOpenNow();
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
 <script src="/assets/js/wheel-loader.js?v=20261205d" defer></script>
-<script src="/assets/js/site.js?v=20261205d" defer></script>
+<script src="/assets/js/site.js?v=20261209a" defer></script>
 
 <script src="/assets/chatbot.js?v=20261205a"></script>
 </body>

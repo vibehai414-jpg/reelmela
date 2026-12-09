@@ -96,9 +96,12 @@
   (function () {
     var tab = document.querySelector('.appbar a[data-tab="creators.html"], .appbar a[data-tab="organisers.html"]');
     if (!tab) return;
+    /* Press-and-hold ring: a gold bar fills under the tab over the 600ms
+       hold so users see the switch coming (anticipation). */
+    if (!tab.querySelector('.rm-hold-bar')) { var bar = document.createElement('span'); bar.className = 'rm-hold-bar'; bar.setAttribute('aria-hidden', 'true'); tab.appendChild(bar); }
     var timer = null, pressed = false;
-    function start() { pressed = false; timer = setTimeout(function () { pressed = true; rmSetMode(rmMode() === 'organiser' ? 'creator' : 'organiser', { via: 'longpress' }); }, 600); }
-    function cancel() { if (timer) { clearTimeout(timer); timer = null; } }
+    function start() { pressed = false; tab.classList.add('rm-holding'); timer = setTimeout(function () { pressed = true; tab.classList.remove('rm-holding'); rmSetMode(rmMode() === 'organiser' ? 'creator' : 'organiser', { via: 'longpress' }); }, 600); }
+    function cancel() { if (timer) { clearTimeout(timer); timer = null; } tab.classList.remove('rm-holding'); }
     tab.addEventListener('pointerdown', start);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { tab.addEventListener(ev, cancel); });
     tab.addEventListener('contextmenu', function (e) { if (pressed) e.preventDefault(); });

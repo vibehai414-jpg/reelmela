@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261205b">
 <link rel="icon" href="/icon.svg?v=20261205b" type="image/svg+xml"><link rel="icon" href="/icon-192.png?v=20261205b" sizes="192x192" type="image/png">
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209a">
 <style>
 .ev-req{display:grid;gap:10px;margin-top:14px}
 .ev-req .req{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#180C2E}
@@ -57,7 +57,7 @@
 
 <main id="main">
 <section aria-label="Event details"><div class="wrap">
-  <p id="evLoading" style="color:var(--muted);font-weight:700">Loading event…</p>
+  <div id="evLoading" role="status"><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div></div>
   <noscript><p style="color:var(--muted);font-weight:700">This event's details load with JavaScript — see the <a href="events.html" style="color:var(--gold)">events list</a>.</p></noscript>
   <div id="evNotFound" hidden>
     <div class="sec-head"><div class="kicker">Event details</div><h2>That event isn't here.</h2><p>It may have been removed, or the link is old.</p></div>
@@ -277,11 +277,12 @@ document.getElementById('applyForm').addEventListener('submit',function(e){
     document.getElementById('applyForm').style.display='none';
     /* The waiting list only ever says the quota % approved. */
     var q=parseInt(ev.quota,10);
+    var next=' Next: film 15–30 seconds at the event, post it on your own account, then submit the post link in My Work so your views can be verified.';
     if(ev._id && q>0){
       var pct=Math.min(100,Math.round(100*(parseInt(ev.approvedCount,10)||0)/q));
-      ok.textContent='You are on the waiting list ✓ — '+pct+'% of the creator quota is approved so far. The organiser will confirm @'+ig+' on Instagram.';
+      ok.textContent='You are on the waiting list ✓ — '+pct+'% of the creator quota is approved so far. The organiser will confirm @'+ig+' on Instagram.'+next;
     } else {
-      ok.textContent='Applied ✓ — @'+ig+' is in for '+ev.name+'. The organiser will confirm you on Instagram.';
+      ok.textContent='Applied ✓ — @'+ig+' is in for '+ev.name+'. The organiser will confirm you on Instagram.'+next;
     }
     ok.style.display='block';
   }).catch(function(er){
@@ -302,7 +303,7 @@ load();
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
 <script src="/assets/js/wheel-loader.js?v=20261205d" defer></script>
-<script src="/assets/js/site.js?v=20261205d" defer></script>
+<script src="/assets/js/site.js?v=20261209a" defer></script>
 <script src="/assets/chatbot.js?v=20261205b"></script>
 </body>
 </html>

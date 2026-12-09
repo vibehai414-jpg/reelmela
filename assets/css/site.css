@@ -685,3 +685,19 @@ html:not(.rm-in) .rm-member{display:none!important}
 .nav-me-hi small{overflow-wrap:anywhere}
 .hero-signin{margin:12px 0 0;color:var(--muted);font-weight:700;font-size:14.5px}.hero-signin a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .rm-mode-toast{border-radius:16px;width:max-content}
+
+/* UX MOTION — top-5 checklist (9 Dec 2026). Shared stagger, skeleton and
+   long-press hold ring. All respect prefers-reduced-motion. */
+@keyframes rmStaggerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.rm-stagger-in{animation:rmStaggerIn .45s cubic-bezier(.2,.7,.2,1) both}
+.opportunity-skeleton{height:190px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(100deg,#1D0F36 20%,#2A1749 38%,#1D0F36 56%);background-size:200% 100%;animation:opportunityShimmer 1.4s linear infinite}
+@keyframes opportunityShimmer{to{background-position:-200% 0}}
+.appbar a[data-tab="creators.html"],.appbar a[data-tab="organisers.html"]{position:relative;overflow:hidden}
+.rm-hold-bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold,#FFB62E);border-radius:3px;pointer-events:none}
+.appbar a.rm-holding .rm-hold-bar{animation:rmHoldFill .6s linear forwards}
+@keyframes rmHoldFill{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){
+.rm-stagger-in{animation:none}
+.opportunity-skeleton{animation:none;background:#241243}
+.rm-hold-bar{display:none}
+}

@@ -68,7 +68,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209a">
 <style>
 /* Reels-style vertical scroll on phones: one clip at a time, snap-scroll inside the feed. */
 @media(max-width:899px){.clip-cards{display:block;max-height:78dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:thin}
@@ -215,6 +215,7 @@ function feedRender(filter){
       +'<form class="commentForm" data-id="'+c.id+'" style="display:flex;gap:8px;margin-top:8px"><input type="text" placeholder="Your name" class="cName" style="flex:1" required><input type="text" placeholder="Add a comment…" class="cText" style="flex:2" required><button class="btn btn-line" type="submit">Post</button></form>'
       +'</div></article>';
   }).join('');
+  Array.prototype.forEach.call(list.children,function(el,i){ el.classList.add('rm-stagger-in'); el.style.animationDelay=Math.min(i,8)*70+'ms'; });
   list.querySelectorAll('.muteBtn').forEach(function(b){
     b.addEventListener('click',function(){
       var v=b.closest('.clip-card').querySelector('video');
@@ -293,7 +294,7 @@ document.querySelectorAll('.chip').forEach(function(ch){
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
 <script src="/assets/js/wheel-loader.js?v=20261205d" defer></script>
-<script src="/assets/js/site.js?v=20261205d" defer></script>
+<script src="/assets/js/site.js?v=20261209a" defer></script>
 
 </body>
 </html>

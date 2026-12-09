@@ -111,7 +111,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261209a">
 <style>
 /* HOME HERO — decorative wheel (static position, CSS spin only; no scroll hijacking) */
 .wheel{position:absolute;top:48px;right:max(28px, calc((100% - 1200px)/2 + 28px));height:285px;width:auto;opacity:1;z-index:3;pointer-events:none}
@@ -561,11 +561,25 @@ function fmtBig(n) {
 }
 function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
 (function loadHomeStats() {
-  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  var rmReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Roll the digits up to the value instead of swapping it in (rolling
+     numbers). Reduced motion: set the final value straight away. */
+  var roll = function (id, target, fmt) {
+    var el = document.getElementById(id); if (!el) return;
+    if (rmReduced) { el.textContent = fmt(target); return; }
+    var t0 = null, dur = 600;
+    var step = function (ts) {
+      if (!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
   var FALLBACK = { liveEvents: 3, creators: 42, clips: 128, totalViews: 1200000 };
   var showFallback = function () {
-    set('stLiveEvents', FALLBACK.liveEvents); set('stCreators', fmtInt(FALLBACK.creators));
-    set('stClips', fmtInt(FALLBACK.clips)); set('stViews', fmtBig(FALLBACK.totalViews));
+    roll('stLiveEvents', FALLBACK.liveEvents, String); roll('stCreators', FALLBACK.creators, fmtInt);
+    roll('stClips', FALLBACK.clips, fmtInt); roll('stViews', FALLBACK.totalViews, fmtBig);
   };
   if (typeof firebase === 'undefined') { showFallback(); return; }
   try {
@@ -582,10 +596,10 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
           var clips = csnap.size, creators = {};
           csnap.forEach(function (x) { var u = (x.data() || {}).uid; if (u) creators[u] = 1; });
           var nCreators = Object.keys(creators).length;
-          set('stLiveEvents', useDisplay.liveEvents || live || FALLBACK.liveEvents);
-          set('stCreators', fmtInt(useDisplay.creators || nCreators || FALLBACK.creators));
-          set('stClips', fmtInt(useDisplay.clips || clips || FALLBACK.clips));
-          set('stViews', fmtBig(useDisplay.totalViews || FALLBACK.totalViews));
+          roll('stLiveEvents', useDisplay.liveEvents || live || FALLBACK.liveEvents, String);
+          roll('stCreators', useDisplay.creators || nCreators || FALLBACK.creators, fmtInt);
+          roll('stClips', useDisplay.clips || clips || FALLBACK.clips, fmtInt);
+          roll('stViews', useDisplay.totalViews || FALLBACK.totalViews, fmtBig);
         });
       });
     }).catch(function () { showFallback(); });
@@ -601,7 +615,7 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
     <a href="announcements.html" data-tab="announcements.html" aria-label="Announcements"><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 10.5v3h3.5L12 18V6L5.5 10.5H2Z" fill="currentColor"/><path d="M12 6l8-2.5v17L12 18V6Z" fill="currentColor" opacity=".6"/><path d="M21.5 9.5c1.2 1.4 1.2 3.6 0 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></a>
   <a href="creators.html" data-tab="creators.html"><span class="ic" aria-hidden="true">✳</span><span class="lbl">Creator</span></a>
 </nav>
-<script src="/assets/js/site.js?v=20261205d" defer></script>
+<script src="/assets/js/site.js?v=20261209a" defer></script>
 
 </body>
 </html>
