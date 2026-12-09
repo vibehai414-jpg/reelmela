@@ -367,7 +367,7 @@ function previewLink(){
 document.getElementById('prodLink').addEventListener('input', previewLink);
 document.getElementById('prodLink').addEventListener('change', previewLink);
 /* PHASE 2 — save the campaign to Firestore 'kuanCampaigns' (30 Nov 2026).
-   Fire-and-forget: if Firestore is unreachable, the WhatsApp message below still goes out. */
+   Fire-and-forget: save errors are ignored. */
 var KUAN_FIREBASE_CONFIG={
   apiKey:"AIzaSyAD6aFTJWoOxHu7qV_IOOcEw4fK_YH0B0M",
   authDomain:"reelmela-82217.firebaseapp.com",
@@ -383,8 +383,8 @@ function saveKuanCampaign(d){
     var db=firebase.firestore();
     var doc={productLink:d.link, hook:d.hook, tier:d.tier, phone:d.phone, createdAt:new Date().toISOString(), source:'reel-ka-kuan.html'};
     if(d.pname) doc.productName=d.pname;
-    db.collection('kuanCampaigns').add(doc).catch(function(){ /* WhatsApp is the fallback */ });
-  }catch(err){ /* WhatsApp is the fallback */ }
+    db.collection('kuanCampaigns').add(doc).catch(function(){ /* ignore save errors */ });
+  }catch(err){ /* ignore save errors */ }
 }
 function handleKuanSubmit(e){
   e.preventDefault();
@@ -396,8 +396,6 @@ function handleKuanSubmit(e){
   saveKuanCampaign({link:link, pname:pname, hook:hook, tier:tier, phone:ph});
   var btn = document.getElementById('kuanSubmitBtn');
   if(btn){ var r=btn.getBoundingClientRect(); burstConfetti(r.left+r.width/2, r.top); }
-  var msg = "Hi ReelMela! I want to launch Reel Ka Kuan for my brand.\nProduct: " + (pname ? pname + ' — ' : '') + link + "\nHook: " + hook + "\nTier: " + tier + "\nPhone: " + ph;
-  window.open("https://wa.me/919926800000?text=" + encodeURIComponent(msg), "_blank");
 }
 </script>
 </body>
