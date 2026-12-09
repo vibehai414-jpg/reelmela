@@ -100,6 +100,7 @@
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <a href="upload.html" class="btn btn-accent">Upload your clip — 15–30 sec</a>
+      <a href="https://wa.me/919926800000" id="evWa" target="_blank" rel="noopener" class="btn btn-line">Chat on WhatsApp</a>
       <a href="events.html" class="btn btn-line">← All events</a>
     </div>
   </div>
@@ -155,6 +156,10 @@ function render(){
   setMeta('meta[name="twitter:description"]','content',evDesc||'Event details | ReelMela');
   document.getElementById('evKicker').textContent='Event detail · '+String(ev.status||'UPCOMING');
   document.getElementById('evName').textContent=ev.name;
+  /* WhatsApp button: pre-filled with this event's name so the chat starts
+     with the question already framed. Plain wa.me link — no API, no cost. */
+  var wa=document.getElementById('evWa');
+  if(wa) wa.href='https://wa.me/919926800000?text='+encodeURIComponent('Hi ReelMela! I have a question about the event: '+(ev.name||''));
   document.getElementById('evIntro').textContent=[ev.venue,ev.date].filter(Boolean).join(' · ')+(ev.blurb?' — '+ev.blurb:'');
   var meta=[
     ['<b>'+statusBadge(ev.status)+'</b>','Status'],

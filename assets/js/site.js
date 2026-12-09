@@ -146,7 +146,7 @@
   }
 
   /* Organiser / business leads: a tap on email or WhatsApp on the business pages */
-  if (/^(organisers|business|hire-creators|sponsors|pricing|shops|aftermovie)\.html$/.test(page)) {
+  if (/^(organisers|business|hire-creators|sponsors|pricing|shops|aftermovie|social-media-services|event)\.html$/.test(page)) {
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href^="mailto:"], a[href*="wa.me/"], a[href*="api.whatsapp.com"]');
       if (a && window.track) track('organiser_lead', { via: /^mailto:/.test(a.getAttribute('href')) ? 'email' : 'whatsapp', from: page.replace('.html', '') });

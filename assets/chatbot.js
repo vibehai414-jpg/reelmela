@@ -41,6 +41,11 @@ function reelmelaAnswer(q) {
     return 'PRO is \u20B999 per event or \u20B9199 per month. You get a badge, first-15-seconds placement in the reel, HD download, and a 1.5\u00D7 earning boost — still capped at \u20B93,000 per event.';
   }
 
+  /* Pricing */
+  if (s.indexOf('pricing') !== -1 || s.indexOf('price') !== -1 || s.indexOf('cost') !== -1) {
+    return 'Organiser Basic is free, Growth \u20B94,999 per event, Premium \u20B919,999 per event. PRO is \u20B999 per event or \u20B9199 per month. Hiring creators starts at about \u20B95,000 — about 20 rising creators or about 3\u20135 star creators, paid by verified views. See the Pricing page for the full list.';
+  }
+
   /* Payout / earnings */
   if (s.indexOf('earn') !== -1 || s.indexOf('payout') !== -1 || s.indexOf('pay') !== -1 || s.indexOf('money') !== -1 || s.indexOf('pool') !== -1 || s.indexOf('cap') !== -1 || s.indexOf('minimum') !== -1 || s.indexOf('views') !== -1 || s.indexOf('kitna') !== -1 || s.indexOf('paise') !== -1 || s.indexOf('kamaye') !== -1) {
     return 'Each event has a \u20B910,000 prize pool, split by verified views: your verified views \u00F7 total verified views \u00D7 \u20B910,000. One creator can earn at most \u20B93,000 (30%) per event. Payouts start at \u20B9100 — below \u20B9100 rolls over to your next event. The aftermovie pays \u20B90, and PRO members get a 1.5\u00D7 boost that is still capped at \u20B93,000.';
@@ -51,9 +56,10 @@ function reelmelaAnswer(q) {
     return 'Organiser Growth is \u20B94,999 per event and Premium is \u20B919,999 per event. Every event gets a QR at the gate, one collab reel and one free aftermovie, plus a \u20B910,000 prize pool for creators. Sponsor placements are \u20B93,000\u2013\u20B910,000 per event.';
   }
 
-  /* Events list */
+  /* Events list — no event names or pool figures here: the live list is on
+     the Events page, and seeded numbers must never be quoted as live. */
   if (s.indexOf('event') !== -1 || s.indexOf('fest') !== -1 || s.indexOf('garba') !== -1 || s.indexOf('bhopal') !== -1 || s.indexOf('indore') !== -1) {
-    return 'Live now: College Fest at Main Ground — 128 clips, 42 creators, \u20B910,000 pool. Coming up: Indore Garba Night (\u20B915,000 pool) and Bhopal Music Fest (\u20B925,000 pool). See the Events page for details.';
+    return 'The live and upcoming events are on the Events page — Indore and Bhopal. Open an event to see its date, venue, creator quota and prize pool, then apply with your Instagram handle.';
   }
 
   /* Wallet / withdrawal */
@@ -152,12 +158,13 @@ if (typeof document !== 'undefined') (function () {
     addMsg(reelmelaAnswer(text), 'bot');
   }
   var QUICK = [
+    'See live events',
+    'Hire creators',
+    'Become a creator',
+    'Pricing',
+    'Talk to a human',
     'How does ReelMela work?',
-    'How much can I earn?',
-    'What does PRO cost?',
-    'How do I create an event?',
-    'How do I join as a creator?',
-    'What events are live?'
+    'How much can I earn?'
   ];
   QUICK.forEach(function (q) {
     var b = document.createElement('button');

@@ -315,6 +315,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge="creators">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="applications" aria-selected="false"><span class="ic" aria-hidden="true">&#128203;</span><span>Applications</span> <i class="badge" data-badge="applications">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="nudges" aria-selected="false"><span class="ic" aria-hidden="true">&#128241;</span><span>Nudges</span> <i class="badge" data-badge="nudges">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge="reports">–</i></button>
       <h2>Money</h2>
       <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge="withdrawals">–</i></button>
@@ -343,6 +344,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       </div>
       <div class="ins-grid">
         <div class="ins-card"><h3>Funnel <small id="funRange">last 7 days</small></h3><div class="funnel" id="funnel"></div><p class="ins-foot">Visits → auth page → sign-up started → signed up → first upload. % = drop from the step above. First-party events (events_log), from 1 Dec 2026.</p></div>
+        <div class="ins-card"><h3>Creator funnel <small>all time</small></h3><div class="funnel" id="creatorFunnel"></div><p class="ins-foot" id="creatorFunnelNote">Applications → accepted → published → verified, from the Applications list. Seeded/demo records are counted separately — never as real traction.</p></div>
         <div class="ins-card"><h3>Sign-ups per day <small id="chartTotal"></small></h3><div id="chart"></div><p class="ins-foot">New profiles by day (IST), from the Users list.</p></div>
         <div class="ins-card"><h3>Top pages <small>visits</small></h3><ol class="toplist" id="topPages"></ol><p class="ins-foot" id="topNote"></p></div>
         <div class="ins-card"><h3>Top login errors <small>by code</small></h3><ol class="toplist" id="topErrors"></ol></div>
@@ -444,6 +446,17 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <h3 class="subh">All applications</h3>
       <div data-list="applications"></div>
       <div class="note">Accept means the creator is in for that project — message them on WhatsApp and agree the reel. Rejected applications stay in the list for the record.</div>
+    </div>
+
+    <!-- NUDGES — who is stuck, and the WhatsApp message to send them -->
+    <div class="panel" data-panel="nudges" hidden>
+      <div class="phead"><div><h2>Nudges <span class="hi">· याद दिलाएँ</span></h2><p class="muted sum" data-sum="nudges"></p></div><button class="btn btn-line btn-sm" data-refresh="nudges" type="button">Refresh</button></div>
+      <div class="err" data-err="nudges" hidden></div>
+      <h3 class="subh">Accepted — no post yet</h3>
+      <div data-list="nudgeApps"></div>
+      <h3 class="subh">Hire requests waiting — no follow-up yet</h3>
+      <div data-list="nudgeHire"></div>
+      <div class="note">Nothing is sent automatically. Tapping a WhatsApp button opens the chat with a pre-filled reminder — you send it. Tapping also marks that item as followed up, so it leaves this list. Only people with a WhatsApp number on file get a button; the rest are counted, not listed.</div>
     </div>
 
     <!-- WITHDRAWALS -->
@@ -564,6 +577,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <button type="button" role="tab" class="adm-tab" data-tab="comments" aria-selected="false"><span class="ic" aria-hidden="true">&#128172;</span><span>Comments</span> <i class="badge" data-badge-m="comments">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="creators" aria-selected="false"><span class="ic" aria-hidden="true">&#11088;</span><span>Creators</span> <i class="badge" data-badge-m="creators">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="applications" aria-selected="false"><span class="ic" aria-hidden="true">&#128203;</span><span>Applications</span> <i class="badge" data-badge-m="applications">–</i></button>
+      <button type="button" role="tab" class="adm-tab" data-tab="nudges" aria-selected="false"><span class="ic" aria-hidden="true">&#128241;</span><span>Nudges</span> <i class="badge" data-badge-m="nudges">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="reports" aria-selected="false"><span class="ic" aria-hidden="true">&#128681;</span><span>Reports</span> <i class="badge" data-badge-m="reports">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="withdrawals" aria-selected="false"><span class="ic" aria-hidden="true">&#128184;</span><span>Withdrawals</span> <i class="badge" data-badge-m="withdrawals">–</i></button>
       <button type="button" role="tab" class="adm-tab" data-tab="payoutPosts" aria-selected="false"><span class="ic" aria-hidden="true">&#129534;</span><span>Payout posts</span> <i class="badge" data-badge-m="payoutPosts">–</i></button>
@@ -1186,6 +1200,94 @@ LOADERS.applications = function () {
   }, function () { listEl('applicationsPending').innerHTML = ''; listEl('applications').innerHTML = ''; });
 };
 
+/* ---------- NUDGES — who is stuck, and the WhatsApp message to send them ----------
+   Nothing is ever sent automatically: the admin taps a wa.me link, WhatsApp
+   opens with a pre-filled reminder, and the admin sends it. Tapping also
+   records followedUpAt / nudgedAt on the doc so the item leaves this list.
+   Stuck means: an accepted application with no published post yet, or a
+   PENDING hire request with no follow-up yet. Rows without a WhatsApp
+   number on file are counted, not listed — there is nothing to tap. */
+function waNum(raw) {
+  var d = String(raw || '').replace(/[^0-9]/g, '');
+  if (d.length === 12 && d.indexOf('91') === 0) return d;
+  if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);
+  if (d.length === 10 && /^[6-9]/.test(d)) return '91' + d;
+  return '';
+}
+function waLink(num, text) {
+  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+}
+var NUDGE_DV = { not_started: 'Accepted — hasn\'t started', draft_submitted: 'Draft waiting for review', under_review: 'Under review', revision_requested: 'Revision asked — waiting on creator', approved: 'Approved — waiting to publish' };
+function nudgeAppText(d, dv) {
+  var name = d.creatorName || ('@' + (d.creatorInstagram || ''));
+  var proj = d.projectName || 'the campaign';
+  if (dv === 'revision_requested') return 'Hi ' + name + '! This is ReelMela — a revision was asked on your draft for ' + proj + '. Please check the note and send the fixed draft when you can.';
+  if (dv === 'approved') return 'Hi ' + name + '! This is ReelMela — your draft for ' + proj + ' was approved. Please publish it on your own account and send us the post link.';
+  return 'Hi ' + name + '! This is ReelMela — you were accepted for ' + proj + ' but we have no post from you yet. Please send your draft when you can, or reply here if you are stuck.';
+}
+function nudgeAppRow(x) {
+  var d = x.d, dv = d.deliverable || 'not_started';
+  var num = waNum(d.whatsapp);
+  var h = '<div class="item"><h3>' + esc(d.creatorName || '—') + ' ' + pill(NUDGE_DV[dv] || 'Not started', dv === 'draft_submitted' || dv === 'under_review' ? '' : 'pink') + '</h3>'
+    + '<p class="meta">@' + esc(String(d.creatorInstagram || '').replace(/^@/, '')) + ' · Project: <b style="color:#fff">' + esc(d.projectName || '—') + '</b>' + (d.projectBudget != null ? ' · Budget ' + rs(d.projectBudget) : '') + '</p>'
+    + '<p class="meta">Accepted ' + esc(fmtTime(d.reviewedAt || d.createdAt)) + (d.nudgedAt ? ' · Nudged ' + esc(fmtTime(d.nudgedAt)) : '') + '</p><div class="acts">';
+  if (dv === 'draft_submitted' || dv === 'under_review') {
+    h += '<button type="button" class="btn btn-xs btn-line" data-act="gotoTab" data-val="applications">Review in Applications →</button>';
+  } else if (num) {
+    h += '<a class="btn btn-xs btn-accent" href="' + waLink(num, nudgeAppText(d, dv)) + '" target="_blank" rel="noopener" data-act="nudgeWa" data-col="applications" data-id="' + esc(x.id) + '">WhatsApp ' + esc(d.creatorName || 'creator') + ' →</a>';
+  } else {
+    h += '<span style="color:var(--muted);font-size:14px">No WhatsApp number on file — nothing to tap.</span>';
+  }
+  return h + '</div>' + itemMsg(x.id) + '</div>';
+}
+function nudgeHireRow(x) {
+  var d = x.d;
+  var num = waNum(d.contact);
+  var h = '<div class="item"><h3>' + esc(d.place || '(no name)') + ' ' + pill('PENDING', 'pink') + '</h3>'
+    + '<p class="meta">' + esc(d.category || '') + ' · ' + esc(d.group || '') + ' · ' + esc(d.workMode || '') + '</p>'
+    + '<p class="body">From: <b>' + esc(d.name || '—') + '</b>' + (d.contact ? ' · ' + esc(d.contact) : '') + '</p>'
+    + '<p class="meta">Budget <b style="color:#fff">' + rs(d.budget) + '</b> · Requested ' + esc(fmtTime(d.createdAt)) + (d.followedUpAt ? ' · Followed up ' + esc(fmtTime(d.followedUpAt)) : '') + '</p><div class="acts">';
+  if (num) {
+    h += '<a class="btn btn-xs btn-accent" href="' + waLink(num, 'Hi ' + (d.name || '') + '! This is ReelMela — your hire request for ' + (d.place || 'your shop/event') + ' (' + rs(d.budget) + ') is with us. Shall we go ahead with the creators? Reply with your date and we will confirm.') + '" target="_blank" rel="noopener" data-act="nudgeWa" data-col="hireRequests" data-id="' + esc(x.id) + '">WhatsApp ' + esc(d.name || 'organiser') + ' →</a>';
+  } else {
+    h += '<span style="color:var(--muted);font-size:14px">Email only — reply by email, no WhatsApp number on file.</span>';
+  }
+  return h + '</div>' + itemMsg(x.id) + '</div>';
+}
+function renderNudges(apps, hires) {
+  var stuck = (apps || []).filter(function (x) {
+    var d = x.d;
+    if ((d.status || 'PENDING') !== 'ACCEPTED') return false;
+    if (d.postUrl) return false;
+    var dv = d.deliverable || 'not_started';
+    return ['not_started', 'draft_submitted', 'under_review', 'revision_requested', 'approved'].indexOf(dv) >= 0;
+  });
+  var noNum = stuck.filter(function (x) { return !waNum(x.d.whatsapp); }).length;
+  var withNum = stuck.filter(function (x) { return !!waNum(x.d.whatsapp); });
+  var seeded = stuck.filter(function (x) { return !x.d.organiserUid; }).length;
+  var listA = listEl('nudgeApps');
+  if (!stuck.length) {
+    listA.innerHTML = '<p class="empty">No accepted applications are waiting on a post right now.</p>';
+  } else {
+    var note = '<p class="empty">' + stuck.length + ' accepted application' + (stuck.length === 1 ? '' : 's') + ' with no post yet'
+      + (seeded ? ' · ' + seeded + ' seeded/demo (no organiser linked)' : '')
+      + (noNum ? ' · ' + noNum + ' with no WhatsApp number on file' : '') + '.</p>';
+    listA.innerHTML = note + withNum.map(nudgeAppRow).join('');
+  }
+  var pend = (hires || []).filter(function (x) { return (x.d.status || 'PENDING') === 'PENDING' && !x.d.followedUpAt; });
+  var listH = listEl('nudgeHire');
+  listH.innerHTML = pend.length ? pend.map(nudgeHireRow).join('') : '<p class="empty">No hire requests waiting for a follow-up.</p>';
+  var actionable = withNum.length + pend.length;
+  setBadge('nudges', actionable, stuck.length + pend.length);
+  setSum('nudges', actionable + ' need' + (actionable === 1 ? 's' : '') + ' a nudge · ' + stuck.length + ' accepted with no post · ' + pend.length + ' hire requests waiting');
+}
+LOADERS.nudges = function () {
+  loading('nudgeApps'); loading('nudgeHire');
+  var pa = Array.isArray(DATA.applications) ? Promise.resolve(DATA.applications) : fetchCol('applications').catch(function () { return []; });
+  var ph = Array.isArray(DATA.hireRequests) ? Promise.resolve(DATA.hireRequests) : fetchCol('hireRequests').catch(function () { return []; });
+  return Promise.all([pa, ph]).then(function (res) { renderNudges(res[0] || [], res[1] || []); });
+};
+
 /* ---------- 5. WITHDRAWALS ---------- */
 function wdStatus(d) { return d.status || 'requested'; }
 function renderWithdrawals() {
@@ -1568,6 +1670,14 @@ document.addEventListener('click', function (e) {
       var ap3 = find('applications', id);
       if (ap3) notifyCreator(ap3.d, id, 'Revision requested — ' + (ap3.d.projectName || ''), 'A change was asked on your draft for ' + (ap3.d.projectName || 'the campaign') + ': ' + reason);
     });
+  } else if (act === 'nudgeWa') {
+    /* The wa.me link still opens WhatsApp in a new tab — this only records
+       that the admin followed up, so the item leaves the Nudges list. */
+    var fld = c === 'hireRequests' ? 'followedUpAt' : 'nudgedAt';
+    var upd = { reviewedAt: nowIso() }; upd[fld] = nowIso();
+    ref.update(upd).then(function () { load('nudges'); }).catch(function () {});
+  } else if (act === 'gotoTab') {
+    selectTab(b.getAttribute('data-val'));
   } else if (act === 'bulkApprove') {
     var items = bulkPending(c);
     if (!items.length) return;
@@ -1752,7 +1862,7 @@ function selectTab(name) {
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + name); } catch (e) {}
 }
-var ORDER = ['insights', 'events', 'hireRequests', 'kuanCampaigns', 'referrals', 'clips', 'comments', 'creators', 'applications', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
+var ORDER = ['insights', 'events', 'hireRequests', 'kuanCampaigns', 'referrals', 'clips', 'comments', 'creators', 'applications', 'nudges', 'withdrawals', 'ledger', 'payoutPosts', 'reports', 'users', 'messages', 'waitlist', 'settings'];
 function loadAll() {
   /* users first so names resolve in messages/reports */
   loadInsights();
@@ -1907,6 +2017,7 @@ function loadInsights() {
       kpi('payouts', n); var k = document.querySelector('[data-kpi="payouts"]'); if (k) k.classList.toggle('warn', n > 0);
     }),
     loadFunnel().catch(function (e) { errs.push(e); }),
+    loadCreatorFunnel().catch(function (e) { errs.push(e); }),
     loadTop().catch(function (e) { errs.push(e); })
   ];
   renderSignupChart();
@@ -1935,6 +2046,34 @@ function loadFunnel() {
         + '<span class="fbar"><i style="width:' + Math.max(1, Math.round(n / top * 100)) + '%"></i><b>' + fmtN(n) + '</b></span>'
         + '<span class="fd' + (drop != null && drop >= 60 ? ' bad' : '') + '">' + (drop == null ? '100%' : (prev ? (drop >= 0 ? '−' + drop + '%' : '+' + (-drop) + '%') : '—')) + '</span></div>';
     }).join('');
+  });
+}
+/* Creator funnel (Insights): applications → accepted → published → verified.
+   Seeded/demo records (no organiserUid) are counted separately and labelled
+   as such — they are never presented as real traction. */
+function loadCreatorFunnel() {
+  var box = document.getElementById('creatorFunnel');
+  if (!box) return Promise.resolve();
+  box.innerHTML = '<p class="empty loading">Counting…</p>';
+  var p = Array.isArray(DATA.applications) ? Promise.resolve(DATA.applications) : fetchCol('applications').catch(function () { return []; });
+  return p.then(function (arr) {
+    arr = arr || [];
+    var applied = arr.length;
+    var accepted = arr.filter(function (x) { return x.d.status === 'ACCEPTED'; }).length;
+    var published = arr.filter(function (x) { var dv = x.d.deliverable || ''; return dv === 'published' || dv === 'verified' || !!x.d.postUrl; }).length;
+    var verified = arr.filter(function (x) { return (x.d.deliverable || '') === 'verified'; }).length;
+    var seeded = arr.filter(function (x) { return !x.d.organiserUid; }).length;
+    var real = applied - seeded;
+    var steps = [['Applied', applied, 'applications'], ['Accepted', accepted, 'accepted'], ['Published', published, 'posted on their account'], ['Verified', verified, 'views verified']];
+    var top = Math.max.apply(null, steps.map(function (s) { return s[1]; }).concat([1]));
+    box.innerHTML = steps.map(function (s, i) {
+      var prev = i ? steps[i - 1][1] : null;
+      var drop = prev ? Math.round((1 - s[1] / prev) * 100) : null;
+      return '<div class="fstep"><span class="fl">' + s[0] + '<small>' + s[2] + '</small></span>'
+        + '<span class="fbar"><i style="width:' + Math.max(1, Math.round(s[1] / top * 100)) + '%"></i><b>' + fmtN(s[1]) + '</b></span>'
+        + '<span class="fd' + (drop != null && drop >= 60 ? ' bad' : '') + '">' + (drop == null ? '100%' : (prev ? (drop >= 0 ? '−' + drop + '%' : '+' + (-drop) + '%') : '—')) + '</span></div>';
+    }).join('');
+    document.getElementById('creatorFunnelNote').textContent = applied + ' applications · ' + real + ' real, ' + seeded + ' seeded/demo (no organiser linked). Published means the creator posted on their own account; verified means an admin read the views from the live post.';
   });
 }
 function renderSignupChart() {
