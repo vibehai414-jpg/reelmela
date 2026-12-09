@@ -81,7 +81,7 @@
     return '<form class="rm-evform" novalidate>'
       + '<div class="field"><label>Your name (organiser)</label><input type="text" data-field="orgName" placeholder="Your full name" required></div>'
       + '<div class="field"><label>Your email</label><input type="email" data-field="orgEmail" placeholder="you@example.com" readonly required></div>'
-      + '<div class="field"><label>Phone / WhatsApp (optional)</label><input type="tel" data-field="orgPhone" placeholder="+91 98765 43210"></div>'
+      + '<div class="field"><label>Phone / WhatsApp (optional)</label><input type="tel" data-field="orgPhone" placeholder="Your WhatsApp number"></div>'
       + '<div class="field"><label>Event type</label><select data-field="type"><option>College Fest</option><option>Wedding</option><option>Garba</option><option>Music</option><option>Corporate</option><option>Other</option></select></div>'
       + '<div class="field"><label>Event name</label><input type="text" data-field="name" placeholder="e.g. College Fest" required></div>'
       + '<div class="field"><label>Date &amp; time</label><input type="text" data-field="date" placeholder="e.g. Sat, 4 PM" required></div>'
