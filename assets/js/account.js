@@ -23,7 +23,7 @@
     messagingSenderId: '155518655931',
     appId: '1:155518655931:web:ca918d139a2c17799c389e'
   };
-  var SITE = 'https://reelmela.overc.in';
+  var SITE = 'https://reelmela.in';
   var FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
   /* TODO(transition): remove once admins/{uid} exists for Gopal — see docs/AUTH.md */
   var FALLBACK_ADMIN_EMAIL = 'agrawalgopal777@gmail.com';

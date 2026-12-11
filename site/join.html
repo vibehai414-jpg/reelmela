@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#150A26">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<link rel="canonical" href="https://reelmela.overc.in/join.html">
+<link rel="canonical" href="https://reelmela.in/join.html">
 <link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Join — ReelMela">
 <meta property="og:description" content="Join a ReelMela event, upload your 15–30 sec clip, become part of the collab reel and free aftermovie.">
-<meta property="og:url" content="https://reelmela.overc.in/join.html">
+<meta property="og:url" content="https://reelmela.in/join.html">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
 
@@ -40,27 +40,27 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://reelmela.overc.in/#website",
+      "@id": "https://reelmela.in/#website",
       "name": "ReelMela",
-      "url": "https://reelmela.overc.in/"
+      "url": "https://reelmela.in/"
     },
     {
       "@type": "WebPage",
-      "@id": "https://reelmela.overc.in/join.html#webpage",
-      "url": "https://reelmela.overc.in/join.html",
+      "@id": "https://reelmela.in/join.html#webpage",
+      "url": "https://reelmela.in/join.html",
       "name": "Join — ReelMela",
       "description": "Join a ReelMela event, upload your 15–30 sec clip, become part of the collab reel and free aftermovie.",
       "isPartOf": {
-        "@id": "https://reelmela.overc.in/#website"
+        "@id": "https://reelmela.in/#website"
       },
       "about": {
         "@type": "Organization",
-        "@id": "https://reelmela.overc.in/#organization",
+        "@id": "https://reelmela.in/#organization",
         "name": "ReelMela",
-        "url": "https://reelmela.overc.in/",
+        "url": "https://reelmela.in/",
         "contactPoint": {
           "@type": "ContactPoint",
-          "email": "admin.reelmela.overc.in",
+          "email": "admin.reelmela.in",
           "contactType": "customer support",
           "areaServed": "IN",
           "availableLanguage": ["en", "hi"]
@@ -443,7 +443,7 @@ function joinWaitlist(e){
   }
   if(!name || !contact){ showError('Please add your name and an email or WhatsApp number, then try again.'); return; }
   var db=getWaitlistDb();
-  if(!db){ showError('Sorry — the sign-up service could not be reached. Please check your connection and try again, or email us at admin.reelmela.overc.in.'); return; }
+  if(!db){ showError('Sorry — the sign-up service could not be reached. Please check your connection and try again, or email us at admin.reelmela.in.'); return; }
   setBusy(true);
   /* Rules allow create only with name, email and createdAt as strings — the form's
      "Email or WhatsApp number" value is stored in the email field. */
@@ -455,7 +455,7 @@ function joinWaitlist(e){
       success.scrollIntoView({behavior:'smooth',block:'center'});
     })
     .catch(function(err){
-      showError('Sorry — your sign-up could not be saved'+(err && err.code?' ('+err.code+')':'')+'. Please try again, or email us at admin.reelmela.overc.in.');
+      showError('Sorry — your sign-up could not be saved'+(err && err.code?' ('+err.code+')':'')+'. Please try again, or email us at admin.reelmela.in.');
     });
 }
 function burstConfetti(x,y){

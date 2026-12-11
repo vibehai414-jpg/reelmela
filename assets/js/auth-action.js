@@ -2,7 +2,7 @@
    Firebase Console → Authentication → Templates → "Customize action URL" points
    every auth email here instead of the default firebaseapp.com page, so links
    from "Verify your email", "Reset your password" and "Email changed" emails
-   open on reelmela.overc.in, ReelMela-branded, with a way back into the site.
+   open on reelmela.in, ReelMela-branded, with a way back into the site.
    Handles ?mode=verifyEmail | resetPassword | recoverEmail | verifyAndChangeEmail
    &oobCode=…&continueUrl=…  Uses window.RM (account.js) for Firebase. */
 (function () {

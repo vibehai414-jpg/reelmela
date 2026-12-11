@@ -4,41 +4,41 @@
 
 ## Pages
 
-- [Home](https://reelmela.overc.in/): Earn money by attending events — one event, one collab reel, one free aftermovie.
-- [Events](https://reelmela.overc.in/events.html): Live and upcoming college fest reels in Indore and Bhopal, including College Fest.
-- [Announcements](https://reelmela.overc.in/announcements.html): News from ReelMela, plus a Write to support option. The loudspeaker tab in the bottom bar, next to the Creator/Organizer mode tab.
-- [Event details](https://reelmela.overc.in/event.html): One event's full brief — date, venue, prize pool, what the organiser needs (script, audio, creator types, work mode) — and an apply-to-join form: Instagram handle is a must, mobile number optional.
-- [How it works](https://reelmela.overc.in/how-it-works.html): Scan the QR, film 15–30 seconds, ReelMela makes the collab reel and free aftermovie, and your own video earns from verified views.
-- [Earn](https://reelmela.overc.in/earn.html): How the ₹10,000 pool is split by verified views, with an earnings calculator and the ₹3,000 cap and ₹100 minimum.
-- [Become a Creator](https://reelmela.overc.in/creators.html): Join ReelMela as a creator — star creators (big reach) and rising creators (local & new), ₹10,000 pool per event split by verified views, ₹3,000 cap, ₹100 minimum. Signup form: name, Instagram ID, WhatsApp, city, group, content type, followers, UPI ID (optional), PRO interest.
-- [My work](https://reelmela.overc.in/my-work.html): A creator's accepted applications — deliverable workflow, submit a draft, publish the post link, track earnings per campaign.
-- [Aftermovie](https://reelmela.overc.in/aftermovie.html): The free aftermovie for College Fest, made from attendee clips. It pays ₹0 — payout is only on the creator's own video.
-- [Upload](https://reelmela.overc.in/upload.html): Upload a 15–30 second clip for College Fest (MP4, MOV or WEBM, up to 100 MB).
-- [Reels feed](https://reelmela.overc.in/feed.html): The vertical feed of clips from every event, with likes, comments and an Earn badge.
-- [Hindi Studio](https://reelmela.overc.in/hindi-studio.html): Hindi versions and short Hindi clips from event reels — dubbed voice, Hindi subtitles, WhatsApp Status cuts.
-- [Pricing](https://reelmela.overc.in/pricing.html): PRO ₹99 per event or ₹199 per month; Organizer Growth ₹4,999 per event; Premium ₹19,999 per event; Sponsor ₹3,000–₹10,000.
-- [For Business](https://reelmela.overc.in/business.html): Hire local influencers in Indore or Bhopal in one go — one budget, paid by verified views.
-- [My campaigns](https://reelmela.overc.in/my-campaigns.html): A business's own hire requests and event applications — accept or reject applicants, run the collaboration workspace, track deliverables.
-- [Event Coverage for Organisers](https://reelmela.overc.in/organisers.html): One collab reel + one free aftermovie for your event, QR clip collection at the gate. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
-- [Promote Your Shop](https://reelmela.overc.in/shops.html): Flood your shop with local creators for one day — one budget, paid by verified views. Example: ₹5,000 for about 20 rising creators.
-- [Hire Local Influencers](https://reelmela.overc.in/hire-creators.html): Hire creators in Indore and Bhopal — hire local influencers in one go with the hire form on this page. One budget from ₹5,000 for about 20 rising creators or about 3–5 star creators, no per-creator deals, paid by verified views (cap 30%, ₹100 minimum).
-- [Social Media Services](https://reelmela.overc.in/social-media-services.html): ReelMela runs your shop's website and Instagram in Indore and Bhopal — website creation ₹9,999 one-time, maintenance ₹1,999/month, Instagram marketing ₹8,000–10,000/month, or the full job from ₹12,000/month plus the creator budget agreed per campaign.
-- [Sponsor Events](https://reelmela.overc.in/sponsors.html): Your brand inside the reel everyone watches — sponsor placements ₹3,000–₹10,000 per event.
-- [Indore](https://reelmela.overc.in/indore.html): 7 live events in Indore — Indore Garba Night (Fri 11 Dec, Dussehra Maidan, ₹15,000 pool), IPS Annual College Fest (Sat 12 Dec, ₹10,000), Indore Food Fest (Sun 20 Dec, ₹10,000), plus shop promotions and a wedding.
-- [Bhopal](https://reelmela.overc.in/bhopal.html): Bhopal Music Fest is live — Sat 19 Dec, Bharat Bhavan, ₹25,000 prize pool.
-- [How to Promote an Event with Reels](https://reelmela.overc.in/how-to-promote-an-event-with-reels.html): QR at the gate, creators upload 15–30 sec clips, one collab reel and one free aftermovie.
-- [How to Hire Local Influencers on One Budget](https://reelmela.overc.in/how-to-hire-local-influencers-one-budget.html): One budget, star or rising creators, paid by verified views.
-- [How Much Does an Event Aftermovie Cost?](https://reelmela.overc.in/how-much-does-an-event-aftermovie-cost.html): The aftermovie itself is free — ₹0. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
-- [What Does It Cost to Hire Influencers in Indore with ReelMela?](https://reelmela.overc.in/influencer-rates-in-indore.html): What one budget from ₹5,000 hires on ReelMela in Indore — about 20 rising creators or about 3–5 star creators, paid by verified views.
-- [Guides](https://reelmela.overc.in/guides.html): Practical guides from ReelMela — promote an event with reels, hire local influencers on one budget, and what an event aftermovie costs.
-- [Live events](https://reelmela.overc.in/events.html): Browse live events and join one — upload your 15–30 sec clips and earn from verified views.
-- [Welcome](https://reelmela.overc.in/welcome.html): After signing in — creators go to the creator signup, organisers go to event creation; no role yet shows both paths.
-- [Leaderboard](https://reelmela.overc.in/leaderboard.html): Top payout posts by verified views, live during the event.
-- [Wallet](https://reelmela.overc.in/wallet.html): Creator earnings and UPI withdrawal.
-- [Mela Meet](https://reelmela.overc.in/meet.html): Opt-in, 18+ only — your Instagram ID is revealed only after a mutual like.
-- [PRO](https://reelmela.overc.in/pro.html): ReelMela PRO — badge, first-15-seconds placement, HD download, 1.5× earning boost capped at ₹3,000.
-- [Terms, Privacy & Legal](https://reelmela.overc.in/legal.html): Terms of Use, Privacy Policy aligned with India's DPDP Act 2023, and Earnings & Payments.
+- [Home](https://reelmela.in/): Earn money by attending events — one event, one collab reel, one free aftermovie.
+- [Events](https://reelmela.in/events.html): Live and upcoming college fest reels in Indore and Bhopal, including College Fest.
+- [Announcements](https://reelmela.in/announcements.html): News from ReelMela, plus a Write to support option. The loudspeaker tab in the bottom bar, next to the Creator/Organizer mode tab.
+- [Event details](https://reelmela.in/event.html): One event's full brief — date, venue, prize pool, what the organiser needs (script, audio, creator types, work mode) — and an apply-to-join form: Instagram handle is a must, mobile number optional.
+- [How it works](https://reelmela.in/how-it-works.html): Scan the QR, film 15–30 seconds, ReelMela makes the collab reel and free aftermovie, and your own video earns from verified views.
+- [Earn](https://reelmela.in/earn.html): How the ₹10,000 pool is split by verified views, with an earnings calculator and the ₹3,000 cap and ₹100 minimum.
+- [Become a Creator](https://reelmela.in/creators.html): Join ReelMela as a creator — star creators (big reach) and rising creators (local & new), ₹10,000 pool per event split by verified views, ₹3,000 cap, ₹100 minimum. Signup form: name, Instagram ID, WhatsApp, city, group, content type, followers, UPI ID (optional), PRO interest.
+- [My work](https://reelmela.in/my-work.html): A creator's accepted applications — deliverable workflow, submit a draft, publish the post link, track earnings per campaign.
+- [Aftermovie](https://reelmela.in/aftermovie.html): The free aftermovie for College Fest, made from attendee clips. It pays ₹0 — payout is only on the creator's own video.
+- [Upload](https://reelmela.in/upload.html): Upload a 15–30 second clip for College Fest (MP4, MOV or WEBM, up to 100 MB).
+- [Reels feed](https://reelmela.in/feed.html): The vertical feed of clips from every event, with likes, comments and an Earn badge.
+- [Hindi Studio](https://reelmela.in/hindi-studio.html): Hindi versions and short Hindi clips from event reels — dubbed voice, Hindi subtitles, WhatsApp Status cuts.
+- [Pricing](https://reelmela.in/pricing.html): PRO ₹99 per event or ₹199 per month; Organizer Growth ₹4,999 per event; Premium ₹19,999 per event; Sponsor ₹3,000–₹10,000.
+- [For Business](https://reelmela.in/business.html): Hire local influencers in Indore or Bhopal in one go — one budget, paid by verified views.
+- [My campaigns](https://reelmela.in/my-campaigns.html): A business's own hire requests and event applications — accept or reject applicants, run the collaboration workspace, track deliverables.
+- [Event Coverage for Organisers](https://reelmela.in/organisers.html): One collab reel + one free aftermovie for your event, QR clip collection at the gate. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
+- [Promote Your Shop](https://reelmela.in/shops.html): Flood your shop with local creators for one day — one budget, paid by verified views. Example: ₹5,000 for about 20 rising creators.
+- [Hire Local Influencers](https://reelmela.in/hire-creators.html): Hire creators in Indore and Bhopal — hire local influencers in one go with the hire form on this page. One budget from ₹5,000 for about 20 rising creators or about 3–5 star creators, no per-creator deals, paid by verified views (cap 30%, ₹100 minimum).
+- [Social Media Services](https://reelmela.in/social-media-services.html): ReelMela runs your shop's website and Instagram in Indore and Bhopal — website creation ₹9,999 one-time, maintenance ₹1,999/month, Instagram marketing ₹8,000–10,000/month, or the full job from ₹12,000/month plus the creator budget agreed per campaign.
+- [Sponsor Events](https://reelmela.in/sponsors.html): Your brand inside the reel everyone watches — sponsor placements ₹3,000–₹10,000 per event.
+- [Indore](https://reelmela.in/indore.html): 7 live events in Indore — Indore Garba Night (Fri 11 Dec, Dussehra Maidan, ₹15,000 pool), IPS Annual College Fest (Sat 12 Dec, ₹10,000), Indore Food Fest (Sun 20 Dec, ₹10,000), plus shop promotions and a wedding.
+- [Bhopal](https://reelmela.in/bhopal.html): Bhopal Music Fest is live — Sat 19 Dec, Bharat Bhavan, ₹25,000 prize pool.
+- [How to Promote an Event with Reels](https://reelmela.in/how-to-promote-an-event-with-reels.html): QR at the gate, creators upload 15–30 sec clips, one collab reel and one free aftermovie.
+- [How to Hire Local Influencers on One Budget](https://reelmela.in/how-to-hire-local-influencers-one-budget.html): One budget, star or rising creators, paid by verified views.
+- [How Much Does an Event Aftermovie Cost?](https://reelmela.in/how-much-does-an-event-aftermovie-cost.html): The aftermovie itself is free — ₹0. Organiser Growth ₹4,999/event, Premium ₹19,999/event.
+- [What Does It Cost to Hire Influencers in Indore with ReelMela?](https://reelmela.in/influencer-rates-in-indore.html): What one budget from ₹5,000 hires on ReelMela in Indore — about 20 rising creators or about 3–5 star creators, paid by verified views.
+- [Guides](https://reelmela.in/guides.html): Practical guides from ReelMela — promote an event with reels, hire local influencers on one budget, and what an event aftermovie costs.
+- [Live events](https://reelmela.in/events.html): Browse live events and join one — upload your 15–30 sec clips and earn from verified views.
+- [Welcome](https://reelmela.in/welcome.html): After signing in — creators go to the creator signup, organisers go to event creation; no role yet shows both paths.
+- [Leaderboard](https://reelmela.in/leaderboard.html): Top payout posts by verified views, live during the event.
+- [Wallet](https://reelmela.in/wallet.html): Creator earnings and UPI withdrawal.
+- [Mela Meet](https://reelmela.in/meet.html): Opt-in, 18+ only — your Instagram ID is revealed only after a mutual like.
+- [PRO](https://reelmela.in/pro.html): ReelMela PRO — badge, first-15-seconds placement, HD download, 1.5× earning boost capped at ₹3,000.
+- [Terms, Privacy & Legal](https://reelmela.in/legal.html): Terms of Use, Privacy Policy aligned with India's DPDP Act 2023, and Earnings & Payments.
 
 ## Cities
 
-- [All cities](https://reelmela.overc.in/cities.html): ReelMela runs in Indore and Bhopal today; 38 more cities are coming soon — Delhi, Bengaluru, Mumbai, Hyderabad, Surat, Ahmedabad, Chennai, Kolkata, Pune, Jaipur, Lucknow, Pimpri-Chinchwad, Ghaziabad, Thane, Kanpur, Nagpur, Visakhapatnam, Agra, Nashik, Vadodara, Patna, Faridabad, Rajkot, Raipur, Ludhiana, Gurugram, Coimbatore, Aurangabad, Meerut, Vijayawada, Srinagar, Kota, Ranchi, Jodhpur, Varanasi, Gwalior, Chandigarh, Amritsar. Join the waitlist on each city's page.
+- [All cities](https://reelmela.in/cities.html): ReelMela runs in Indore and Bhopal today; 38 more cities are coming soon — Delhi, Bengaluru, Mumbai, Hyderabad, Surat, Ahmedabad, Chennai, Kolkata, Pune, Jaipur, Lucknow, Pimpri-Chinchwad, Ghaziabad, Thane, Kanpur, Nagpur, Visakhapatnam, Agra, Nashik, Vadodara, Patna, Faridabad, Rajkot, Raipur, Ludhiana, Gurugram, Coimbatore, Aurangabad, Meerut, Vijayawada, Srinagar, Kota, Ranchi, Jodhpur, Varanasi, Gwalior, Chandigarh, Amritsar. Join the waitlist on each city's page.

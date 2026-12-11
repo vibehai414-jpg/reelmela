@@ -5,7 +5,7 @@
    Gemini key — this file would then call that Worker instead of reelmelaAnswer().
    One include adds the widget to any page: <script src="assets/chatbot.js"></script> */
 
-var RM_EMAIL = 'admin@reelmela.overc.in';
+var RM_EMAIL = 'admin@reelmela.in';
 
 function reelmelaAnswer(q) {
   var s = String(q || '').toLowerCase().trim();
@@ -143,7 +143,7 @@ if (typeof document !== 'undefined') (function () {
     });
   }
   function linkify(text) {
-    return esc(text).replace(/admin@reelmela\.overc\.in/g, '<a href="mailto:admin@reelmela.overc.in">admin@reelmela.overc.in</a>');
+    return esc(text).replace(/admin@reelmela\.overc\.in/g, '<a href="mailto:admin@reelmela.in">admin@reelmela.in</a>');
   }
   function addMsg(text, who) {
     var d = document.createElement('div');
