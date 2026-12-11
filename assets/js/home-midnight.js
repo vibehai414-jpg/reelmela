@@ -53,7 +53,17 @@
   var state = { scene: null, camera: null, renderer: null, wheel: null };
 
   function showError(msg) {
-    if (errEl) { errEl.style.display = 'block'; errEl.textContent = msg; }
+    /* No WebGL: show a slow static wheel (cloned from the header logo) instead of an error strip */
+    var hero = canvas && canvas.closest ? canvas.closest('.hero') : null;
+    var logo = document.querySelector('.logo-wheel');
+    if (canvas) canvas.style.display = 'none';
+    if (hero && logo && !hero.querySelector('.hero-static-wheel')) {
+      var w = logo.cloneNode(true);
+      w.setAttribute('class', 'hero-static-wheel');
+      w.setAttribute('aria-hidden', 'true');
+      hero.insertBefore(w, hero.querySelector('.hero-shade'));
+    }
+    if (errEl) { errEl.removeAttribute('role'); errEl.textContent = msg; }
   }
 
   function initWheel() {

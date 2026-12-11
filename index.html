@@ -328,13 +328,38 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 @media(prefers-reduced-motion:reduce){
   .marquee-track{animation:none}
 }
+
+/* Hero UI/UX fixes (11 Dec, PR hero-ux-fixes) */
+/* Gutter: .hero .hero-inner's padding shorthand was wiping .wrap's side padding, so the headline touched the screen edge */
+.hero .hero-inner{width:100%;max-width:var(--shell-max,1200px);margin-inline:auto;padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px)}
+.hero-top{max-width:700px}
+.hero-facts span{white-space:nowrap}
+.hero h1{font-size:clamp(38px,10.5vw,56px);text-wrap:balance}
+.hero h1 .hl{display:block}
+@media(min-width:860px){.hero h1{font-size:clamp(44px,4.4vw,62px)}.hero-facts{gap:10px 20px}}
+/* Phones: keep CTAs clear of the bottom tab bar (74px) and the chat button (84-136px from the bottom) */
+@media(max-width:899px){.hero .hero-inner{padding-top:96px;padding-bottom:calc(150px + env(safe-area-inset-bottom))}.hero-facts{margin-top:24px}}
+/* If WebGL fails: a calm static wheel instead of an error strip */
+#scene-error{display:none!important}
+.hero-static-wheel{position:absolute;z-index:0;right:-4%;top:50%;width:min(58vw,700px);height:auto;margin-top:calc(min(58vw,700px) / -2);opacity:.5;animation:rmHeroSpin 70s linear infinite;pointer-events:none}
+@media(max-width:859px){.hero-static-wheel{right:auto;left:50%;top:70px;width:86vw;margin-top:0;margin-left:-43vw;opacity:.28}}
+@keyframes rmHeroSpin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.hero-static-wheel{animation:none}}
+/* Scroll cue: readable, off the edge */
+.scroll-cue{color:rgba(255,247,237,.72);right:40px;bottom:110px}
+/* Header: icon-only menu on desktop (full nav is already visible), breathing room for the mode badge */
+@media(min-width:1000px){.menu-toggle .lbl{display:none}}
+.rm-mode-badge{margin-left:10px;margin-right:8px}
+@media(max-width:420px){.rm-mode-badge{font-size:10px;padding:2px 7px;margin-left:6px}}
+/* Marquee: fade the edges so cut words don't read as broken */
+.marquee{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 /* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
 @media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 </style>
 
 </head>
 <body>
-<script src="/assets/js/wheel-loader.js?v=20261205d"></script>
+<script src="/assets/js/wheel-loader.js?v=20261211b"></script>
 <script>/* home loader: giant wheel with % clouds until the page has loaded */(function(){if(!window.RMWheel)return;var t0=Date.now(),L=RMWheel.show({label:"Loading ReelMela"});L.auto(2600);function fin(){setTimeout(L.done,Math.max(0,1400-(Date.now()-t0)))}if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(L.done,8000)})();</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="topnav"><div class="wrap topnav-in">
@@ -495,7 +520,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
   <div class="hero-top rm-guest">
     <div>
       <span class="hero-kicker" data-enter>Don&rsquo;t post alone. Post together.</span>
-      <h1 data-enter>Earn money attending events<br><span class="hl">in Indore and Bhopal.</span></h1>
+      <h1 data-enter>Earn money attending events <span class="hl">in Indore and Bhopal.</span></h1>
       <p class="hero-sub" data-enter>Film a 15–30 second clip at a participating event. Help shape the shared aftermovie, then post one video on your own account — <strong>your verified views can count toward your share.</strong></p>
       <div class="cta-row" data-enter><a href="events.html" class="btn btn-accent">Explore events →</a><a href="upload.html" class="btn btn-line">Upload a clip</a><button type="button" class="btn btn-line" id="installBtn" onclick="installApp()">Install the app</button></div><div id="installPanel" class="plain-card" style="display:none;margin-top:14px;max-width:520px"><h3 style="font-size:18px">Install ReelMela on your phone</h3><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">iPhone (Safari):</b> tap <b style="color:#fff">Share</b> (the square with the arrow) → <b style="color:#fff">Add to Home Screen</b> → <b style="color:#fff">Add</b>. ReelMela then opens like an app, with its own icon.</p><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">Android (Chrome):</b> tap <b style="color:#fff">Install the app</b> again and accept the prompt — or use the browser menu → <b style="color:#fff">Install app</b>.</p></div>
       <div class="hero-facts" data-enter>
@@ -898,7 +923,7 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
 <script src="/assets/js/event-date.js?v=20261205d"></script>
 <script src="/assets/pricing-config.js?v=20261205d"></script>
 <script src="/assets/chatbot.js?v=20261205a"></script>
-<script src="/assets/js/home-midnight.js?v=20261211a"></script>
+<script src="/assets/js/home-midnight.js?v=20261211b"></script>
 
 </body>
 </html>
