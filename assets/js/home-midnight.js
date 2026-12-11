@@ -485,7 +485,7 @@
     resultHeadline.textContent = 'A pack of about ' + count + ' rising creators';
     resultDetail.textContent = (state2.niche === '' ? 'Creators' : state2.niche + ' creators') + ' in ' + state2.city + ', one wave of reels.';
     var body = 'Hello ReelMela,\n\nI want to hire about ' + count + ' rising creators (' + nicheLabel + ') in ' + state2.city + ' for ' + inr(total) + '.\n\nShop / event name: \nMy name: \nContact: \n\nPlease share the creators available and the next step.';
-    if (packCta) packCta.href = 'mailto:vibehai414@gmail.com?subject=' + encodeURIComponent('Hire creators — ' + count + ' creators, ' + inr(total)) + '&body=' + encodeURIComponent(body);
+    if (packCta) packCta.href = 'mailto:hello@reelmela.in?subject=' + encodeURIComponent('Hire creators — ' + count + ' creators, ' + inr(total)) + '&body=' + encodeURIComponent(body);
   }
   function wireChips(id, key, values) {
     var wrap = document.getElementById(id);
@@ -520,7 +520,7 @@
     }
     var db = getDb();
     if (!db) {
-      err.textContent = 'Could not reach the service. Please check your connection, or write to vibehai414@gmail.com.';
+      err.textContent = 'Could not reach the service. Please check your connection, or write to support@reelmela.in.';
       err.style.display = 'block';
       return;
     }
@@ -549,7 +549,7 @@
     }).catch(function () {
       sendBtn.style.opacity = '';
       sendBtn.textContent = 'Send pack request';
-      err.textContent = 'Something went wrong while saving your request. Please try again, or write to vibehai414@gmail.com.';
+      err.textContent = 'Something went wrong while saving your request. Please try again, or write to support@reelmela.in.';
       err.style.display = 'block';
     });
   });

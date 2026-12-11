@@ -179,7 +179,7 @@
           .catch(function () { busy(b, false); body.insertAdjacentHTML('beforeend', msg('err', 'Couldn\u2019t send it. Please try again.')); });
       });
     }).catch(function () {
-      head('This link has expired', 'It may already have been used. If something looks wrong with your account, write to vibehai414@gmail.com.');
+      head('This link has expired', 'It may already have been used. If something looks wrong with your account, write to support@reelmela.in.');
       render(backBtn());
     });
   }

@@ -61,7 +61,7 @@
         "@id": "https://reelmela.in/#organization",
         "name": "ReelMela",
         "url": "https://reelmela.in/",
-        "email": "vibehai414@gmail.com"
+        "email": "hello@reelmela.in"
       }
     }
   ]
@@ -136,7 +136,7 @@
   </div>
   <div class="plain-card" style="margin-top:16px;border-color:rgba(255,77,94,.5)">
     <h3 style="color:#FF8A96">Delete my account</h3>
-    <p style="color:var(--muted);font-size:14px;margin-top:8px">Permanently delete your ReelMela account and your profile. Your clips, payout posts and other records are flagged for the admin to delete — email <a href="mailto:vibehai414@gmail.com" style="color:var(--gold)">vibehai414@gmail.com</a> if you want them removed sooner.</p>
+    <p style="color:var(--muted);font-size:14px;margin-top:8px">Permanently delete your ReelMela account and your profile. Your clips, payout posts and other records are flagged for the admin to delete — email <a href="mailto:admin@reelmela.in" style="color:var(--gold)">admin@reelmela.in</a> if you want them removed sooner.</p>
     <button type="button" id="pfDeleteBtn" class="btn btn-line" style="min-height:40px;padding:6px 14px;font-size:14px;border-color:rgba(255,77,94,.6);color:#FF8A96" onclick="toggleDeleteConfirm(true)">Delete my account</button>
     <div id="pfDeleteConfirm" style="display:none;margin-top:12px">
       <p style="color:#FFB3B8;font-weight:700;font-size:14px">This cannot be undone. Your account and profile will be deleted right away.</p>
@@ -161,7 +161,7 @@
       <div class="foot-col"><h2>Resources</h2><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a><a href="how-to-promote-an-event-with-reels.html">Promote an event with reels</a><a href="how-much-does-an-event-aftermovie-cost.html">Aftermovie cost</a><a href="how-to-hire-local-influencers-one-budget.html">Hire local influencers</a><a href="legal.html">Terms &amp; Privacy</a></div>
     </div>
   </div>
-  <div class="foot-bottom"><span>Contact: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
+  <div class="foot-bottom"><span>Contact: <a href="mailto:hello@reelmela.in">hello@reelmela.in</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
 </div></footer>
 
 
@@ -249,7 +249,7 @@ function loadProfile(){
     var db=getDb(); if(!db){ form.style.display='block'; gate.textContent='Signed in, but profile service could not connect. You can fill in your details and try saving again.'; return; }
     db.collection('profiles').doc(u.uid).get().then(function(d){
       var v=d.exists?(d.data()||{}):{};
-      if(v.adminBlocked===true){ profAdminBlocked=true; gate.innerHTML='Signed in as '+esc(u.displayName||u.email||u.phoneNumber||'creator')+'. <span style="color:#FFB3B8">Your account is blocked by ReelMela — uploads, events and Mela Meet are switched off. Write to vibehai414@gmail.com if this is a mistake.</span>'; return; }
+      if(v.adminBlocked===true){ profAdminBlocked=true; gate.innerHTML='Signed in as '+esc(u.displayName||u.email||u.phoneNumber||'creator')+'. <span style="color:#FFB3B8">Your account is blocked by ReelMela — uploads, events and Mela Meet are switched off. Write to support@reelmela.in if this is a mistake.</span>'; return; }
       if(v.name) document.getElementById('pfName').value=v.name;
       if(v.instagramId) document.getElementById('pfInsta').value=v.instagramId;
       if(v.city) document.getElementById('pfCity').value=v.city;
@@ -404,7 +404,7 @@ function deleteAccount(){
     location.href='index.html';
   }).catch(function(err){
     if(yes){ yes.disabled=false; yes.textContent='Yes, delete my account'; }
-    pErr('Could not delete your account'+(err&&err.message?': '+err.message:'')+'. Please try again or email vibehai414@gmail.com.');
+    pErr('Could not delete your account'+(err&&err.message?': '+err.message:'')+'. Please try again or email support@reelmela.in.');
   });
 }
 loadProfile();

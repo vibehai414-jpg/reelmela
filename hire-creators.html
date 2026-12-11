@@ -61,7 +61,7 @@
         "@id": "https://reelmela.in/#organization",
         "name": "ReelMela",
         "url": "https://reelmela.in/",
-        "email": "vibehai414@gmail.com"
+        "email": "hello@reelmela.in"
       }
     },
     {
@@ -269,7 +269,7 @@
         <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number"></div>
       </div>
       <p id="hireHint" style="color:var(--muted);font-size:14px;margin-top:14px">Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.</p>
-      <div class="cta-row"><a href="#" id="hireBtn" class="btn btn-accent" onclick="return sendHire()">Hire this group — send request</a><span class="badge" style="align-self:center">Replies from vibehai414@gmail.com</span></div>
+      <div class="cta-row"><a href="#" id="hireBtn" class="btn btn-accent" onclick="return sendHire()">Hire this group — send request</a><span class="badge" style="align-self:center">Replies from hello@reelmela.in</span></div>
       <div id="hireOk" style="display:none;margin-top:14px;background:#0F2416;border:1px solid #1E4D2E;color:#86EFAC;padding:14px 16px;border-radius:8px;font-weight:600"></div>
       <div id="hireErr" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:8px;font-weight:600"></div>
       <p style="margin-top:14px"><a href="my-campaigns.html" style="color:var(--gold)">My campaigns &mdash; see your requests and the creators who applied &rarr;</a></p>
@@ -357,7 +357,7 @@
     <div class="kicker">ReelMela · Indore · Bhopal</div>
     <h2 style="margin-top:14px;max-width:720px;font-size:clamp(26px,4vw,38px)">Hire creators for your shop or event</h2>
     <p style="color:var(--muted);max-width:620px;margin-top:12px;font-size:15.5px">Tell us your shop or event, your city and your budget — and which group you want: star creators, rising creators, or both.</p>
-    <div class="cta-row" style="margin-top:20px"><a href="#hire-form" class="btn btn-accent">Hire creators</a><span class="badge" style="align-self:center">Replies from vibehai414@gmail.com</span></div>
+    <div class="cta-row" style="margin-top:20px"><a href="#hire-form" class="btn btn-accent">Hire creators</a><span class="badge" style="align-self:center">Replies from hello@reelmela.in</span></div>
   </div>
 
   <div class="calc" style="margin-top:28px">
@@ -379,7 +379,7 @@
       <div class="foot-col"><h2>Resources</h2><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a><a href="how-to-promote-an-event-with-reels.html">Promote an event with reels</a><a href="how-much-does-an-event-aftermovie-cost.html">Aftermovie cost</a><a href="how-to-hire-local-influencers-one-budget.html">Hire local influencers</a><a href="legal.html">Terms &amp; Privacy</a></div>
     </div>
   </div>
-  <div class="foot-bottom"><span>Contact: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
+  <div class="foot-bottom"><span>Contact: <a href="mailto:hello@reelmela.in">hello@reelmela.in</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
 </div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -454,7 +454,7 @@ function sendHire(){
   var budget=parseFloat(document.getElementById('hireBudget').value)||0;
   if(!name||!contact||!place){ err.textContent='Please add your name, an email or WhatsApp number, and your shop / event name.'; err.style.display='block'; return false; }
   var db=getHireDb();
-  if(!db){ err.textContent='Could not reach the service. Please check your connection, or write to vibehai414@gmail.com.'; err.style.display='block'; return false; }
+  if(!db){ err.textContent='Could not reach the service. Please check your connection, or write to support@reelmela.in.'; err.style.display='block'; return false; }
   var btn=document.getElementById('hireBtn');
   btn.style.opacity='.55'; btn.textContent='Sending request…';
   var u=null;
@@ -477,7 +477,7 @@ function sendHire(){
     document.getElementById('hireContact').value='';
   }).catch(function(er){
     btn.style.opacity=''; btn.textContent='Hire this group — send request';
-    err.textContent='Could not send the request'+(er&&er.code?' ('+er.code+')':'')+'. Please try again, or write to vibehai414@gmail.com.';
+    err.textContent='Could not send the request'+(er&&er.code?' ('+er.code+')':'')+'. Please try again, or write to support@reelmela.in.';
     err.style.display='block';
   });
   return false;

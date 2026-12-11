@@ -19,7 +19,7 @@ All three forward to **vibehai414@gmail.com** (the ReelMela contact mailbox).
   - `20 mx2.improvmx.com`
 - **Outbound (sending):** Gmail "Send mail as" on vibehai414@gmail.com.
   SPF on reelmela.in: `v=spf1 include:spf.improvmx.com include:_spf.google.com ~all`
-- **Official contact email for ReelMela stays vibehai414@gmail.com** (stated 27 Nov 2026). These three are the public-facing addresses.
+- **Public contact on the website (from 11 Dec 2026):** hello@reelmela.in for general contact, support@reelmela.in for help, admin@reelmela.in for legal/PRO applications. vibehai414@gmail.com is now only the private mailbox behind them — it no longer appears on the live site.
 
 ## Verification done 11 Dec 2026
 

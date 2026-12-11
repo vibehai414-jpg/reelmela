@@ -61,7 +61,7 @@
         "@id": "https://reelmela.in/#organization",
         "name": "ReelMela",
         "url": "https://reelmela.in/",
-        "email": "vibehai414@gmail.com"
+        "email": "hello@reelmela.in"
       }
     }
   ]
@@ -121,7 +121,7 @@
     <button type="button" id="meetGoogleBtn" class="btn btn-accent">Sign in to use Mela Meet</button>
   </div>
   <p id="meetSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="meetWho"></b> · <button type="button" id="meetSignOut" class="btn btn-line" style="padding:4px 10px;font-size:13px">Sign out</button></p>
-<div id="meetBlockedNote" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:12px;font-weight:700;max-width:640px">Your account is blocked by ReelMela, so you can't use Mela Meet. If you think this is a mistake, write to <a href="mailto:vibehai414@gmail.com" style="color:#fff;text-decoration:underline">vibehai414@gmail.com</a>.</div>
+<div id="meetBlockedNote" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:12px;font-weight:700;max-width:640px">Your account is blocked by ReelMela, so you can't use Mela Meet. If you think this is a mistake, write to <a href="mailto:support@reelmela.in" style="color:#fff;text-decoration:underline">support@reelmela.in</a>.</div>
   <div id="meetList" class="clip-cards" style="margin-top:20px"><p style="color:var(--muted);font-weight:700">Loading opted-in creators…</p></div>
 
 </div></section>
@@ -137,7 +137,7 @@
       <div class="foot-col"><h2>Resources</h2><a href="indore.html">Indore</a><a href="bhopal.html">Bhopal</a><a href="how-to-promote-an-event-with-reels.html">Promote an event with reels</a><a href="how-much-does-an-event-aftermovie-cost.html">Aftermovie cost</a><a href="how-to-hire-local-influencers-one-budget.html">Hire local influencers</a><a href="legal.html">Terms &amp; Privacy</a></div>
     </div>
   </div>
-  <div class="foot-bottom"><span>Contact: <a href="mailto:vibehai414@gmail.com">vibehai414@gmail.com</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
+  <div class="foot-bottom"><span>Contact: <a href="mailto:hello@reelmela.in">hello@reelmela.in</a></span><span><a href="legal.html">Terms, Privacy &amp; Legal</a></span><span class="foot-price">PRO ₹99/event or ₹199/month · Organizer Free / ₹4,999 / ₹19,999 per event</span></div>
 </div></footer>
 
 
@@ -357,7 +357,7 @@ function loadMeet(){
         var db2=getDb(); if(!db2) return;
         db2.collection('reports').add({reporter:meetUser.uid, reporterName:myName, reported:b.getAttribute('data-name'), reportedUid:b.getAttribute('data-uid')||'', reason:'reported from Mela Meet', createdAt:new Date().toISOString()}).then(function(){
           alert('Reported. ReelMela reviews every report. For grievance escalation, use the contact listed in Terms & Privacy.');
-        }).catch(function(){ alert('Report could not be saved — the “reports” rules may not be published yet. Email vibehai414@gmail.com instead.'); });
+        }).catch(function(){ alert('Report could not be saved — the “reports” rules may not be published yet. Email support@reelmela.in instead.'); });
       });
     });
   }).catch(function(){ list.innerHTML='<p style="color:var(--muted)">Could not load profiles — the “profiles” rules may not be published yet.</p>'; });
