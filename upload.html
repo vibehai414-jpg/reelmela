@@ -137,7 +137,9 @@
 .tp-timer{position:absolute;top:96px;right:12px;background:rgba(0,0,0,.6);color:#fff;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px}
 .tp-beat{position:absolute;top:96px;left:12px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.6);color:#2ED3B7;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
 .tp-beat span{width:10px;height:10px;border-radius:50%;background:#2ED3B7;animation:tpbeat .469s infinite}
-@keyframes tpbeat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.6}}</style>
+@keyframes tpbeat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.6}}/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
+</style>
       <div id="tpBox" style="display:none;margin-top:14px;border:2px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--surface0)">
         <div style="position:relative;background:#000">
           <video id="tpVideo" autoplay muted playsinline style="width:100%;display:block;aspect-ratio:9/16;max-height:58vh;object-fit:cover;background:#000"></video>

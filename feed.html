@@ -73,6 +73,8 @@
 /* Reels-style vertical scroll on phones: one clip at a time, snap-scroll inside the feed. */
 @media(max-width:899px){.clip-cards{display:block;max-height:78dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:thin}
 .clip-card{scroll-snap-align:start;min-height:70dvh;margin-bottom:16px}}
+/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>

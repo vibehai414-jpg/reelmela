@@ -1,7 +1,7 @@
 /* ReelMela homepage — Midnight Mela.
    3D wheel (Three.js, ported from Template A), live events from Firestore,
    creator-pack builder that writes a real hire request, GSAP reveals.
-   Everything degrades honestly: no WebGL -> bubbles rest beside the wheel;
+   Everything degrades honestly: no WebGL -> an error note is shown;
    no Firebase -> empty/error states, never sample data presented as real. */
 (function () {
   'use strict';
@@ -49,12 +49,10 @@
 
   /* ---------- 3D wheel (ported from Template A) ---------- */
   var canvas = document.getElementById('scene');
-  var quotesEl = document.querySelector('.wheel-quotes');
   var errEl = document.getElementById('scene-error');
-  var state = { scene: null, camera: null, renderer: null, wheel: null, bubbles: [] };
+  var state = { scene: null, camera: null, renderer: null, wheel: null };
 
   function showError(msg) {
-    if (quotesEl) quotesEl.classList.add('is-fallback');
     if (errEl) { errEl.style.display = 'block'; errEl.textContent = msg; }
   }
 
@@ -107,7 +105,6 @@
       var hubBall = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), new THREE.MeshStandardMaterial({ color: 0xf5b942, emissive: 0xa56c00, emissiveIntensity: 1.6, roughness: 0.3, metalness: 0.4 }));
       wheel.add(hubBall);
 
-      var bubbles = [];
       var silhouettes = [
         { color: 0xffe066, phrase: 'wave', arms: 'up', body: 0.58 },
         { color: 0xe879f9, phrase: 'camera', arms: 'down', body: 0.56 },
@@ -176,13 +173,6 @@
       scene.add(dust);
       scene.add(wheel);
 
-      var speechEls = Array.prototype.slice.call(document.querySelectorAll('.speech'));
-      speechEls.forEach(function (el) {
-        var cabin = parseInt(el.getAttribute('data-cabin'), 10) - 1;
-        if (isNaN(cabin) || cabin < 0 || cabin > 11) return;
-        bubbles.push({ el: el, cabin: cabin });
-      });
-
       var clock = new THREE.Clock();
       var angle = 0.35;
       var mouseX = 0, mouseY = 0;
@@ -196,32 +186,6 @@
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
       });
-
-      var v3 = new THREE.Vector3();
-      function updateSpeechBubbles(time) {
-        var vw = window.innerWidth;
-        bubbles.forEach(function (item, idx) {
-          var cabin = item.cabin;
-          var a = angle + cabin * Math.PI / 6;
-          var x = wheelCentre.x + Math.cos(a) * 3.65;
-          var y = wheelCentre.y + Math.sin(a) * 3.65;
-          var phase = (Math.sin(time * 0.7 + idx * 1.7) + 1) / 2;
-          var on = phase > 0.32;
-          var scale = on ? 1 : 0.85;
-          var opacity = on ? 1 : 0;
-          var offsetY = on ? 0 : 8;
-          var pos = Math.abs(x - wheelCentre.x);
-          var screenX = (x - wheelCentre.x) / 10;
-          var screenY = -0.32 + (wheelCentre.y - y) / 8;
-          v3.set(wheelCentre.x + screenX * 3.4, wheelCentre.y + screenY * 2.6, 0).project(camera);
-          var boxW = vw < 640 ? 150 : 178;
-          var px = (v3.x * 0.5 + 0.5) * vw - boxW / 2;
-          var py = (-v3.y * 0.5 + 0.5) * window.innerHeight - 66;
-          item.el.style.opacity = String(opacity);
-          item.el.style.visibility = opacity === 0 ? 'hidden' : 'visible';
-          item.el.style.transform = 'translate(' + px + 'px,' + py + 'px) scale(' + scale + ') translateY(' + offsetY + 'px)';
-        });
-      }
 
       function frame() {
         var t = clock.getElapsedTime();
@@ -244,11 +208,10 @@
         camera.position.x += (3.2 - targetX - camera.position.x) * 0.04;
         camera.lookAt(wheelCentre.x - 0.4, wheelCentre.y + 0.2, 0);
         renderer.render(scene, camera);
-        updateSpeechBubbles(t);
         requestAnimationFrame(frame);
       }
       frame();
-      state.scene = scene; state.camera = camera; state.renderer = renderer; state.wheel = wheel; state.bubbles = bubbles;
+      state.scene = scene; state.camera = camera; state.renderer = renderer; state.wheel = wheel;
     } catch (err) {
       showError('The 3D wheel did not load in this browser. You can still explore events, creators and pricing below.');
     }

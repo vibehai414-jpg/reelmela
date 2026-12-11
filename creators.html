@@ -102,6 +102,13 @@
 <style>
 /* CREATOR SIGNUP — content-type checkboxes */
 .check-row{display:flex;flex-wrap:wrap;gap:8px}
+/* The signup form reuses the shared .waitlist class, whose flex-row layout
+   (display:flex + .waitlist input{flex:1;min-width:210px}) is meant for a
+   one-line email row. On this stacked form it squeezed fields side-by-side
+   (cramped labels) and stretched the consent checkbox far from its text.
+   Undo it here only — other pages' .waitlist forms are untouched. */
+#crForm.waitlist{display:block;max-width:none;margin-top:0}
+#crForm .consent-row input{flex:none;min-width:0}
 .check-row label{display:inline-flex;align-items:center;gap:6px;margin:0;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:999px;padding:9px 14px;font-family:Nunito,sans-serif;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;cursor:pointer;min-height:44px}
 .check-row input{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .opportunity-state{grid-column:1/-1;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(145deg,rgba(46,26,82,.82),rgba(24,12,46,.96));padding:24px;min-height:145px;display:flex;flex-direction:column;justify-content:center}
@@ -114,6 +121,8 @@
 @keyframes opportunityShimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.opportunity-skeleton{animation:none;background:#241243}}
 @media(max-width:420px){.topnav-in{gap:6px}.topnav-left{gap:5px}.rm-mode-badge{font-size:10px;padding:2px 6px;letter-spacing:0}.nav-signin{padding:8px 2px;font-size:13px}}
+/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>

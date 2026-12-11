@@ -171,17 +171,7 @@ body{background:
 @media(min-width:860px){.scroll-cue{display:flex;align-items:center;gap:0}}
 @media(max-width:700px){.hero-inner{padding-top:24px;padding-bottom:120px}}
 
-/* Speech bubbles on the wheel cabins (SAMPLE quotes — see notes) */
-.wheel-quotes{position:absolute;inset:0;z-index:3;pointer-events:none}
-.speech{position:absolute;left:0;top:0;width:178px;opacity:0;visibility:hidden;background:var(--warm);color:#12081F;border:1px solid rgba(245,185,66,.65);border-radius:16px;padding:10px 14px 11px;box-shadow:0 18px 38px -14px rgba(0,0,0,.65);will-change:transform,opacity}
-.speech::after{content:"";position:absolute;right:-7px;top:50%;width:13px;height:13px;background:var(--warm);border-top:1px solid rgba(245,185,66,.65);border-right:1px solid rgba(245,185,66,.65);border-radius:2px;transform:translateY(-50%) rotate(45deg)}
-.speech-tag{display:block;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);margin-bottom:3px}
-.speech p{margin:0;font-size:14.5px;font-weight:700;line-height:1.32;color:#12081F}
-@media(max-width:640px){.speech{width:150px;padding:9px 12px 10px;border-radius:14px}.speech p{font-size:13.5px}}
-.wheel-quotes.is-fallback .speech:nth-child(-n+2){opacity:1;visibility:visible}
-.wheel-quotes.is-fallback .speech:nth-child(1){transform:translate(calc(100vw - 228px),15vh)}
-.wheel-quotes.is-fallback .speech:nth-child(2){transform:translate(calc(100vw - 214px),45vh)}
-@media(max-width:640px){.wheel-quotes.is-fallback .speech:nth-child(1){transform:translate(calc(100vw - 176px),13vh)}.wheel-quotes.is-fallback .speech:nth-child(2){transform:translate(calc(100vw - 166px),34vh)}}
+/* Wheel canvas error note (shown only if the 3D wheel fails to load) */
 #scene-error{position:absolute;inset:auto 16px 16px 16px;z-index:5;display:none;background:#3A0E2E;border:1px solid var(--pink);color:#FFF7ED;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:600}
 
 /* Marquee */
@@ -335,8 +325,9 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .home-me .greet{font-family:"Baloo 2",Nunito,sans-serif}
 @media(prefers-reduced-motion:reduce){
   .marquee-track{animation:none}
-  .speech{transition:none}
 }
+/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 </style>
 
 </head>
@@ -478,12 +469,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 <header class="hero" aria-label="ReelMela — creator video and event platform in Indore and Bhopal">
 <canvas id="scene" aria-label="A slowly turning, gold-lit ferris wheel under a midnight sky" role="img"></canvas>
 <div class="hero-shade" aria-hidden="true"></div>
-<div class="wheel-quotes" role="img" aria-label="Sample creator quotes from the wheel cabins: I got 10K views from a regular post. I just shot my first reel and got paid.">
-<div class="speech" data-cabin="1" aria-hidden="true"><span class="speech-tag">Sample</span><p>&ldquo;I got 10K views from a regular post&rdquo;</p></div>
-<div class="speech" data-cabin="10" aria-hidden="true"><span class="speech-tag">Sample</span><p>&ldquo;I just shot my first reel and got paid&rdquo;</p></div>
-<div class="speech" data-cabin="4" aria-hidden="true"><span class="speech-tag">Sample</span><p>&ldquo;I got 10K views from a regular post&rdquo;</p></div>
-<div class="speech" data-cabin="7" aria-hidden="true"><span class="speech-tag">Sample</span><p>&ldquo;I just shot my first reel and got paid&rdquo;</p></div>
-</div>
 <div id="scene-error" role="alert"></div>
 <div class="wrap hero-inner">
 <div class="home-me rm-member" aria-label="Your ReelMela home">

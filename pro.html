@@ -69,6 +69,10 @@
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
 <link rel="stylesheet" href="/assets/css/site.css?v=20261205d">
+<style>
+/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
 <h1 class="sr-h1">ReelMela PRO</h1>
@@ -107,16 +111,16 @@
          checkout. The creator emails vibehai414@gmail.com with name + Instagram
          handle + plan; the admin sends the payment details and activates PRO by
          hand after payment. Do not promise a live checkout on this page. -->
-    <div class="price-card"><h3>PRO — one event</h3><div class="price"><span data-pr="proEvent">₹99</span><span>/event</span></div>
+    <div class="price-card"><h3>PRO — one event</h3><div class="price" style="white-space:nowrap"><span data-pr="proEvent">₹99</span><span>/event</span></div>
       <ul class="tick" style="margin-top:14px;color:var(--muted)">
         <li>PRO badge on your profile</li><li>First-15-seconds placement flag in the aftermovie</li><li>HD download, no watermark</li><li><span data-pr="proBoost">1.5×</span> earning boost (<span data-pr="cap">₹3,000</span> cap still applies)</li>
       </ul>
-      <button type="button" class="btn btn-accent proBtn" data-plan="₹99/event" data-plan-key="perEvent" style="width:100%;margin-top:16px">Apply for PRO — <span data-pr="proEvent">₹99</span>/event</button></div>
+      <button type="button" class="btn btn-accent proBtn" data-plan="₹99/event" data-plan-key="perEvent" style="width:100%;margin-top:16px;white-space:nowrap">Apply for PRO — <span data-pr="proEvent">₹99</span>/event</button></div>
     <div class="price-card"><h3>PRO — monthly</h3><div class="price"><span data-pr="proMonth">₹199</span><span>/month</span></div>
       <ul class="tick" style="margin-top:14px;color:var(--muted)">
         <li>Everything in PRO per event</li><li>Every event that month, no extra charge</li><li>Priority in the feed ranking</li><li><span data-pr="proBoost">1.5×</span> earning boost (<span data-pr="cap">₹3,000</span> cap still applies)</li>
       </ul>
-      <button type="button" class="btn btn-accent proBtn" data-plan="₹199/month" data-plan-key="perMonth" style="width:100%;margin-top:16px">Apply for PRO — <span data-pr="proMonth">₹199</span>/month</button></div>
+      <button type="button" class="btn btn-accent proBtn" data-plan="₹199/month" data-plan-key="perMonth" style="width:100%;margin-top:16px;white-space:nowrap">Apply for PRO — <span data-pr="proMonth">₹199</span>/month</button></div>
   </div>
   <div class="plain-card" style="margin-top:20px" id="proApplyCard">
     <h3>Apply for PRO by email</h3>

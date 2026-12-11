@@ -190,7 +190,7 @@ ul.tick li:before{content:"★";position:absolute;left:0;color:var(--gold);font-
 .calc{border:2px solid var(--line2);border-radius:16px;background:var(--panel);padding:24px;padding-top:36px;position:relative;overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
 .calc:before{content:"";position:absolute;top:0;left:0;right:0;height:15px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,var(--cream) 18px 36px);border-bottom:2px solid rgba(0,0,0,.3)}
 label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em}
-input[type=number],input[type=text],input[type=email],select,textarea{width:100%;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px;font-family:Nunito;font-weight:600}
+input[type=tel],input[type=number],input[type=text],input[type=email],select,textarea{width:100%;background:#180C2E;border:1px solid var(--line2);color:#fff;border-radius:12px;padding:12px 13px;font-size:16px;min-height:48px;font-family:Nunito;font-weight:600}
 textarea{min-height:110px;resize:vertical;line-height:1.5;font-size:14.5px}
 select{appearance:none}
 /* HINDI STUDIO */

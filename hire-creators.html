@@ -169,6 +169,8 @@
 /* Creator-type pills — same look as the toggle-row buttons, multi-select */
 #hireTypes button{border:1px solid var(--line);background:#150A26;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;min-height:38px;font-family:"Baloo 2";font-size:13.5px;transition:.15s}
 #hireTypes button.active{background:var(--gold);color:#33124D;border-color:var(--gold)}
+/* Keep content clear of the sticky bottom tab bar on phones (merged Mac UI fix, Dec 2026). */
+@media(max-width:899px){body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
