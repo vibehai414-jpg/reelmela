@@ -47,7 +47,22 @@
     fill('sponsorRange', P.fmtRange(P.sponsor.min, P.sponsor.max));
   }
 
-  /* ---------- 3D wheel (ported from Template A) ---------- */
+  /* ---------- 3D wheel (ported from Template A) ----------
+     Faithful port of the template's wheel, using its own constants:
+     R=5, FOV 46, 0.07 rad/s clockwise, 60+60 rim bulbs, box cabins
+     with lit windows + phone silhouette, A-frame legs + ground glow,
+     ACES 1.12 + FogExp2, 340 particles + 420 stars, lerped parallax.
+     Two deliberate adaptations, not omissions:
+     - The SAMPLE quote overlays are NOT ported (DOM, not 3D; they
+       covered the headline and are not real creator quotes).
+     - Framing keeps the live hero's 580px left column + 20% canvas
+       shift, so the desktop rig sits left of the template's (3.6) to
+       land the wheel at the same place on screen.
+     Also fixed while porting: the live cabins' counter-rotation had
+     the wrong sign (angle + i*PI/6), which tilted every cabin except
+     the top and bottom ones; upright is angle - i*PI/6. The legs and
+     floor also used to rotate with the wheel; they now sit on the
+     static rig, as in the template. */
   var canvas = document.getElementById('scene');
   var errEl = document.getElementById('scene-error');
   var state = { scene: null, camera: null, renderer: null, wheel: null };
@@ -62,151 +77,262 @@
       var w = canvas.clientWidth || window.innerWidth;
       var h = canvas.clientHeight || window.innerHeight;
       var scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x12081f, 0.016);
       var camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 1000);
-      camera.position.set(3.2, 2.2, 15);
+      camera.position.set(0, 0.4, 17.5);
       var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
       renderer.setSize(w, h, false);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-      var key = new THREE.DirectionalLight(0xffd98a, 1.6);
-      key.position.set(5, 9, 6); scene.add(key);
-      var rim = new THREE.DirectionalLight(0x7c3aed, 2.1);
-      rim.position.set(-7, 4, -4); scene.add(rim);
-      var magenta = new THREE.PointLight(0xe879f9, 90, 26);
-      magenta.position.set(3.5, -1.2, 5); scene.add(magenta);
+      /* Template A lighting */
+      scene.add(new THREE.AmbientLight(0x8b7bb8, 1.15));
+      var key = new THREE.DirectionalLight(0xfff1d6, 2.0);
+      key.position.set(6, 9, 8); scene.add(key);
+      var goldPt = new THREE.PointLight(0xf5b942, 60, 40);
+      goldPt.position.set(4, 2, 6); scene.add(goldPt);
+      var magPt = new THREE.PointLight(0xe879f9, 42, 38);
+      magPt.position.set(-7, -2, 5); scene.add(magPt);
 
+      /* Rig (static) + wheel (rotating) */
+      var rig = new THREE.Group();
+      scene.add(rig);
       var wheel = new THREE.Group();
-      var wheelCentre = new THREE.Vector3(0.85, 0.35, 0);
-      wheel.position.copy(wheelCentre);
-      var metal = new THREE.MeshStandardMaterial({ color: 0x8f7ee6, metalness: 0.7, roughness: 0.3, emissive: 0x1e1247, emissiveIntensity: 0.6 });
-      var hubGeo = new THREE.TorusGeometry(2.95, 0.065, 10, 110);
-      var hub = new THREE.Mesh(hubGeo, new THREE.MeshStandardMaterial({ color: 0x3b2568, metalness: 0.5, roughness: 0.4, emissive: 0x1a0c33, emissiveIntensity: 0.6 }));
-      wheel.add(hub);
-      var innerGeo = new THREE.TorusGeometry(1.5, 0.05, 10, 64);
-      wheel.add(new THREE.Mesh(innerGeo, metal));
-      var outerGeo = new THREE.TorusGeometry(2.95, 0.12, 12, 110);
-      wheel.add(new THREE.Mesh(outerGeo, new THREE.MeshStandardMaterial({ color: 0xf5b942, metalness: 0.65, roughness: 0.3, emissive: 0x6b4d00, emissiveIntensity: 0.8 })));
-      for (var i = 0; i < 8; i++) {
-        var a = (i / 8) * Math.PI * 2;
-        var spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.95, 8), metal);
-        spoke.position.set(Math.cos(a) * 1.475, Math.sin(a) * 1.475, 0);
+      rig.add(wheel);
+
+      var goldMat = new THREE.MeshStandardMaterial({ color: 0xf5b942, metalness: 0.65, roughness: 0.3, emissive: 0x6b4d00, emissiveIntensity: 0.8 });
+      var goldHubMat = new THREE.MeshStandardMaterial({ color: 0xf5b942, metalness: 0.9, roughness: 0.3, emissive: 0xa86e0a, emissiveIntensity: 0.7 });
+      var purpleMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.5, roughness: 0.4, emissive: 0x2c0a5e, emissiveIntensity: 0.8 });
+      var spokeMat = new THREE.MeshStandardMaterial({ color: 0xc9b8f5, metalness: 0.6, roughness: 0.35, emissive: 0x2a1a5e, emissiveIntensity: 0.4 });
+      var legMat = new THREE.MeshStandardMaterial({ color: 0x2a1650, metalness: 0.4, roughness: 0.55 });
+      var magentaMat = new THREE.MeshStandardMaterial({ color: 0xe879f9, metalness: 0.5, roughness: 0.4, emissive: 0x7a1e6e, emissiveIntensity: 0.6 });
+
+      /* Rims: gold outer, purple inner, purple back rim */
+      wheel.add(new THREE.Mesh(new THREE.TorusGeometry(5, 0.07, 20, 140), goldMat));
+      wheel.add(new THREE.Mesh(new THREE.TorusGeometry(4.15, 0.045, 16, 120), purpleMat));
+      var backRim = new THREE.Mesh(new THREE.TorusGeometry(5, 0.05, 10, 110), purpleMat);
+      backRim.position.z = -0.9; wheel.add(backRim);
+
+      /* 12 lavender spokes + cross-braces tying front rim to back rim */
+      for (var i = 0; i < 12; i++) {
+        var a = (i / 12) * Math.PI * 2;
+        var spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5, 8), spokeMat);
+        spoke.position.set(Math.cos(a) * 2.5, Math.sin(a) * 2.5, 0);
         spoke.rotation.z = a + Math.PI / 2;
         wheel.add(spoke);
+        var brace = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), spokeMat);
+        brace.position.set(Math.cos(a) * 5, Math.sin(a) * 5, -0.45);
+        brace.rotation.x = Math.PI / 2;
+        wheel.add(brace);
       }
-      var legMat = new THREE.MeshStandardMaterial({ color: 0x2a1650, metalness: 0.4, roughness: 0.55 });
-      [-0.8, 0.8].forEach(function (x) {
-        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.2, 8), legMat);
-        leg.position.set(x, -2.05, 0); leg.rotation.z = x * -0.34;
-        wheel.add(leg);
-      });
-      var floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 0.1), new THREE.MeshBasicMaterial({ color: 0x1a0e33 }));
-      floor.position.set(0, -4.05, 0); wheel.add(floor);
-      var hubBall = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), new THREE.MeshStandardMaterial({ color: 0xf5b942, emissive: 0xa56c00, emissiveIntensity: 1.6, roughness: 0.3, metalness: 0.4 }));
-      wheel.add(hubBall);
 
-      var silhouettes = [
-        { color: 0xffe066, phrase: 'wave', arms: 'up', body: 0.58 },
-        { color: 0xe879f9, phrase: 'camera', arms: 'down', body: 0.56 },
-        { color: 0x2ed3b7, phrase: 'point', arms: 'up', body: 0.6 },
-        { color: 0xff8b3d, phrase: 'wave', arms: 'down', body: 0.57 },
-        { color: 0xf5b942, phrase: 'point', arms: 'up', body: 0.59 },
-        { color: 0x9e7bff, phrase: 'camera', arms: 'down', body: 0.56 },
-        { color: 0xff8fa3, phrase: 'wave', arms: 'up', body: 0.58 },
-        { color: 0x60d9b2, phrase: 'camera', arms: 'down', body: 0.57 },
-        { color: 0xffc94d, phrase: 'point', arms: 'up', body: 0.6 },
-        { color: 0xc4b5fd, phrase: 'wave', arms: 'down', body: 0.56 },
-        { color: 0xf472b6, phrase: 'camera', arms: 'up', body: 0.58 },
-        { color: 0xfbbf24, phrase: 'point', arms: 'down', body: 0.59 }
-      ];
+      /* Hub: gold ball + magenta ring (counter-rotates, on the rig) */
+      var hubBall = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 18), goldHubMat);
+      hubBall.position.z = -0.45; wheel.add(hubBall);
+      var hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 10, 48), magentaMat);
+      hubRing.position.z = -0.45; rig.add(hubRing);
+
+      /* Rim bulbs: 60 outer + 60 inner, colours cycling gold/magenta/warm/lavender */
+      var bulbCols = [0xffd98a, 0xe879f9, 0xfff7ed, 0xa78bfa];
+      var bulbMats = bulbCols.map(function (c) { return new THREE.MeshBasicMaterial({ color: c }); });
+      var bulbGeo = new THREE.SphereGeometry(0.09, 10, 8);
+      for (var b = 0; b < 60; b++) {
+        var ba = (b / 60) * Math.PI * 2;
+        var ob = new THREE.Mesh(bulbGeo, bulbMats[b % 4]);
+        ob.position.set(Math.cos(ba) * 5, Math.sin(ba) * 5, 0.14);
+        wheel.add(ob);
+        var ib = new THREE.Mesh(bulbGeo, bulbMats[b % 4]);
+        ib.scale.setScalar(0.7);
+        ib.position.set(Math.cos(ba) * 4.15, Math.sin(ba) * 4.15, 0.1);
+        wheel.add(ib);
+      }
+
+      /* Cabins: box gondolas, 6 colours cycling, gold pyramid roof,
+         lit window front + back, gold base, and the template's
+         head-and-shoulders silhouette holding a tilted phone. */
+      var cabinCols = [0x7c3aed, 0xe879f9, 0xb45309, 0x6d28d9, 0xc026d3, 0xd97706];
+      var windowMat = new THREE.MeshBasicMaterial({ color: 0xffd98a });
+      var figureMat = new THREE.MeshStandardMaterial({ color: 0x2a1450, roughness: 0.9 });
+      var phoneMat = new THREE.MeshStandardMaterial({ color: 0x12081f, roughness: 0.9 });
       var cabinData = [];
       for (var c = 0; c < 12; c++) {
         var ang = (c / 12) * Math.PI * 2;
         var pivot = new THREE.Group();
         pivot.rotation.z = ang;
         var holder = new THREE.Group();
-        holder.position.y = 3.65;
+        holder.position.set(0, 5, -0.45);
         var gondola = new THREE.Group();
-        gondola.position.z = 0.24;
-        var body = new THREE.Mesh(new THREE.CapsuleGeometry(0.225, 0.34, 4, 12),
-          new THREE.MeshStandardMaterial({ color: silhouettes[c].color, metalness: 0.4, roughness: 0.45 }));
-        body.scale.set(1.05, 1, 0.85);
-        body.position.y = -0.06; body.userData.baseY = -0.06;
-        gondola.add(body);
-        var head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12),
-          new THREE.MeshStandardMaterial({ color: 0x1a0e33, roughness: 0.9 }));
-        head.position.y = 0.22; head.userData.baseY = 0.22;
-        gondola.add(head);
-        var roof = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.045, 0.5),
-          new THREE.MeshStandardMaterial({ color: 0x2a1650, metalness: 0.4, roughness: 0.5 }));
-        roof.position.y = 0.32; gondola.add(roof);
-        var bulbGeo = new THREE.SphereGeometry(0.032, 8, 8);
-        var bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe066 });
-        var bulbL = new THREE.Mesh(bulbGeo, bulbMat); bulbL.position.set(-0.28, 0.2, 0.18); gondola.add(bulbL);
-        var bulbR = new THREE.Mesh(bulbGeo, bulbMat); bulbR.position.set(0.28, 0.2, 0.18); gondola.add(bulbR);
+        var hanger = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.55, 0.07), legMat);
+        hanger.position.y = -0.275; gondola.add(hanger);
+        var roof = new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.42, 4), goldMat);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = -0.76; gondola.add(roof);
+        var col = cabinCols[c % 6];
+        var bodyMat = new THREE.MeshStandardMaterial({ color: col, metalness: 0.3, roughness: 0.5, emissive: col, emissiveIntensity: 0.18 });
+        var body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.78, 0.85), bodyMat);
+        body.position.y = -1.36; gondola.add(body);
+        var winF = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), windowMat);
+        winF.position.set(0, -1.36, 0.43); gondola.add(winF);
+        var winB = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.4), windowMat);
+        winB.position.set(0, -1.36, -0.43); winB.rotation.y = Math.PI; gondola.add(winB);
+        var base = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.92), goldMat);
+        base.position.y = -1.8; gondola.add(base);
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 12), figureMat);
+        head.scale.z = 0.45; head.position.set(-0.06, -1.24, 0.46); gondola.add(head);
+        var shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), figureMat);
+        shoulders.scale.set(1.15, 0.72, 0.4); shoulders.position.set(-0.06, -1.51, 0.46); gondola.add(shoulders);
+        var phone = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.2, 0.03), phoneMat);
+        phone.position.set(0.2, -1.33, 0.47); phone.rotation.z = -0.18; gondola.add(phone);
         holder.add(gondola);
         pivot.add(holder);
         wheel.add(pivot);
-        cabinData.push({ pivot: pivot, gondola: gondola, body: body, head: head });
+        cabinData.push({ pivot: pivot, gondola: gondola });
       }
+
+      /* Supports — static on the rig, never rotating with the wheel */
+      [-1, 1].forEach(function (s) {
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 7.6, 10), legMat);
+        leg.position.set(s * 1.85, -3.35, 0);
+        leg.rotation.z = s * 0.265;
+        rig.add(leg);
+        var foot = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.28, 1.3), goldMat);
+        foot.position.set(s * 2.85, -7.02, 0);
+        rig.add(foot);
+      });
+      var crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 8), legMat);
+      crossbar.rotation.z = Math.PI / 2;
+      crossbar.position.set(0, -4.6, 0);
+      rig.add(crossbar);
+      var glowCanvas = document.createElement('canvas');
+      glowCanvas.width = glowCanvas.height = 256;
+      var gctx = glowCanvas.getContext('2d');
+      var grad = gctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, 'rgba(245,185,66,0.5)');
+      grad.addColorStop(0.45, 'rgba(124,58,237,0.28)');
+      grad.addColorStop(1, 'rgba(124,58,237,0)');
+      gctx.fillStyle = grad; gctx.fillRect(0, 0, 256, 256);
+      var glowTex = new THREE.CanvasTexture(glowCanvas);
+      var glow = new THREE.Mesh(new THREE.CircleGeometry(9.5, 48),
+        new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false }));
+      glow.rotation.x = -Math.PI / 2;
+      glow.position.y = -7.05;
+      rig.add(glow);
+
+      /* Moon (kept from the live wheel) */
       var moon = new THREE.Mesh(new THREE.CircleGeometry(0.55, 40),
         new THREE.MeshBasicMaterial({ color: 0xffe066 }));
       moon.position.set(-3.4, 3.4, -3.8); scene.add(moon);
+
+      /* Stars — 420, two colours, far plane z=-14 */
       var starGeo = new THREE.BufferGeometry();
       var starPos = new Float32Array(420 * 3);
+      var starCol = new Float32Array(420 * 3);
+      var starA = new THREE.Color(0xfff7ed), starB = new THREE.Color(0xcdbcf7);
       for (var s = 0; s < 420; s++) {
-        starPos[s * 3] = (Math.random() - 0.5) * 30;
-        starPos[s * 3 + 1] = Math.random() * 11 - 3.2;
-        starPos[s * 3 + 2] = -3 - Math.random() * 6;
+        starPos[s * 3] = (Math.random() - 0.5) * 70;
+        starPos[s * 3 + 1] = (Math.random() - 0.5) * 36;
+        starPos[s * 3 + 2] = -14 + (Math.random() - 0.5) * 10;
+        var sc = (s % 2 === 0) ? starA : starB;
+        starCol[s * 3] = sc.r; starCol[s * 3 + 1] = sc.g; starCol[s * 3 + 2] = sc.b;
       }
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff7ed, size: 0.065, transparent: true, opacity: 0.9 })));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.07, vertexColors: true, transparent: true, opacity: 0.6 })));
+
+      /* Floating particles — 340 soft sprites, four colours, additive */
+      var spriteCanvas = document.createElement('canvas');
+      spriteCanvas.width = spriteCanvas.height = 64;
+      var sctx = spriteCanvas.getContext('2d');
+      var sgrad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      sgrad.addColorStop(0, 'rgba(255,255,255,1)');
+      sgrad.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+      sgrad.addColorStop(1, 'rgba(255,255,255,0)');
+      sctx.fillStyle = sgrad; sctx.fillRect(0, 0, 64, 64);
+      var spriteTex = new THREE.CanvasTexture(spriteCanvas);
       var dustGeo = new THREE.BufferGeometry();
-      var dustPos = new Float32Array(240 * 3);
-      for (var d = 0; d < 240; d++) {
-        dustPos[d * 3] = (Math.random() - 0.5) * 24;
-        dustPos[d * 3 + 1] = Math.random() * 9 - 2.6;
-        dustPos[d * 3 + 2] = -2 - Math.random() * 5;
+      var dustPos = new Float32Array(340 * 3);
+      var dustCol = new Float32Array(340 * 3);
+      var dustCols = [new THREE.Color(0xf5b942), new THREE.Color(0xe879f9), new THREE.Color(0xa78bfa), new THREE.Color(0xfff7ed)];
+      for (var d = 0; d < 340; d++) {
+        dustPos[d * 3] = (Math.random() - 0.5) * 34;
+        dustPos[d * 3 + 1] = (Math.random() - 0.5) * 20;
+        dustPos[d * 3 + 2] = (Math.random() - 0.5) * 14;
+        var dc = dustCols[d % 4];
+        dustCol[d * 3] = dc.r; dustCol[d * 3 + 1] = dc.g; dustCol[d * 3 + 2] = dc.b;
       }
       dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-      var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xf5b942, size: 0.09, transparent: true, opacity: 0.85 }));
+      dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+      var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, map: spriteTex, depthWrite: false }));
       scene.add(dust);
-      scene.add(wheel);
+
+      /* Framing — Template A layout(), adapted for the live hero's
+         580px left column + 20% canvas shift: on desktop the lookAt
+         sits right of the rig so the wheel lands at the same place
+         on screen as the template's (centre ~2/3 across). */
+      var lookTarget = new THREE.Vector3(3.2, 0.2, 0);
+      function layout() {
+        var vw = window.innerWidth;
+        if (vw >= 860) {
+          rig.position.set(2.4, 0.55, 0);
+          camera.position.z = 17.5;
+          lookTarget.set(3.2, 0.2, 0);
+        } else if (vw >= 600) {
+          rig.position.set(1.6, 1.4, 0);
+          camera.position.z = 19.5;
+          lookTarget.set(0.88, 0.2, 0);
+        } else {
+          rig.position.set(0, 3.1, 0);
+          camera.position.z = 22.5;
+          lookTarget.set(0, 0.2, 0);
+        }
+        camera.aspect = (canvas.clientWidth || vw) / (canvas.clientHeight || window.innerHeight);
+        camera.updateProjectionMatrix();
+      }
+      layout();
 
       var clock = new THREE.Clock();
+      var t = 0;
       var angle = 0.35;
-      var mouseX = 0, mouseY = 0;
+      var mouseX = 0, mouseY = 0, parX = 0, parY = 0;
       window.addEventListener('pointermove', function (e) {
         mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
         mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
       }, { passive: true });
       window.addEventListener('resize', function () {
-        var nw = window.innerWidth, nh = window.innerHeight;
-        renderer.setSize(nw, nh, false);
-        camera.aspect = nw / nh;
-        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        layout();
       });
 
       function frame() {
-        var t = clock.getElapsedTime();
-        var spin = reduced ? 0.0002 : 0.1;
-        angle += spin * 0.016;
+        var dt = Math.min(clock.getDelta(), 0.05);
+        t += dt;
+        if (!reduced) angle += 0.07 * dt;
         wheel.rotation.z = -angle;
+        hubRing.rotation.z = -angle * 0.6;
         cabinData.forEach(function (cabin, i) {
-          cabin.gondola.rotation.z = angle + i * Math.PI / 6;
-          var sway = Math.sin(t * 1.3 + i * 1.1) * 0.03;
-          cabin.gondola.rotation.x = sway;
-          cabin.gondola.position.y = Math.sin(t * 1.5 + i) * 0.02;
-          cabin.body.position.y = cabin.body.userData.baseY + Math.sin(t * 2.2 + i * 0.7) * 0.02;
-          cabin.head.position.y = cabin.head.userData.baseY + Math.cos(t * 1.9 + i * 0.9) * 0.018;
+          /* Upright: counter the wheel (-angle) and the pivot (+i*PI/6) */
+          cabin.gondola.rotation.z = angle - i * Math.PI / 6;
+          if (!reduced) {
+            cabin.gondola.rotation.x = Math.sin(t * 1.3 + i * 1.1) * 0.03;
+            cabin.gondola.position.y = Math.sin(t * 1.5 + i) * 0.02;
+          }
         });
-        dust.position.y = Math.sin(t * 0.4) * 0.18;
-        dust.rotation.z = t * 0.01;
-        var targetY = mouseY * 0.5;
-        var targetX = mouseX * 0.4;
-        camera.position.y += (2.2 - targetY - camera.position.y) * 0.04;
-        camera.position.x += (3.2 - targetX - camera.position.x) * 0.04;
-        camera.lookAt(wheelCentre.x - 0.4, wheelCentre.y + 0.2, 0);
+        if (!reduced) {
+          dust.rotation.y = t * 0.012;
+          dust.position.y = Math.sin(t * 0.35) * 0.25;
+          parX += (mouseX - parX) * 0.045;
+          parY += (mouseY - parY) * 0.045;
+          camera.position.x = parX * 1.1;
+          camera.position.y = 0.4 - parY * 0.7;
+          rig.rotation.y = parX * 0.06;
+        } else {
+          camera.position.x = 0;
+          camera.position.y = 0.4;
+          rig.rotation.y = 0;
+        }
+        camera.lookAt(lookTarget);
         renderer.render(scene, camera);
         requestAnimationFrame(frame);
       }
