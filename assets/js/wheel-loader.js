@@ -92,7 +92,7 @@
     function done() {
       if (timer) clearInterval(timer);
       set(100);
-      setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 550); }, opts.holdMs || 1100);
+      setTimeout(function () { Array.prototype.forEach.call(el.querySelectorAll('.rmw-cloud'), function (c) { c.remove(); }); el.classList.add('out'); setTimeout(function () { el.remove(); }, 550); }, opts.holdMs || 1100);
     }
 
     function auto(ms) {
