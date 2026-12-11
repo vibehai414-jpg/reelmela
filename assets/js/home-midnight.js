@@ -267,17 +267,19 @@
       var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, map: spriteTex, depthWrite: false }));
       scene.add(dust);
 
-      /* Framing — Template A layout(), adapted for the live hero's
-         580px left column + 20% canvas shift: on desktop the lookAt
-         sits right of the rig so the wheel lands at the same place
-         on screen as the template's (centre ~2/3 across). */
-      var lookTarget = new THREE.Vector3(3.2, 0.2, 0);
+      /* Framing — Template A layout(): on desktop the lookAt sits
+         LEFT of the rig, so the wheel lands at ~2/3 across the
+         screen, clear of the 580px headline column on the left.
+         (The 20% canvas shift is gone — it was removed — so the
+         camera alone must place the wheel right. lookAt right of
+         the rig pulls the wheel to the centre, behind the headline.) */
+      var lookTarget = new THREE.Vector3(-2.7, 0.2, 0);
       function layout() {
         var vw = window.innerWidth;
         if (vw >= 860) {
           rig.position.set(2.4, 0.55, 0);
           camera.position.z = 17.5;
-          lookTarget.set(3.2, 0.2, 0);
+          lookTarget.set(-2.7, 0.2, 0);
         } else if (vw >= 600) {
           rig.position.set(1.6, 1.4, 0);
           camera.position.z = 19.5;
