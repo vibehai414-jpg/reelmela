@@ -78,7 +78,7 @@
 
     <div class="cta-box" style="margin-bottom:18px">
       <h3 style="margin:0 0 6px">How you earn from this event</h3>
-      <p style="color:var(--muted);font-size:14.5px;margin:0">The aftermovie is free and pays ₹0. You earn from verified views on the one video you post on your own account, with ReelMela mentioned, tagged and collaged in — your verified views ÷ total verified views × <b id="evPoolNote" style="color:#fff">the pool</b>, capped at 30% per creator, ₹100 minimum payout.</p>
+      <p id="evEarnNote" style="color:var(--muted);font-size:14.5px;margin:0">The aftermovie is free and pays ₹0. You earn from verified views on the one video you post on your own account, with ReelMela mentioned, tagged and collaged in — your verified views ÷ total verified views × <b id="evPoolNote" style="color:#fff">the pool</b>, capped at 30% per creator, ₹100 minimum payout.</p>
     </div>
 
     <div class="plain-card" id="applyCard">
@@ -170,7 +170,7 @@ function render(){
     ['<b>'+esc(ev.date||'—')+'</b>','Date'],
     ['<b>'+esc(ev.venue||'—')+'</b>','Venue'],
     ['<b>'+esc(ev.type||'Other')+'</b>','Type'],
-    ['<b>'+fmtRs(ev.pool)+'</b>','Prize pool'],
+    ['<b>'+(Number(ev.pool)>0?fmtRs(ev.pool):'No cash')+'</b>','Prize pool'],
     ['<b>'+esc(ev.visibility||'public')+'</b>','Access'],
     ['<b>'+(ev.workMode==='wfm'||ev.workMode==='remote'?'🏠 Work from home':'📍 On site')+'</b>','Work mode'],
     ['<b>'+esc((ev.organiser&&ev.organiser.name)||'ReelMela')+'</b>','Organiser']
@@ -178,7 +178,8 @@ function render(){
   document.getElementById('evMeta').innerHTML=meta.map(function(m){ return '<div>'+m[0]+'<small>'+m[1]+'</small></div>'; }).join('');
   var types=(ev.creatorTypes||[]);
   document.getElementById('evTypes').innerHTML=types.length?'<span style="color:var(--muted);font-weight:700;font-size:13px">Creators wanted: </span>'+types.map(function(t){ return '<span class="pill">'+esc(t)+'</span>'; }).join(''):'';
-  document.getElementById('evPoolNote').textContent=fmtRs(ev.pool)+' pool';
+  if(Number(ev.pool)>0){ document.getElementById('evPoolNote').textContent=fmtRs(ev.pool)+' pool'; }
+  else { document.getElementById('evEarnNote').textContent='This event pays no cash. The reward is in the organiser\u2019s notes above \u2014 read them before you apply. The aftermovie is free and pays \u20b90.'; }
   /* Quota: creators only ever see the % approved, never raw counts.
      Live events (from Firestore) show the bar; the 3 demo events only
      show the expected range, since they have no live count behind them. */
