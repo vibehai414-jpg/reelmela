@@ -15,7 +15,7 @@ User (phone browser, PWA)
   └─ No backend server. No Cloud Functions. No Blaze.
 ```
 
-- **Live URL:** https://reelmela.overc.in/ (GitHub Pages, `server: GitHub.com`, DNS → `vibehai414-jpg.github.io`, IPs 185.199.108–111.153).
+- **Live URL:** https://reelmela.in/ (GitHub Pages, `server: GitHub.com`, DNS → `vibehai414-jpg.github.io`, IPs 185.199.108–111.153).
 - **Repo:** `vibehai414-jpg/reelmela`, branch `main`, public. GitHub Pages serves the **repo root**. `site/` is a separate older variant, NOT a mirror of root and NOT the live site — do not copy root files into it. It still contains stale references and old broken QRs; its auth pages now just redirect to the root pages.
 - **Deploy:** push to `main` → GitHub Pages rebuilds, usually live in ~60 seconds. Wait before live verification.
 
@@ -99,7 +99,7 @@ Key patterns:
 1. **Bundle site changes into ONE push** where possible — not each small change separately.
 2. **Do NOT ask for permission to push on GitHub.** Pushes go only to `vibehai414-jpg/reelmela` on `main`. (The push tool still raises an approval card; the owner chooses "Allow always" on it.)
 3. **Before any push:** check remote `main` HEAD and the relevant live pages; re-sync the local snapshot if needed — the local snapshot at `~/workspace/reelmela-repo` repeatedly falls behind because the owner and a side chat also push. Check live pages for lines the local copy may be missing, especially after user PRs. A stale push once clobbered the wheel-loader line on 5 pages (restored in commit `7738280`).
-4. **Never push the local `CNAME`** (it holds `reelmela.in`) until reelmela.in DNS points to GitHub. Live CNAME stays `reelmela.overc.in`.
+4. **Never push the local `CNAME`** (it holds `reelmela.in`) until reelmela.in DNS points to GitHub. Live CNAME stays `reelmela.in`.
 5. **Never delete `google64243c716fa6dc14.html`** — Search Console verification depends on it.
 6. **Text push route:** `github push-files --owner vibehai414-jpg --repo reelmela --branch main --message <msg> --source-dir ~/workspace/reelmela-repo --paths-file <NUL-delimited manifest>`. The push tool **cannot push binaries** (PNG/JPG/woff2) — upload those via the GitHub web UI (worked 5 Dec 2026 for the 4 hero images).
 7. **After push:** wait ~60s (GitHub Pages lag), then verify live (HTTP 200 + the changed content actually present).
@@ -108,7 +108,7 @@ Key patterns:
 ## 8. Domains & the reelmela.in migration (OPEN — blocked on KYC)
 
 - **overc.in:** OVERC — Digital Udhaar Khata, live on Vercel. Do not disturb. GoDaddy login is Sign in with Google as agrawalgopal777@gmail.com.
-- **reelmela.overc.in:** live ReelMela site (GitHub Pages). A subdomain does not hurt OVERC SEO — Google treats it as a mostly separate site.
+- **reelmela.in:** live ReelMela site (GitHub Pages). A subdomain does not hurt OVERC SEO — Google treats it as a mostly separate site.
 - **reelmela.in:** bought 28 Nov 2026 via GoDaddy; DNS locked by Registrar Hold pending **.IN KYC**. After KYC: delete parked A record, add 4 GitHub A records, replace www CNAME with `vibehai414-jpg.github.io`, push the held CNAME bundle, add reelmela.in to Firebase Auth authorised domains, update Instagram bio link, regenerate QR codes. Read `~/workspace/custom-skills/verify_custom_domain_dns_before_redirect/SKILL.md` before any domain redirect work. Price seen: ₹1 first year on a 3-year term, renewal ₹899/yr; price actually paid not confirmed.
 
 ## 9. Scaling plan (what breaks first, in order)

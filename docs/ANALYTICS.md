@@ -54,7 +54,7 @@ var SENTRY_LOADER_KEY = ''; /* TODO(Gopal): Sentry loader key */
 ```
 
 * **Cloudflare Web Analytics**: dash.cloudflare.com → *Analytics & Logs → Web Analytics → Add
-  a site* → `reelmela.overc.in` → copy the `token` from the JS snippet into `CF_BEACON_TOKEN`. It
+  a site* → `reelmela.in` → copy the `token` from the JS snippet into `CF_BEACON_TOKEN`. It
   works even though the site is hosted on GitHub Pages. It is free and uses no cookies.
 * **Sentry** (JS errors): sentry.io → create a *Browser JavaScript* project → *Settings → Client
   Keys (DSN) → Loader Script* → copy the key from `https://js.sentry-cdn.com/<KEY>.min.js` into

@@ -6,7 +6,7 @@ Gopal has to do by hand in Firebase.
 
 ## Which files are live
 
-`reelmela.overc.in` is served by **GitHub Pages from the repo root** (checked 1 Dec 2026:
+`reelmela.in` is served by **GitHub Pages from the repo root** (checked 1 Dec 2026:
 the response header is `server: GitHub.com` and DNS points at `185.199.108–111.153`, which is
 `vibehai414-jpg.github.io`). There is no `wrangler.toml`/`wrangler.jsonc` in the repo, and no
 Cloudflare headers on the response. If a Cloudflare Workers Build also runs on push, it is not
@@ -23,7 +23,7 @@ what serves the domain today.
 
 | # | Cause on `main` (before this PR) | Fix in Auth v2 |
 |---|---|---|
-| 1 | **Saved admin password on the same origin.** `admin.html` had an email + password form and a "Set login password" form. The set-password form had **no username field**, so Chrome/Safari saved a password with a blank or wrong username for `reelmela.overc.in`, then offered it in *every* password box on the site (sign-in, sign-up). The admin form also showed `agrawalgopal777@gmail.com` as a placeholder. | Admin is **Google-only** now. Both admin password forms are gone. Every field has the right `autocomplete` (`username` + `current-password` to sign in; `name`, `email`, `new-password` to sign up; `one-time-code` for OTP). Field `name`s are distinct, and nothing is prefilled. **Gopal: delete the old saved password for reelmela.overc.in in the browser's password manager.** |
+| 1 | **Saved admin password on the same origin.** `admin.html` had an email + password form and a "Set login password" form. The set-password form had **no username field**, so Chrome/Safari saved a password with a blank or wrong username for `reelmela.in`, then offered it in *every* password box on the site (sign-in, sign-up). The admin form also showed `agrawalgopal777@gmail.com` as a placeholder. | Admin is **Google-only** now. Both admin password forms are gone. Every field has the right `autocomplete` (`username` + `current-password` to sign in; `name`, `email`, `new-password` to sign up; `one-time-code` for OTP). Field `name`s are distinct, and nothing is prefilled. **Gopal: delete the old saved password for reelmela.in in the browser's password manager.** |
 | 2 | **One Firebase session for admin and public pages.** Firebase Auth keeps the session per origin (LOCAL persistence in IndexedDB). Signing in on `/admin.html` signs you in on `/auth.html`, `/upload.html`, `/site/*`… so the public site "auto-logged in" as the admin. | We keep LOCAL persistence (people want to stay signed in), but the session is never *used* silently. If `/auth.html` finds a session, it shows **"Signed in as X · Continue · Use a different account"** and waits for a tap. Google always opens with `prompt=select_account`. |
 | 3 | **`onAuthStateChanged` auto-redirects.** `assets/js/account.js` (sign-in page) ran `routeSignedIn()` 1 s after any existing session and jumped to `profile.html`. `signup.html` jumped to `profile.html` after 1.4 s. `site/auth.html` did the same (`finalize → goProfile`). Each page also added its own listener (upload, meet, events, profile, welcome, site.js…). | **One listener** in `assets/js/account.js` (`window.RM`). Pages subscribe with `RM.onUser(cb)`. The auth page **never redirects by itself**. Private pages use `RM.requireLogin()` (signed out → `/auth.html?next=…`). |
 | 4 | **`getRedirectResult()` on every load.** The sign-in, sign-up, admin and admin-login pages all called it on load. So a pending redirect sign-in that started on another page was picked up and routed on whichever page loaded next. `site/admin-login.html` even fell back to `signInWithRedirect` when the user **closed** the Google popup (`popup-closed-by-user`). Closing the popup therefore started a full-page Google sign-in. | The redirect fallback is used **only** for `popup-blocked`. `getRedirectResult()` is read **only** when this page started the redirect (a `sessionStorage` flag). Closing the popup shows a friendly message, and nothing else happens. |
@@ -103,7 +103,7 @@ termsAcceptedAt, profileComplete, profileCompletedAt`. Users can change `dpdp` l
 ## 4. Gopal's manual steps (I can't do these for you)
 
 1. **Create your admin doc**
-   1. Open `https://reelmela.overc.in/auth.html?next=/admin.html` → Continue with Google →
+   1. Open `https://reelmela.in/auth.html?next=/admin.html` → Continue with Google →
       pick **agrawalgopal777@gmail.com**. (It still works through the email fallback.)
    2. In the dashboard, open **Settings** → copy **Your Firebase uid**. You can also find it in
       Firebase console → Authentication → Users → the *User UID* column.
@@ -122,9 +122,9 @@ termsAcceptedAt, profileComplete, profileCompletedAt`. Users can change `dpdp` l
 3. **Later**: once step 1 is done and you have checked that `/admin.html` still opens, delete the
    `|| request.auth.token.email == "agrawalgopal777@gmail.com"` line in `firestore.rules`, and the
    `FALLBACK_ADMIN_EMAIL` in `assets/js/account.js`, then publish again.
-4. **Browser clean-up**: remove the saved password for `reelmela.overc.in` from your
+4. **Browser clean-up**: remove the saved password for `reelmela.in` from your
    browser's password manager. It is the one that kept popping into sign-in boxes.
 5. Firebase console → Authentication → **Settings → Authorized domains**: make sure
-   `reelmela.overc.in` is listed. Under **Sign-in method**, Google and Email/Password should
+   `reelmela.in` is listed. Under **Sign-in method**, Google and Email/Password should
    be on. Phone only works on the Blaze plan.
 6. Optional tokens for Cloudflare Web Analytics and Sentry: see `docs/ANALYTICS.md`.

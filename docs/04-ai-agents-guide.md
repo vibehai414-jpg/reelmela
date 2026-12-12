@@ -6,7 +6,7 @@
 
 ## 1. What you are working on
 
-ReelMela is a **live** collaborative event-reels platform at https://reelmela.overc.in/ (repo `vibehai414-jpg/reelmela`, branch `main`, GitHub Pages). Real users, real money rules (₹10,000 event pools, UPI withdrawals), real admin. **You are editing a live product, not a prototype.** A bad push is visible to everyone within ~60 seconds.
+ReelMela is a **live** collaborative event-reels platform at https://reelmela.in/ (repo `vibehai414-jpg/reelmela`, branch `main`, GitHub Pages). Real users, real money rules (₹10,000 event pools, UPI withdrawals), real admin. **You are editing a live product, not a prototype.** A bad push is visible to everyone within ~60 seconds.
 
 Read the PRD (`01-prd.md`) and Architecture (`03-architecture.md`) first. The single source of truth for every price is `assets/pricing-config.js` — never hardcode a price, and never change a price value without the owner's say-so.
 

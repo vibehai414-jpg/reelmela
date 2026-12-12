@@ -14,10 +14,10 @@ for (const file of files) {
   html = html.replace(/href="mela-meet\.html">Meet<\/a>/g, 'href="mela-meet.html">Mela Meet</a>');
 
   // 2. Contact email
-  html = html.replace(/vibehai414@gmail\.com/g, 'admin@reelmela.overc.in');
+  html = html.replace(/vibehai414@gmail\.com/g, 'admin@reelmela.in');
 
-  // 3. Any remaining reelmela.in canonical/og/jsonld → reelmela.overc.in
-  html = html.replace(/https:\/\/reelmela\.in/g, 'https://reelmela.overc.in');
+  // 3. Any remaining reelmela.in canonical/og/jsonld → reelmela.in
+  html = html.replace(/https:\/\/reelmela\.in/g, 'https://reelmela.in');
 
   // 4. Footer pricing if any slipped through
   html = html.replace(/PRO ₹99\/EVENT/g, 'PRO ₹199/month');

@@ -22,7 +22,7 @@
 2. **Pick a launch event.** No replacement for the dropped pilot. Needs a date, a venue, and an organiser who is actually running it.
 3. **Get real clips.** Feed is 0 clips. The launch event must produce uploads or the feed stays empty.
 4. **Decide seeded data: keep as demo (labelled) or clear?** 7 events, 12 shop hire requests, 76 fictional creators. Never present as real traction either way.
-5. **reelmela.in KYC** (see §5) — not a launch blocker (reelmela.overc.in is the live address), but it is the long-term home.
+5. **reelmela.in KYC** (see §5) — not a launch blocker (reelmela.in is the live address), but it is the long-term home.
 
 ### Should do (P1)
 - Phone-width verification of My Campaigns / My Work, drawer Announcements tap, centred Upload button, loudspeaker tab, top-bar name, guides page — needs the owner's phone.
@@ -57,8 +57,8 @@
 ## 3. Growth engine (what actually brings users)
 
 1. **Search + Discover content (Phase 3 of the toolkit):** 2–3 short guides per week from Google Trends (India, past 24h) — fresh angle within 3–4 hours of a breakout, 1200×675 hero, `max-image-preview:large`, Article JSON-LD, honest headline (no clickbait — Feb 2026 Discover core update). Article ideas ready to write: "How much do creators earn per 1,000 views in India?", "College fest reel checklist for organisers", "How to get your shop promoted by 20 local creators". (The first one was drafted 5 Dec 2026 and awaits the owner's publish verdict — do not re-pitch it unprompted.)
-2. **Instagram (@reelmela.in):** 5 posts/day decided; bio link https://reelmela.overc.in/events.html. Never post without explicit go-ahead; never retry declined posts.
-3. **Backlinks + mentions:** every reel caption and bio links the site; ask organisers and shops to link reelmela.overc.in. AI citations follow web presence.
+2. **Instagram (@reelmela.in):** 5 posts/day decided; bio link https://reelmela.in/events.html. Never post without explicit go-ahead; never retry declined posts.
+3. **Backlinks + mentions:** every reel caption and bio links the site; ask organisers and shops to link reelmela.in. AI citations follow web presence.
 4. **Weekly 5-min check:** Search Console → Performance (Search + Discover) and Pages. If a page isn't indexed after 2 weeks, request indexing again.
 5. **Realistic timeline:** Week 1 — site indexed, brand search shows the site. Weeks 2–4 — a few Discover impressions, first clicks. Month 2+ — steady Discover traffic on fresh articles; ChatGPT/Gemini/Claude start citing ReelMela for "earn money attending events" questions, once pages are indexed and the site has mentions. No appearance is guaranteed on any single post; spikes die in ~48h.
 

@@ -13,7 +13,7 @@ const NEW_HEAD = `<!doctype html>
 <meta name="theme-color" content="#150A26">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<link rel="canonical" href="https://reelmela.overc.in/{{PAGE}}">
+<link rel="canonical" href="https://reelmela.in/{{PAGE}}">
 <link rel="manifest" href="/manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +30,7 @@ const NEW_HEAD = `<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{TITLE}}">
 <meta property="og:description" content="{{DESC}}">
-<meta property="og:url" content="https://reelmela.overc.in/{{PAGE}}">
+<meta property="og:url" content="https://reelmela.in/{{PAGE}}">
 <meta property="og:site_name" content="ReelMela">
 <meta property="og:locale" content="en_IN">
 
@@ -46,27 +46,27 @@ const NEW_HEAD = `<!doctype html>
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://reelmela.overc.in/#website",
+      "@id": "https://reelmela.in/#website",
       "name": "ReelMela",
-      "url": "https://reelmela.overc.in/"
+      "url": "https://reelmela.in/"
     },
     {
       "@type": "WebPage",
-      "@id": "https://reelmela.overc.in/{{PAGE}}#webpage",
-      "url": "https://reelmela.overc.in/{{PAGE}}",
+      "@id": "https://reelmela.in/{{PAGE}}#webpage",
+      "url": "https://reelmela.in/{{PAGE}}",
       "name": "{{JSONLD_NAME}} — ReelMela",
       "description": "{{DESC}}",
       "isPartOf": {
-        "@id": "https://reelmela.overc.in/#website"
+        "@id": "https://reelmela.in/#website"
       },
       "about": {
         "@type": "Organization",
-        "@id": "https://reelmela.overc.in/#organization",
+        "@id": "https://reelmela.in/#organization",
         "name": "ReelMela",
-        "url": "https://reelmela.overc.in/",
+        "url": "https://reelmela.in/",
         "contactPoint": {
           "@type": "ContactPoint",
-          "email": "admin.reelmela.overc.in",
+          "email": "admin.reelmela.in",
           "contactType": "customer support",
           "areaServed": "IN",
           "availableLanguage": ["en", "hi"]
@@ -81,7 +81,7 @@ const NEW_HEAD = `<!doctype html>
 <link rel="stylesheet" href="/assets/css/design-system.css">
 <style>`;
 
-const NEW_FOOTER = `<footer aria-label="ReelMela footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span><strong style="color:#fff">ReelMela</strong> — Don't post alone. Made in India.</span><span><a href="legal.html" style="color:#fff;text-decoration:underline;font-weight:700">Terms, Privacy &amp; Legal</a></span><span>Official email: <a href="mailto:admin.reelmela.overc.in" style="color:#fff;text-decoration:underline">admin.reelmela.overc.in</a></span><span class="mono" style="font-size:12px">PRO ₹199/month · Organizer ₹4,999–₹19,999/event · Sponsor ₹3,000–₹10,000 · Pilot ask ₹50K / 3 EVENTS</span></div></footer>`;
+const NEW_FOOTER = `<footer aria-label="ReelMela footer"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><span><strong style="color:#fff">ReelMela</strong> — Don't post alone. Made in India.</span><span><a href="legal.html" style="color:#fff;text-decoration:underline;font-weight:700">Terms, Privacy &amp; Legal</a></span><span>Official email: <a href="mailto:admin.reelmela.in" style="color:#fff;text-decoration:underline">admin.reelmela.in</a></span><span class="mono" style="font-size:12px">PRO ₹199/month · Organizer ₹4,999–₹19,999/event · Sponsor ₹3,000–₹10,000 · Pilot ask ₹50K / 3 EVENTS</span></div></footer>`;
 
 const PAGE_META = {
   'aftermovie.html': { title: 'Free Aftermovie — ReelMela', desc: 'Watch the free event aftermovie made from every clip at College Fest, Indore Garba Night and Bhopal Music Fest. PRO gets HD, no watermark.', jsonld: 'Aftermovie' },

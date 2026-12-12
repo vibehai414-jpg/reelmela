@@ -1,9 +1,9 @@
 # ReelMela — Product Requirements Document (PRD)
 
-**Status:** Live product, documented 6 Dec 2026. This PRD describes what is built and live at https://reelmela.overc.in/, not a future concept. Where something is still open, it is marked **OPEN** in one line — not presented as done.
+**Status:** Live product, documented 6 Dec 2026. This PRD describes what is built and live at https://reelmela.in/, not a future concept. Where something is still open, it is marked **OPEN** in one line — not presented as done.
 
 **Owner:** Gopal Agrawal (vibehai414@gmail.com). Repo: `vibehai414-jpg/reelmela`, branch `main`, served by GitHub Pages from the repo root.
-**Live site:** https://reelmela.overc.in/ · **Admin sign-in:** agrawalgopal777@gmail.com only (vibehai414@gmail.com is NOT admin).
+**Live site:** https://reelmela.in/ · **Admin sign-in:** agrawalgopal777@gmail.com only (vibehai414@gmail.com is NOT admin).
 
 ---
 
@@ -98,7 +98,7 @@ Positioning: **"ReelMela is place to earn money via attending events."**
 
 ### 4.10 Search visibility (live since 5 Dec 2026)
 - `max-image-preview:large` on all 38 public pages; og:image/twitter:image are real 1200×675 images (`assets/img/`, no page uses the 512px logo); Article JSON-LD with `image` on the 3 how-to pages; `guides.html` hub in drawer nav; sitemap 35 URLs (lastmod 2026-12-05); `llms.txt` current; robots.txt allows all major AI crawlers (GPTBot, ClaudeBot, Google-Extended, OAI-SearchBot, Claude-SearchBot, PerplexityBot) and disallows /admin.html.
-- **Google Search Console:** property https://reelmela.overc.in/ verified via HTML file (`google64243c716fa6dc14.html` — do not delete it from the repo root); sitemap submitted (Status Success, 34 pages discovered); indexing requested for homepage, 3 how-to pages, guides.html. Homepage IS indexed; the 3 articles + guides were not yet indexed at request time.
+- **Google Search Console:** property https://reelmela.in/ verified via HTML file (`google64243c716fa6dc14.html` — do not delete it from the repo root); sitemap submitted (Status Success, 34 pages discovered); indexing requested for homepage, 3 how-to pages, guides.html. Homepage IS indexed; the 3 articles + guides were not yet indexed at request time.
 - **Bing Webmaster Tools:** imported from Search Console (Role Administrator), verification carried over, sitemap accepted — 35 URLs discovered, Status Success, 0 errors/warnings. Reports take up to 48h to reflect.
 - **OPEN — homepage structured-data warning:** Search Console reports 1 invalid Events item. No Event JSON-LD exists in the repo; likely a stale crawl or Google inferring from event listings. Non-blocking; investigate only if it recurs.
 
@@ -114,7 +114,7 @@ Positioning: **"ReelMela is place to earn money via attending events."**
 
 - Launch bar (original, still the bar): 1 real event, 30 uploads, 1 collab reel > 50,000 views, 5 PRO sales.
 - Then: real clips in the feed (currently 0), real creators applying (currently 76 fictional seeded creators), real hire requests (currently 12 seeded + 1 real: Prateek Singh Thakur, "Four more shorts", ₹5,000, 4 Dec 2026).
-- Search: brand search "ReelMela" shows reelmela.overc.in; how-to articles indexed; Discover impressions within 2–4 weeks (not guaranteed — Google decides).
+- Search: brand search "ReelMela" shows reelmela.in; how-to articles indexed; Discover impressions within 2–4 weeks (not guaranteed — Google decides).
 
 ## 7. Non-goals (do not build)
 
