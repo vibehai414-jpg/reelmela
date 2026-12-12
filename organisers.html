@@ -347,8 +347,8 @@ function loadOtherEvents(){
       rows.push(v);
     });
     rows.sort(function(a,b){
-      var da=window.RMEventDate?RMEventDate.parseEventDate(a.date||a.when):null;
-      var db2=window.RMEventDate?RMEventDate.parseEventDate(b.date||b.when):null;
+      var da=window.RMEventDate?RMEventDate.parseEventDate(a.date||a.when,new Date()):null;
+      var db2=window.RMEventDate?RMEventDate.parseEventDate(b.date||b.when,new Date()):null;
       return (da?da.date.getTime():Infinity)-(db2?db2.date.getTime():Infinity);
     });
     box.innerHTML=rows.length ? rows.map(orgOtherCard).join('')
