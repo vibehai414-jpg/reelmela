@@ -156,10 +156,10 @@ body{background:
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,var(--ink) 2%,transparent 34%),linear-gradient(100deg,rgba(18,8,31,.92) 0%,rgba(18,8,31,.55) 42%,transparent 68%)}
 @media(max-width:859px){.hero-shade{background:linear-gradient(to top,#12081F 8%,rgba(18,8,31,.72) 48%,rgba(18,8,31,.18) 78%,transparent)}}
-.hero .hero-inner{position:relative;z-index:4;padding:120px 0 110px}
-@media(min-width:860px){.hero{align-items:center}.hero-inner{padding:140px 0 90px}}
+.hero .hero-inner{position:relative;z-index:4;width:100%;margin-inline:auto;padding:120px clamp(20px,4vw,48px) 110px}
+@media(min-width:860px){.hero{align-items:center}.hero-inner{padding:140px clamp(20px,4vw,48px) 90px}}
 /* Hero readability (11 Dec): keep the headline on the dark left, wheel to the right */
-@media(min-width:860px){.hero-inner{margin-left:0}.hero-top{max-width:580px}.hero-shade{background:linear-gradient(to top,var(--ink) 2%,transparent 34%),linear-gradient(95deg,rgba(18,8,31,.96) 0%,rgba(18,8,31,.82) 45%,transparent 72%)}}
+@media(min-width:860px){.hero-top{max-width:580px}.home-me{max-width:640px}.hero-shade{background:linear-gradient(to top,var(--ink) 2%,transparent 34%),linear-gradient(95deg,rgba(18,8,31,.96) 0%,rgba(18,8,31,.82) 45%,transparent 72%)}}
 .hero h1{letter-spacing:-.02em;line-height:1.0}
 .hero h1 .hl{color:var(--gold);text-shadow:0 0 26px rgba(245,185,66,.45)}
 .hero-kicker{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:clamp(20px,3vw,28px);color:var(--gold);letter-spacing:-.01em;margin-bottom:14px}
@@ -867,12 +867,12 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
       var useDisplay = { liveEvents: dv('liveEvents'), creators: dv('creators'), clips: dv('clips'), totalViews: dv('totalViews') };
       return db.collection('events').get().then(function (snap) {
         var live = 0;
-        snap.forEach(function (x) { var s = String((x.data() || {}).status || '').toUpperCase(); if (s === 'UPCOMING' || s === 'LIVE') live++; });
+        snap.forEach(function (x) { var v = x.data() || {}; var s = String(v.status || '').toUpperCase(); if ((s === 'UPCOMING' || s === 'LIVE') && !(window.RMEventDate && RMEventDate.isPastEvent && RMEventDate.isPastEvent(v))) live++; });
         return db.collection('clips').limit(1000).get().then(function (csnap) {
           var clips = csnap.size, creators = {};
           csnap.forEach(function (x) { var u = (x.data() || {}).uid; if (u) creators[u] = 1; });
           var nCreators = Object.keys(creators).length;
-          roll('stLiveEvents', useDisplay.liveEvents || live || FALLBACK.liveEvents, String);
+          roll('stLiveEvents', live, String); /* auto-cleaned: past-dated events never count */
           roll('stCreators', useDisplay.creators || nCreators || FALLBACK.creators, fmtInt);
           roll('stClips', useDisplay.clips || clips || FALLBACK.clips, fmtInt);
           roll('stViews', useDisplay.totalViews || FALLBACK.totalViews, fmtBig);
@@ -895,10 +895,10 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
 <script src="/assets/vendor/three.min.js"></script>
 <script src="/assets/vendor/gsap.min.js"></script>
 <script src="/assets/vendor/ScrollTrigger.min.js"></script>
-<script src="/assets/js/event-date.js?v=20261205d"></script>
+<script src="/assets/js/event-date.js?v=20261212a"></script>
 <script src="/assets/pricing-config.js?v=20261205d"></script>
 <script src="/assets/chatbot.js?v=20261205a"></script>
-<script src="/assets/js/home-midnight.js?v=20261211c"></script>
+<script src="/assets/js/home-midnight.js?v=20261212a"></script>
 
 </body>
 </html>

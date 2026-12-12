@@ -1,7 +1,7 @@
 /* Shared event-date handling for ReelMela's public feeds.
-   Interpret supported human-readable event times in Asia/Kolkata. Only an
-   explicitly parseable UPCOMING event can expire; LIVE, unknown, and ambiguous
-   dates remain visible. */
+   Interpret supported human-readable event times in Asia/Kolkata. Past UPCOMING events expire at their date; past LIVE events expire
+after their event day plus one grace day. Unknown and ambiguous dates
+remain visible. */
 (function (root) {
   'use strict';
 
@@ -110,7 +110,24 @@
     return parsed.date.getTime() < now.getTime();
   }
 
-  var api = { parseEventDate: parseEventDate, isPastUpcoming: isPastUpcoming };
+  /* Auto-clean past dates: UPCOMING expires at its date/time (as above);
+     LIVE stays visible through its event day in India plus one grace day
+     for uploads, then expires too. Unknown/ambiguous dates stay visible. */
+  function isPastEvent(event, nowValue) {
+    event = event || {};
+    var status = String(event.status || '').toUpperCase();
+    if (status === 'UPCOMING') return isPastUpcoming(event, nowValue);
+    if (status !== 'LIVE') return false;
+    var now = asDate(nowValue) || new Date();
+    var parsed = parseEventDate(event.date || event.when, now);
+    if (!parsed) return false;
+    if (!parsed.hasYear && now.getTime() - parsed.date.getTime() > AMBIGUOUS_PAST_DAYS * 86400000) return false;
+    var india = new Date(parsed.date.getTime() + INDIA_OFFSET_MS);
+    var dayEnd = makeIndiaDate(india.getUTCFullYear(), india.getUTCMonth(), india.getUTCDate(), 23, 59, 59, 999);
+    return !!dayEnd && now.getTime() > dayEnd.getTime() + 86400000;
+  }
+
+  var api = { parseEventDate: parseEventDate, isPastUpcoming: isPastUpcoming, isPastEvent: isPastEvent };
   root.RMEventDate = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

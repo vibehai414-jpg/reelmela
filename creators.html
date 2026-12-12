@@ -277,7 +277,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/assets/js/event-date.js?v=20261205d"></script>
+<script src="/assets/js/event-date.js?v=20261212a"></script>
 <script>
 
 /* Shared Firestore helper — project reelmela-82217 (Spark, no Blaze) */
@@ -374,7 +374,7 @@ function loadOpenNow() {
     var list=[];
     snap.forEach(function(doc){
       var v=doc.data()||{}, status=String(v.status||'').toUpperCase(), visibility=String(v.visibility||'public').toLowerCase();
-      if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name&&!RMEventDate.isPastUpcoming(v))list.push({id:doc.id,name:v.name,status:status,venue:v.venue,city:v.city,date:v.date,when:v.when,pool:v.pool,description:v.description,blurb:v.blurb});
+      if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name&&!RMEventDate.isPastEvent(v))list.push({id:doc.id,name:v.name,status:status,venue:v.venue,city:v.city,date:v.date,when:v.when,pool:v.pool,description:v.description,blurb:v.blurb});
     });
     var count=document.getElementById('liveEventsNum');
     count.textContent=(list.length>100?'100+':list.length.toLocaleString('en-IN'))+' open event'+(list.length===1?'':'s');

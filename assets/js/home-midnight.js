@@ -432,7 +432,7 @@
         if (!v.name) return;
         if (v.status && !/^(UPCOMING|LIVE)$/i.test(v.status)) return;
         if (v.visibility === 'private') return;
-        if (window.RMEventDate && RMEventDate.isPastUpcoming && RMEventDate.isPastUpcoming(v)) return;
+        if (window.RMEventDate && RMEventDate.isPastUpcoming && RMEventDate.isPastEvent(v)) return;
         v.__id = doc.id;
         items.push(v);
       });
