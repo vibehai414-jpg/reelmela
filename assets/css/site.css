@@ -701,3 +701,8 @@ html:not(.rm-in) .rm-member{display:none!important}
 .opportunity-skeleton{animation:none;background:#241243}
 .rm-hold-bar{display:none}
 }
+
+/* Mobile bottom padding (12 Dec 2026 audit): every page with the bottom
+   tab bar gets clearance below it, not just the 27 pages that had the
+   inline rule. Same value as the inline rule, so no double padding. */
+@media(max-width:899px){body:has(.appbar){padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
