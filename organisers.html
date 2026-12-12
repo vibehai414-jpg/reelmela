@@ -138,6 +138,9 @@
   <div id="orgFormMount"></div>
   <h3 style="margin-top:28px">Your events</h3>
   <div id="myEventsList" aria-live="polite"><p style="color:var(--muted)">Sign in to see your events.</p></div>
+  <h3 style="margin-top:32px">Other events on ReelMela</h3>
+  <p style="color:var(--muted);margin-top:6px">Events other organisers are running — see what is live and coming up.</p>
+  <div id="otherEventsList" aria-live="polite" style="margin-top:14px"><p style="color:var(--muted)">Loading other events…</p></div>
   <div class="cta-row" style="margin-top:16px"><a href="events.html" class="btn btn-line">See all events →</a></div>
   <div class="plain-card" style="margin-top:16px;border-color:rgba(255,182,46,.5)"><span class="pathway-label" style="color:var(--gold)">Reel Ka Kuan 🔥</span><h3 style="margin-top:8px">Flood your event with creators.</h3><p>One product, hundreds of creators, one flood of reels. Pick a tier — 200 CC (25 creators, ₹2,999), 350 CC (100 creators, ₹9,999), or Maruti (350–500 creators, ₹29,999) — and ReelMela sends creators to your event.</p><div class="pathway-actions"><a href="reel-ka-kuan.html" class="btn btn-accent">Start a Reel Ka Kuan →</a><a href="pricing.html">See pricing</a></div></div>
 </div></section>
@@ -210,6 +213,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="/assets/js/event-date.js?v=20261212a"></script>
 <script src="/assets/event-form.js?v=20261205b"></script>
 <script>
 /* ORGANIZER DASHBOARD — the same shared event form as events.html and
@@ -316,6 +320,43 @@ function loadMyEventsList(){
     box.innerHTML='<p style="color:var(--muted)">Could not load your events. <a href="events.html" style="color:var(--gold)">Go to Events →</a></p>';
   });
 }
+function orgOtherCard(v){
+  var st=String(v.status||'UPCOMING').toUpperCase();
+  var meta=[v.date||'', v.venue||v.city||''].filter(Boolean).join(' · ');
+  var pool=Number(v.pool||0);
+  var poolTxt=pool>0 ? '₹'+pool.toLocaleString('en-IN')+' pool' : 'No cash';
+  return '<article class="plain-card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">'+orgEsc(v.name||'Untitled event')+'</h3><span class="badge">'+orgEsc(st)+'</span></div>'
+    + (meta?'<p style="margin-top:8px">'+orgEsc(meta)+' · '+poolTxt+'</p>':'<p style="margin-top:8px">'+poolTxt+'</p>')
+    + '<div class="pathway-actions"><a href="event.html?id='+encodeURIComponent(v._id||'')+'" class="btn btn-line">View event →</a></div></article>';
+}
+function loadOtherEvents(){
+  var box=document.getElementById('otherEventsList'); if(!box) return;
+  if(typeof firebase==='undefined' || !orgDb()){
+    box.innerHTML='<p style="color:var(--muted)">Could not load other events. <a href="events.html" style="color:var(--gold)">See all events →</a></p>'; return;
+  }
+  var u=firebase.auth().currentUser;
+  orgDb().collection('events').limit(50).get().then(function(snap){
+    var rows=[];
+    snap.forEach(function(d){
+      var v=d.data()||{}; v._id=d.id;
+      var st=String(v.status||'').toUpperCase();
+      if(st!=='UPCOMING' && st!=='LIVE') return;
+      if(v.visibility==='private' || !v.name) return;
+      if(u && v.organiser && v.organiser.uid===u.uid) return; /* own events are listed above */
+      if(window.RMEventDate && RMEventDate.isPastEvent && RMEventDate.isPastEvent(v)) return;
+      rows.push(v);
+    });
+    rows.sort(function(a,b){
+      var da=window.RMEventDate?RMEventDate.parseEventDate(a.date||a.when):null;
+      var db2=window.RMEventDate?RMEventDate.parseEventDate(b.date||b.when):null;
+      return (da?da.date.getTime():Infinity)-(db2?db2.date.getTime():Infinity);
+    });
+    box.innerHTML=rows.length ? rows.map(orgOtherCard).join('')
+      : '<p style="color:var(--muted)">No other events live right now.</p>';
+  }).catch(function(){
+    box.innerHTML='<p style="color:var(--muted)">Could not load other events. <a href="events.html" style="color:var(--gold)">See all events →</a></p>';
+  });
+}
 (function initOrgDash(){
   var gate=document.getElementById('orgFormGate'), mount=document.getElementById('orgFormMount');
   if(typeof firebase==='undefined' || !orgDb()){
@@ -330,12 +371,14 @@ function loadMyEventsList(){
       if(mount) mount.style.display='none';
       orgEditId=null;
       loadMyEventsList();
+      loadOtherEvents();
       return;
     }
     if(gate) gate.style.display='none';
     if(mount) mount.style.display='block';
     ensureOrgForm(u);
     loadMyEventsList();
+    loadOtherEvents();
   });
 })();
 </script>
@@ -351,7 +394,7 @@ function loadMyEventsList(){
 <script src="/assets/js/wheel-loader.js?v=20261205d" defer></script>
 <script src="/assets/js/site.js?v=20261205d" defer></script>
 
-<script src="/assets/pricing-config.js?v=20261205d></script>
+<script src="/assets/pricing-config.js?v=20261205d"></script>
 <script>
 /* Prices come from assets/pricing-config.js — the single source of truth. */
 (function(){
