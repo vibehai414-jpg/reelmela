@@ -465,3 +465,17 @@
     try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {}
   }
 })();
+
+/* Google Analytics 4 (Firebase project reelmela-82217, enabled 13 Dec 2026) */
+(function () {
+  var id = 'G-7R7ES1YWR2';
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', id);
+})();
