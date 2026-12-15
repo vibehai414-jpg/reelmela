@@ -340,7 +340,8 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 </head>
 <body>
 <script src="/assets/js/wheel-loader.js?v=20261205d"></script>
-<script>/* home loader: giant wheel with % clouds until the page has loaded */(function(){if(!window.RMWheel)return;var t0=Date.now(),L=RMWheel.show({label:"Loading ReelMela"});L.auto(2600);function fin(){setTimeout(L.done,Math.max(0,1400-(Date.now()-t0)))}if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(L.done,8000)})();</script>
+<script src="/assets/js/coaster-loader.js?v=20261215a"></script>
+<script>/* home loader: ReelMela roller coaster ride (wheel as fallback) until the page has loaded */(function(){var R=window.RMCoaster||window.RMWheel;if(!R)return;var t0=Date.now(),L=R.show({label:"Loading ReelMela"});L.auto(2600);function fin(){setTimeout(L.done,Math.max(0,1600-(Date.now()-t0)))}if(document.readyState==="complete")fin();else addEventListener("load",fin);setTimeout(L.done,8000)})();</script>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="topnav"><div class="wrap topnav-in">
   <div class="topnav-left"><button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteDrawer"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="lbl">Menu</span></button><a href="index.html" class="logo" aria-label="ReelMela — home"><svg class="logo-wheel" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="112.0" fill="none" stroke="#FFB62E" stroke-width="12"/>
