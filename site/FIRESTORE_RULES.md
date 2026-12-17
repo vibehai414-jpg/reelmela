@@ -86,7 +86,7 @@ service cloud.firestore {
 1. User signs in via `auth.html` or `admin-login.html` (Google or email/password).
 2. In Firestore, create/update their `profiles/<uid>` doc:
    ```json
-   { "role": "admin", "email": "admin.reelmela.overc.in", "name": "Admin" }
+   { "role": "admin", "email": "admin@reelmela.in", "name": "Admin" }
    ```
 3. Or via the admin dashboard Settings tab ("Add admin").
 
@@ -94,7 +94,7 @@ service cloud.firestore {
 
 If Firestore is unreachable, the client falls back to this hardcoded list:
 ```
-admin.reelmela.overc.in
+admin@reelmela.in
 ```
 This is only for the UI gate; Firestore rules still require the `role === 'admin'` check.
 

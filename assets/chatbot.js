@@ -143,7 +143,7 @@ if (typeof document !== 'undefined') (function () {
     });
   }
   function linkify(text) {
-    return esc(text).replace(/admin@reelmela\.overc\.in/g, '<a href="mailto:admin@reelmela.in">admin@reelmela.in</a>');
+    return esc(text).replace(/admin@reelmela\.in/g, '<a href="mailto:admin@reelmela.in">admin@reelmela.in</a>');
   }
   function addMsg(text, who) {
     var d = document.createElement('div');

@@ -6,7 +6,7 @@
 - Single unified entry point (`auth.html`) for both sign-in and sign-up
 - Google OAuth **plus** email/password (no user locked out)
 - Fix race conditions / silent errors in the current login
-- Enforce confirmed model: 18+, DPDP opt-in default OFF, Mela Meet PRO-gated, contact `admin.reelmela.overc.in`, PRO ₹199/month
+- Enforce confirmed model: 18+, DPDP opt-in default OFF, Mela Meet PRO-gated, contact `admin@reelmela.in`, PRO ₹199/month
 - Static PWA (GitHub Pages), Firebase Auth + Firestore (Spark)
 
 ## Pages
@@ -50,7 +50,7 @@ Saved to Firestore `profiles` (doc id = uid) + localStorage fallback; best-effor
 - DPDP consent boolean + timestamp stored per user (default OFF)
 - No IG / phone / location collected before match
 - Mela Meet: PRO required; free = counts only / 0 likes; PRO = view profiles, 3 likes/day, in-app chat after mutual match; block + report
-- Contact: `admin.reelmela.overc.in` (footer + legal + JSON-LD)
+- Contact: `admin@reelmela.in` (footer + legal + JSON-LD)
 
 ## Files to change
 1. `auth.html` — rewrite script + add email/password forms + consent checkboxes + sign-out link

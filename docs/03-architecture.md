@@ -107,7 +107,6 @@ Key patterns:
 
 ## 8. Domains & the reelmela.in migration (OPEN — blocked on KYC)
 
-- **overc.in:** OVERC — Digital Udhaar Khata, live on Vercel. Do not disturb. GoDaddy login is Sign in with Google as agrawalgopal777@gmail.com.
 - **reelmela.in:** live ReelMela site (GitHub Pages). A subdomain does not hurt OVERC SEO — Google treats it as a mostly separate site.
 - **reelmela.in:** bought 28 Nov 2026 via GoDaddy; DNS locked by Registrar Hold pending **.IN KYC**. After KYC: delete parked A record, add 4 GitHub A records, replace www CNAME with `vibehai414-jpg.github.io`, push the held CNAME bundle, add reelmela.in to Firebase Auth authorised domains, update Instagram bio link, regenerate QR codes. Read `~/workspace/custom-skills/verify_custom_domain_dns_before_redirect/SKILL.md` before any domain redirect work. Price seen: ₹1 first year on a 3-year term, renewal ₹899/yr; price actually paid not confirmed.
 
