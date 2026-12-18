@@ -241,7 +241,7 @@
     <div class="formula" style="margin-top:16px">Your budget is split by <b>verified views</b> — a creator's verified views ÷ total verified views × your budget, capped at 30% per creator, ₹100 minimum payout.</div>
   </div>
 
-<div class="calc" id="hire-form" style="margin-top:16px">
+<div class="calc" id="hire-form" style="margin-top:16px;scroll-margin-top:96px">
       <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">CHOOSE YOUR GROUP — THEN TELL US</div>
       <h3 style="font-size:22px;margin-top:10px">Which group do you want to hire?</h3>
       <div class="toggle-row" style="margin-top:14px" role="group" aria-label="Creator group">
@@ -277,11 +277,11 @@
       </div>
       <div style="display:grid;gap:12px;margin-top:16px">
         <div class="field" style="margin:0"><label for="hireBudget">Your budget (₹)</label><input type="number" id="hireBudget" min="1000" step="500" value="5000" inputmode="numeric"></div>
-        <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. College Fest or Sharma Sweets"></div>
+        <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. College Fest or Sharma Sweets" autocomplete="organization"></div>
       </div>
       <div style="display:grid;gap:12px;margin-top:16px">
-        <div class="field" style="margin:0"><label for="hireName">Your name</label><input type="text" id="hireName" placeholder="Your full name"></div>
-        <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number"></div>
+        <div class="field" style="margin:0"><label for="hireName">Your name</label><input type="text" id="hireName" placeholder="Your full name" autocomplete="name"></div>
+        <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       </div>
       <p id="hireHint" style="color:var(--muted);font-size:14px;margin-top:14px">Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.</p>
       <div class="cta-row"><a href="#" id="hireBtn" class="btn btn-accent" onclick="return sendHire()">Hire this group — send request</a><span class="badge" style="align-self:center">Replies from hello@reelmela.in</span></div>

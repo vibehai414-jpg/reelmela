@@ -103,19 +103,19 @@
       <p style="font-weight:800;margin:0 0 6px">Sign in to upload your clip</p>
       <p style="color:var(--muted);font-size:14px;margin:0 0 12px">Only signed-in creators can upload — your clip is linked to your account, so it counts for you.</p>
       <button type="button" id="upGoogleBtn" class="btn btn-accent">Sign in to upload</button>
-      <p style="margin:10px 0 0;font-size:14px;font-weight:700"><a href="auth.html" style="color:var(--gold);text-decoration:underline;display:inline-flex;min-height:44px;align-items:center">Use email or mobile number instead</a> · <a href="auth.html?mode=signup" style="color:var(--gold);text-decoration:underline;display:inline-flex;min-height:44px;align-items:center">Create account</a></p>
+      <p style="margin:10px 0 0;font-size:14px;font-weight:700"><a href="auth.html?mode=signup" style="color:var(--gold);text-decoration:underline;display:inline-flex;min-height:44px;align-items:center">Create account</a></p>
     </div>
-    <p id="upSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="upWho"></b> · <button type="button" id="upSignOut" class="btn btn-line" style="padding:4px 10px;font-size:13px">Sign out</button></p>
+    <p id="upSigned" style="display:none;color:var(--muted);font-size:14px;margin-top:14px">Signed in as <b id="upWho"></b> · <button type="button" id="upSignOut" class="btn btn-line" style="padding:10px 16px;font-size:14px;min-height:44px">Sign out</button></p>
 <div id="upBlocked" role="alert" style="display:none;margin-top:14px;background:#2A0E12;border:1px solid #5B1F24;color:#FFB3B8;padding:14px 16px;border-radius:12px;font-weight:700;max-width:640px">Your account is blocked by ReelMela, so you can't upload clips. If you think this is a mistake, write to <a href="mailto:support@reelmela.in" style="color:#fff;text-decoration:underline">support@reelmela.in</a>.</div>
     <form id="upForm" novalidate>
       <label style="display:block;font-weight:800;margin-top:6px">Event
         <select id="upEvent" style="margin-top:6px"><option selected>College Fest</option><option>Indore Garba Night</option><option>Bhopal Music Fest</option></select>
       </label>
       <label style="display:block;font-weight:800;margin-top:14px">Your name
-        <input type="text" id="upName" placeholder="Your name" required style="margin-top:6px">
+        <input type="text" id="upName" placeholder="Your name" autocomplete="name" required style="margin-top:6px">
       </label>
       <label style="display:block;font-weight:800;margin-top:14px">Instagram ID <span style="color:var(--dim);font-weight:600">(optional)</span>
-        <input type="text" id="upInsta" placeholder="@yourhandle" style="margin-top:6px">
+        <input type="text" id="upInsta" placeholder="@yourhandle" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-top:6px">
       </label>
       <div style="margin-top:14px">
         <p id="upClipLbl" style="font-weight:800">Your clip — 15–30 seconds, mp4 / mov / webm, max 100 MB</p>
@@ -167,7 +167,7 @@
       </div>
       <video id="upPreview" controls preload="metadata" style="display:none;max-width:100%;border-radius:12px;margin-top:14px"></video>
       <p id="upMeta" style="color:var(--muted);font-size:14px;margin-top:10px"></p>
-      <button type="submit" id="upSubmit" class="btn btn-accent" style="margin-top:14px">Upload my clip</button>
+      <button type="submit" id="upSubmit" class="btn btn-accent" style="margin-top:14px;width:100%;min-height:56px">Upload my clip</button>
     </form>
     <div id="upProgress" style="display:none;margin-top:18px">
       <div style="background:#180C2E;border:1px solid var(--line2);border-radius:999px;overflow:hidden"><div id="upBar" style="height:12px;width:0%;background:var(--grad)"></div></div>

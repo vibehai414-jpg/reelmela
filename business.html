@@ -103,7 +103,7 @@
 
 
 <section id="business" aria-label="Promote your local business on ReelMela — flood your shop with creators and hire local influencers in one go" style="border-top:1px solid var(--line)"><div class="wrap">
-  <div class="sec-head"><div class="kicker">For local business · Shops &amp; organisers</div><h2>Promote your shop. Flood it with creators.<br><span style="color:var(--orange)">Hire local influencers in one go.</span></h2><p>For shops and businesses in <strong style="color:#fff">Indore and Bhopal</strong> — and for event organisers who want a crowd before the day even starts.</p></div>
+  <div class="sec-head"><div class="kicker">For local business · Shops &amp; organisers</div><h2>Promote your shop. Flood it with creators.<br><span style="color:var(--orange)">Hire local influencers in one go.</span></h2><p>For shops and businesses in <strong style="color:#fff">Indore and Bhopal</strong> — and for event organisers who want a crowd before the day even starts.</p><div class="cta-row" style="margin-top:18px"><a href="#hire-form" class="btn btn-accent">Hire creators — start here ↓</a><a href="#sasta-model" class="btn btn-line">Ek Video, 20 Channel ↓</a></div></div>
 
   <div class="split" style="align-items:start">
     <div>
@@ -155,7 +155,7 @@
         <p style="color:var(--muted);font-size:14px;margin-top:12px">Hire 20 rising creators when you want the whole city talking, not one big post.</p></div>
     </div>
 
-    <div class="calc" style="margin-top:16px">
+    <div class="calc" id="hire-form" style="margin-top:16px;scroll-margin-top:96px">
       <div style="color:var(--dim);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;letter-spacing:.06em">CHOOSE YOUR GROUP — THEN TELL US</div>
       <h3 style="font-size:22px;margin-top:10px">Which group do you want to hire?</h3>
       <div class="toggle-row" style="margin-top:14px" role="group" aria-label="Creator group">
@@ -191,11 +191,11 @@
       </div>
       <div style="display:grid;gap:12px;margin-top:16px">
         <div class="field" style="margin:0"><label for="hireBudget">Your budget (₹)</label><input type="number" id="hireBudget" min="1000" step="500" value="5000" inputmode="numeric"></div>
-        <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. College Fest or Sharma Sweets"></div>
+        <div class="field" style="margin:0"><label for="hirePlace">Shop / event name</label><input type="text" id="hirePlace" placeholder="e.g. College Fest or Sharma Sweets" autocomplete="organization"></div>
       </div>
       <div style="display:grid;gap:12px;margin-top:16px">
-        <div class="field" style="margin:0"><label for="hireName">Your name</label><input type="text" id="hireName" placeholder="Your full name"></div>
-        <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number"></div>
+        <div class="field" style="margin:0"><label for="hireName">Your name</label><input type="text" id="hireName" placeholder="Your full name" autocomplete="name"></div>
+        <div class="field" style="margin:0"><label for="hireContact">Email or WhatsApp</label><input type="text" id="hireContact" placeholder="Email or WhatsApp number" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       </div>
       <p id="hireHint" style="color:var(--muted);font-size:14px;margin-top:14px">Rising creators: ₹5,000 hires about 20 creators — a full local flood for one day.</p>
       <div class="cta-row"><a href="#" id="hireBtn" class="btn btn-accent" onclick="return sendHire()">Hire this group — send request</a><span class="badge" style="align-self:center">Replies from hello@reelmela.in</span></div>

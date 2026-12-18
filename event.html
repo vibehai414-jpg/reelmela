@@ -65,6 +65,7 @@
   </div>
   <div id="evMain" hidden>
     <div class="sec-head"><div class="kicker" id="evKicker">Event detail</div><h2 id="evName">—</h2><p id="evIntro" style="color:var(--muted)"></p></div>
+    <a href="#applyCard" id="applyTop" class="btn btn-accent" style="width:100%;margin:0 0 18px;min-height:56px;font-size:17px">🎟️ Apply now — join this event ↓</a>
     <div class="ev-meta" id="evMeta" style="margin-bottom:18px"></div>
     <div id="evTypes" style="margin-bottom:18px"></div>
     <div class="plain-card" id="evQuota" style="margin-bottom:18px" hidden></div>
@@ -81,12 +82,12 @@
       <p id="evEarnNote" style="color:var(--muted);font-size:14.5px;margin:0">The aftermovie is free and pays ₹0. You earn from verified views on the one video you post on your own account, with ReelMela mentioned, tagged and collaged in — your verified views ÷ total verified views × <b id="evPoolNote" style="color:#fff">the pool</b>, capped at 30% per creator, ₹100 minimum payout.</p>
     </div>
 
-    <div class="plain-card" id="applyCard">
+    <div class="plain-card" id="applyCard" style="scroll-margin-top:96px">
       <h3 style="margin:0 0 4px">Apply to join this event</h3>
       <p style="color:var(--muted);font-size:14px;margin:0 0 16px">The organiser confirms you on Instagram. Your Instagram handle is a must — your mobile number is optional.</p>
       <form id="applyForm" novalidate>
-        <div class="field"><label for="apIg" style="display:block;font-weight:700;margin-bottom:6px">Instagram handle *</label><input type="text" id="apIg" placeholder="@your.handle" autocomplete="username" required><p style="color:var(--dim);font-size:13px;margin:6px 0 0">Without the @ is fine too. This is how the organiser finds and confirms you.</p></div>
-        <div class="field"><label for="apPhone" style="display:block;font-weight:700;margin-bottom:6px">WhatsApp / mobile (optional)</label><input type="tel" id="apPhone" placeholder="Your WhatsApp number" autocomplete="tel"></div>
+        <div class="field"><label for="apIg" style="display:block;font-weight:700;margin-bottom:6px">Instagram handle *</label><input type="text" id="apIg" placeholder="@your.handle" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required><p style="color:var(--dim);font-size:13px;margin:6px 0 0">Without the @ is fine too. This is how the organiser finds and confirms you.</p></div>
+        <div class="field"><label for="apPhone" style="display:block;font-weight:700;margin-bottom:6px">WhatsApp / mobile (optional)</label><input type="tel" id="apPhone" placeholder="Your WhatsApp number" autocomplete="tel" inputmode="tel"></div>
         <div class="field"><label for="apName" style="display:block;font-weight:700;margin-bottom:6px">Your name (optional)</label><input type="text" id="apName" placeholder="Your name" autocomplete="name"></div>
         <button type="submit" class="btn btn-accent" id="apSubmit" style="width:100%">Apply to join →</button>
       </form>
@@ -206,6 +207,7 @@ function render(){
   document.getElementById('evNoReqs').hidden=reqs.length>0;
   var open=String(ev.status||'UPCOMING').toUpperCase()==='UPCOMING'||String(ev.status||'').toUpperCase()==='LIVE';
   document.getElementById('applyCard').hidden=!open;
+  document.getElementById('applyTop').hidden=!open;
   document.getElementById('applyClosed').hidden=open;
   /* Prefill the name when signed in. */
   try{
@@ -296,6 +298,7 @@ document.getElementById('applyForm').addEventListener('submit',function(e){
     err.style.display='block';
   });
 });
+document.getElementById('applyTop').addEventListener('click',function(){ setTimeout(function(){ var i=document.getElementById('apIg'); if(i) i.focus({preventScroll:true}); },450); });
 load();
 </script>
 
