@@ -466,8 +466,28 @@
   }
 })();
 
-/* Google Analytics 4 (Firebase project reelmela-82217, enabled 13 Dec 2026) */
+/* Google Analytics 4 (Firebase project reelmela-82217, enabled 13 Dec 2026).
+   Cookie consent (19 Dec 2026): GA4 loads ONLY after the visitor accepts.
+   First-party events_log (track.js) uses no cookie and stores no IP. */
 (function () {
+  var KEY = 'rm_cookie_consent', choice = null;
+  try { choice = localStorage.getItem(KEY); } catch (e) {}
+  if (choice === 'no') return;
+  if (choice !== 'yes') {
+    var show = function () {
+      if (document.getElementById('rmConsent')) return;
+      var b = document.createElement('div'); b.id = 'rmConsent'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookie consent');
+      b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;background:#1A0826;color:#FFF7EA;border:1px solid rgba(255,182,46,.5);border-radius:14px;padding:14px 16px;font:500 14px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto';
+      b.innerHTML = 'Hum visit ginne ke liye Google Analytics cookie use karte hain — kahan se aaye, konsa page dekha. Naam/IP nahi lete. <button type="button" id="rmConsentYes" style="margin:8px 8px 0 0;padding:9px 18px;border:0;border-radius:10px;background:#FFB62E;color:#1A0826;font:800 14px Nunito,sans-serif;cursor:pointer">Accept</button><button type="button" id="rmConsentNo" style="margin-top:8px;padding:9px 18px;border:1px solid rgba(255,247,234,.4);border-radius:10px;background:none;color:#FFF7EA;font:700 14px Nunito,sans-serif;cursor:pointer">No thanks</button>';
+      document.body.appendChild(b);
+      document.getElementById('rmConsentYes').onclick = function () { try { localStorage.setItem(KEY, 'yes'); } catch (e) {} b.remove(); loadGA(); };
+      document.getElementById('rmConsentNo').onclick = function () { try { localStorage.setItem(KEY, 'no'); } catch (e) {} b.remove(); };
+    };
+    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+    return;
+  }
+  loadGA();
+  function loadGA() {
   var id = 'G-7R7ES1YWR2';
   var s = document.createElement('script');
   s.async = true;
@@ -478,4 +498,5 @@
   window.gtag = gtag;
   gtag('js', new Date());
   gtag('config', id);
+  }
 })();

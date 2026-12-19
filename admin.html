@@ -241,6 +241,7 @@ body.adm-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .toplist li:before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:rgba(255,182,46,.1)}
 .toplist li span{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .toplist li b{position:relative;font:800 13px "JetBrains Mono",monospace;color:var(--gold)}
+.tools-list p{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:var(--muted)}.tools-list a{color:var(--gold);font-weight:700}
 .ins-foot{margin-top:12px;font-size:12px;color:var(--dim)}
 /* confirm dialog */
 dialog.adm-dlg{border:1px solid var(--line2);border-radius:18px;background:#160B28;color:var(--text);padding:0;width:min(420px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(0,0,0,.6)}
@@ -351,6 +352,19 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
         <div class="ins-card"><h3>Creator funnel <small>all time</small></h3><div class="funnel" id="creatorFunnel"></div><p class="ins-foot" id="creatorFunnelNote">Applications → accepted → published → verified, from the Applications list. Seeded/demo records are counted separately — never as real traction.</p></div>
         <div class="ins-card"><h3>Sign-ups per day <small id="chartTotal"></small></h3><div id="chart"></div><p class="ins-foot">New profiles by day (IST), from the Users list.</p></div>
         <div class="ins-card"><h3>Top pages <small>visits</small></h3><ol class="toplist" id="topPages"></ol><p class="ins-foot" id="topNote"></p></div>
+        <div class="ins-card"><h3>Traffic sources <small>kahan se aaye</small></h3><ol class="toplist" id="topSources"></ol><p class="ins-foot">Instagram / Google / direct / dusri site — landing link ke referrer + UTM se. Instagram app aksar referrer nahi bhejta, woh visits &ldquo;Direct / app&rdquo; me dikhte hain; sahi ginati ke liye link me ?utm_source=instagram lagao.</p></div>
+        <div class="ins-card"><h3>Links &amp; campaigns <small>UTM / ref</small></h3><ol class="toplist" id="topUtm"></ol><p class="ins-foot">Konsi link se aaye: utm_source / utm_campaign / ref wala hissa, jaisa link me tha.</p></div>
+        <div class="ins-card"><h3>Device &amp; visitor type</h3><ol class="toplist" id="topDevice"></ol><p class="ins-foot">Mobile/desktop aur signed-in vs guest. IP address ya personal data store nahi hota.</p></div>
+        <div class="ins-card"><h3>Recent visitors <small>latest page views</small></h3><ol class="toplist" id="recentVisitors"></ol><p class="ins-foot">Sabse naye visits: time (IST), page, source, device. Signed-in visitor ka naam Users list se milta hai; guest ka naam hota hi nahi.</p></div>
+        <div class="ins-card"><h3>Tools &amp; bahar ki reports</h3><div class="tools-list">
+          <p><a href="https://analytics.google.com/" target="_blank" rel="noopener">Google Analytics 4 (G-7R7ES1YWR2)</a> — visitors, source/medium, pages, device, sheher. Cookie (_ga) sirf visitor ke Accept karne par lagti hai.</p>
+          <p><a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a> — Google search se clicks, queries, indexed pages.</p>
+          <p><a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster Tools</a> — Bing search clicks + IndexNow submissions.</p>
+          <p><a href="https://console.firebase.google.com/project/reelmela-82217" target="_blank" rel="noopener">Firebase Console</a> — Auth users, Firestore data (events_log yahin hai), usage/quota.</p>
+          <p><a href="https://console.cloudinary.com/" target="_blank" rel="noopener">Cloudinary</a> — uploaded reel/photo files aur bandwidth.</p>
+          <p><a href="https://github.com/vibehai414-jpg/reelmela" target="_blank" rel="noopener">GitHub repo</a> — site ka code, GitHub Pages hosting.</p>
+          <p class="ins-foot">Ye numbers yahan embed nahi hote (API key chahiye hogi) — link khol kar wahi asli report dekho. Upar wale cards apne first-party events_log se hain: koi cookie nahi, IP nahi, sirf page/source/device/time.</p>
+        </div></div>
         <div class="ins-card"><h3>Top login errors <small>by code</small></h3><ol class="toplist" id="topErrors"></ol></div>
       </div>
     </div>
@@ -2113,24 +2127,65 @@ function topList(el, pairs, empty) {
   var max = pairs.length ? pairs[0][1] : 1;
   el.innerHTML = pairs.length ? pairs.map(function (p) { return '<li style="--w:' + Math.round(p[1] / max * 100) + '%"><span title="' + esc(p[0]) + '">' + esc(p[0]) + '</span><b>' + fmtN(p[1]) + '</b></li>'; }).join('') : '<li class="empty" style="display:flex">' + empty + '</li>';
 }
+function srcLabel(v) {
+  if (v.utm) {
+    var m = {}; String(v.utm).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) m[kv.slice(0, i)] = kv.slice(i + 1); });
+    return 'Link: ' + (m.source || 'utm') + (m.campaign ? ' / ' + m.campaign : '') + (m.medium ? ' (' + m.medium + ')' : '');
+  }
+  var r = String(v.ref || '').toLowerCase();
+  if (!r) return 'Direct / app (koi referrer nahi)';
+  if (r.indexOf('instagram') >= 0) return 'Instagram';
+  if (r.indexOf('google') >= 0) return 'Google Search';
+  if (r.indexOf('facebook') >= 0 || r.indexOf('fb.') === 0) return 'Facebook';
+  if (r.indexOf('whatsapp') >= 0) return 'WhatsApp';
+  if (r === 't.co' || r.indexOf('twitter') >= 0 || r.indexOf('x.com') >= 0) return 'X (Twitter)';
+  if (r.indexOf('youtube') >= 0 || r.indexOf('youtu.be') >= 0) return 'YouTube';
+  if (r.indexOf('bing') >= 0) return 'Bing Search';
+  if (r.indexOf('duckduckgo') >= 0) return 'DuckDuckGo';
+  if (r.indexOf('linkedin') >= 0) return 'LinkedIn';
+  if (r.indexOf('telegram') >= 0 || r === 't.me') return 'Telegram';
+  return r;
+}
 function loadTop() {
   var days = rangeDays(INS_RANGE), key = 'top' + INS_RANGE;
   var hit = INS_CACHE[key];
   var p = hit && Date.now() - hit.t < 300000 ? Promise.resolve(hit.v) : Promise.all([
     db.collection('events_log').where('name', '==', 'page_view').where('day', 'in', days).limit(800).get(),
-    db.collection('events_log').where('name', '==', 'login_error').where('day', 'in', days).limit(300).get()
+    db.collection('events_log').where('name', '==', 'login_error').where('day', 'in', days).limit(300).get(),
+    db.collection('events_log').orderBy('ts', 'desc').limit(80).get().catch(function () { return null; })
   ]).then(function (res) {
-    var pages = {}, errs = {}, nPv = 0;
-    res[0].forEach(function (d) { var v = d.data() || {}; nPv++; pages[v.page || '/'] = (pages[v.page || '/'] || 0) + 1; });
+    var pages = {}, errs = {}, sources = {}, utms = {}, devices = {}, nPv = 0, recent = [];
+    res[0].forEach(function (d) {
+      var v = d.data() || {}; nPv++;
+      pages[v.page || '/'] = (pages[v.page || '/'] || 0) + 1;
+      var sl = srcLabel(v); sources[sl] = (sources[sl] || 0) + 1;
+      var uk = v.utm ? String(v.utm) : (v.ref ? 'ref=' + v.ref : null);
+      if (uk) utms[uk] = (utms[uk] || 0) + 1;
+      var dk = (v.device === 'mobile' ? 'Mobile' : 'Desktop') + ' · ' + (v.uid ? 'signed-in' : 'guest');
+      devices[dk] = (devices[dk] || 0) + 1;
+    });
     res[1].forEach(function (d) { var v = d.data() || {}; var c = (v.props && v.props.code) || 'unknown'; errs[c] = (errs[c] || 0) + 1; });
-    var out = { pages: pages, errs: errs, nPv: nPv };
+    if (res[2]) res[2].forEach(function (d) { var v = d.data() || {}; if (v.name === 'page_view' && recent.length < 15) recent.push(v); });
+    var out = { pages: pages, errs: errs, sources: sources, utms: utms, devices: devices, recent: recent, nPv: nPv };
     INS_CACHE[key] = { t: Date.now(), v: out };
     return out;
   });
   return p.then(function (o) {
     var sort = function (m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8); };
     topList(document.getElementById('topPages'), sort(o.pages), 'No page views logged yet.');
+    topList(document.getElementById('topSources'), sort(o.sources || {}), 'Abhi koi visit log nahi hua.');
+    topList(document.getElementById('topUtm'), sort(o.utms || {}), 'Koi UTM/ref link se visit nahi aaya. Link me ?utm_source=instagram jodo, yahan dikhega.');
+    topList(document.getElementById('topDevice'), sort(o.devices || {}), 'Abhi data nahi.');
     topList(document.getElementById('topErrors'), sort(o.errs), 'No login errors \u2014 nice.');
+    var names = {};
+    (DATA.profiles || []).forEach(function (x) { names[x.id] = (x.d && (x.d.name || x.d.displayName || x.d.email)) || ''; });
+    var rv = document.getElementById('recentVisitors');
+    rv.innerHTML = (o.recent && o.recent.length) ? o.recent.map(function (v) {
+      var ms = tsMs(v.ts);
+      var when = ms ? new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : (v.day || '');
+      var who = v.uid ? (names[v.uid] || 'Signed-in user') : 'Guest';
+      return '<li style="--w:0%"><span title="' + esc(who + ' · ' + (v.page || '/')) + '">' + esc(when) + ' · ' + esc(who) + ' · ' + esc(v.page || '/') + '<br><small>' + esc(srcLabel(v)) + ' · ' + esc(v.device || '') + '</small></span></li>';
+    }).join('') : '<li class="empty" style="display:flex">Abhi koi visit log nahi hua.</li>';
     document.getElementById('topNote').textContent = o.nPv >= 800 ? 'Based on a sample of 800 visits (keeps reads low on the free plan).' : '';
   });
 }
