@@ -425,7 +425,7 @@ dialog.adm-dlg::backdrop{background:rgba(6,3,10,.72);backdrop-filter:blur(3px)}
       <div class="phead"><div><h2>Clips (reels) <span class="hi">· रील</span></h2><p class="muted sum" data-sum="clips"></p></div><button class="btn btn-line btn-sm" data-refresh="clips" type="button">Refresh</button></div>
       <div class="err" data-err="clips" hidden></div>
       <div class="filters" data-filters="clips">
-        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">New</button><button type="button" data-f="approved">Approved</button><button type="button" data-f="hidden">Hidden</button>
+        <button type="button" data-f="all" class="on">All</button><button type="button" data-f="new">Pending</button><button type="button" data-f="approved">Verified</button><button type="button" data-f="hidden">Rejected</button>
       </div>
       <div class="bulkbar" data-bulk="clips"></div>
       <div data-list="clips" class="grid"></div>
@@ -1037,7 +1037,8 @@ LOADERS.referrals = function () {
 };
 
 /* ---------- 2. CLIPS ---------- */
-function clipStatus(d) { return d.status === 'approved' ? 'approved' : (d.status === 'hidden' || d.status === 'rejected') ? 'hidden' : 'new'; }
+function clipStatus(d) { return (d.status === 'approved' || d.status === 'verified') ? 'approved' : (d.status === 'hidden' || d.status === 'rejected') ? 'hidden' : 'new'; }
+function clipStatusLabel(st) { return st === 'approved' ? 'verified' : st === 'hidden' ? 'rejected' : 'pending'; }
 function clipThumb(url) {
   url = safeUrl(url); if (!url) return '';
   if (/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return url.replace('/video/upload/', '/video/upload/so_1,w_400,c_limit/').replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg');
@@ -1052,15 +1053,21 @@ function clipCard(item) {
       + (rth ? '<img src="' + esc(rth) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
       + '<span class="play">Instagram reel ↗</span></a>'
     : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--dim)">No video link</div>';
+  var hist = Array.isArray(d.viewsHistory) ? d.viewsHistory.slice(-5).reverse() : [];
   return '<div class="item">' + media
-    + '<h3>' + esc(d.creatorName || 'Creator') + pill(st, st === 'approved' ? 'green' : st === 'hidden' ? 'red' : 'pink')
-    + (d.verifyManually ? pill('verify manually', 'pink') : '') + '</h3>'
+    + '<h3>' + esc(d.creatorName || 'Creator') + pill(clipStatusLabel(st), st === 'approved' ? 'green' : st === 'hidden' ? 'red' : 'pink')
+    + (d.verifyManually && st === 'new' ? pill('verify manually', 'pink') : '') + '</h3>'
     + '<p class="meta">' + esc(d.event || '—') + (d.durationSec ? ' · ' + esc(d.durationSec) + ' sec' : '') + (d.instagramId ? ' · @' + esc(String(d.instagramId).replace(/^@/, '')) : '') + (d.authorName ? ' · ' + esc(d.authorName) : '') + '</p>'
     + (d.reelTitle ? '<p class="meta">' + esc(d.reelTitle) + '</p>' : '')
     + '<p class="meta">' + esc(fmtTime(d.createdAt)) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--gold)">open ↗</a>' : '')
     + (reel ? ' · <a href="' + esc(reel) + '" target="_blank" rel="noopener" style="color:var(--gold)">Instagram reel ↗</a>' : '') + '</p>'
-    + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'clips', item.id, 'btn-ok', ' data-val="approved"') : '')
-    + (st !== 'hidden' ? btn('Hide', 'setStatus', 'clips', item.id, 'btn-line', ' data-val="hidden"') : '')
+    + (d.verifiedAt ? '<p class="meta">Verified: ' + esc(fmtTime(d.verifiedAt)) + '</p>' : '')
+    + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">'
+    + '<label style="font-weight:700;font-size:13px">Views (manual) <input type="number" min="0" step="1" inputmode="numeric" data-views="' + esc(item.id) + '" value="' + esc(d.viewsManual != null ? d.viewsManual : '') + '" placeholder="0" style="width:110px;min-height:40px;margin-left:6px"></label>'
+    + btn('Save views', 'clipViews', 'clips', item.id, 'btn-line') + '</div>'
+    + (hist.length ? '<p class="meta">Views history: ' + hist.map(function (h) { return esc(h.views) + ' (' + esc(fmtTime(h.at)) + ')'; }).join(' · ') + '</p>' : '')
+    + '<div class="acts">' + (st !== 'approved' ? btn('Verify ✓', 'clipVerify', 'clips', item.id, 'btn-ok') : '')
+    + (st !== 'hidden' ? btn('Reject', 'setStatus', 'clips', item.id, 'btn-line', ' data-val="rejected"') : '')
     + btn('Delete', 'del', 'clips', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';
 }
 function renderClips() {
@@ -1073,8 +1080,8 @@ LOADERS.clips = function () {
     var nw = arr.filter(function (x) { return clipStatus(x.d) === 'new'; }).length;
     var hd = arr.filter(function (x) { return clipStatus(x.d) === 'hidden'; }).length;
     setBadge('clips', nw, arr.length);
-    setSum('clips', arr.length + ' clips · ' + nw + ' new · ' + hd + ' hidden');
-    bulkBar('clips', 'Approve all', nw);
+    setSum('clips', arr.length + ' clips · ' + nw + ' pending · ' + hd + ' rejected');
+    bulkBar('clips', 'Verify all', nw);
     renderClips();
   }, function () { listEl('clips').innerHTML = ''; });
 };
@@ -1638,6 +1645,18 @@ document.addEventListener('click', function (e) {
     };
     if (!upd.name || !upd.date || !upd.venue) { showItemMsg(id, 'Fill in the event name, date and venue.', false); return; }
     run(b, c, id, ref.update(upd), 'save the event changes');
+  } else if (act === 'clipViews' || act === 'clipVerify') {
+    var vInp = document.querySelector('[data-views="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    var vRaw = vInp ? vInp.value.trim() : '';
+    var vNum = vRaw === '' ? null : Math.floor(Number(vRaw));
+    if (vRaw !== '' && (!isFinite(vNum) || vNum < 0)) { showItemMsg(id, 'Views sahi number me daalo (0 ya zyada).', false); return; }
+    var upd = { reviewedAt: nowIso() };
+    if (vNum != null) {
+      upd.viewsManual = vNum; upd.viewsUpdatedAt = nowIso();
+      upd.viewsHistory = firebase.firestore.FieldValue.arrayUnion({ views: vNum, at: nowIso() });
+    }
+    if (act === 'clipVerify') { upd.status = 'verified'; upd.verifiedAt = nowIso(); upd.verifyManually = false; }
+    run(b, c, id, ref.update(upd), act === 'clipVerify' ? 'verify this reel' : 'save views');
   } else if (act === 'setStatus') {
     var val = b.getAttribute('data-val');
     if (c === 'creators' && val === 'approved') {
