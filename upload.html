@@ -572,11 +572,11 @@ document.getElementById('tpRec').addEventListener('click',tpRecord);
 document.getElementById('tpStop').addEventListener('click',function(){ tpStopRecording(); tpMsg('Stopped. Tap "Use this clip" or Record again.'); });
 document.getElementById('tpUse').addEventListener('click',tpUseClip);
 
-/* LIVE COUNTER — College Fest clips + distinct creators (fresh read per load).
+/* LIVE COUNTER — Launch Challenge clips + distinct creators (fresh read per load).
    Shows a dash if the read fails (no made-up totals). */
 function loadClipCounts(){
   var db=getClipDb(); if(!db) return;
-  db.collection('clips').where('event','==','College Fest').get().then(function(snap){
+  db.collection('clips').where('event','==','Launch Challenge').get().then(function(snap){
     var names={}, shown=0;
     snap.forEach(function(d){ var v=d.data()||{}, st=String(v.status||'').toLowerCase(); if(st==='hidden'||st==='rejected') return; shown++; var n=(v.creatorName||'').trim().toLowerCase(); if(n) names[n]=1; });
     var c=document.getElementById('upClips'), cr=document.getElementById('upCreators');
