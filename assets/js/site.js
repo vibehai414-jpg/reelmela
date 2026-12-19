@@ -467,36 +467,44 @@
 })();
 
 /* Google Analytics 4 (Firebase project reelmela-82217, enabled 13 Dec 2026).
-   Cookie consent (19 Dec 2026): GA4 loads ONLY after the visitor accepts.
+   Consent Mode v2 (19 Dec 2026): gtag always loads with consent DENIED by
+   default, so GA gets cookieless pings (no _ga cookie, no personal data)
+   and reports are not blank. Cookie only after visitor taps Accept.
    First-party events_log (track.js) uses no cookie and stores no IP. */
 (function () {
   var KEY = 'rm_cookie_consent', choice = null;
   try { choice = localStorage.getItem(KEY); } catch (e) {}
-  if (choice === 'no') return;
-  if (choice !== 'yes') {
-    var show = function () {
-      if (document.getElementById('rmConsent')) return;
-      var b = document.createElement('div'); b.id = 'rmConsent'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookie consent');
-      b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;background:#1A0826;color:#FFF7EA;border:1px solid rgba(255,182,46,.5);border-radius:14px;padding:14px 16px;font:500 14px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto';
-      b.innerHTML = 'Hum visit ginne ke liye Google Analytics cookie use karte hain — kahan se aaye, konsa page dekha. Naam/IP nahi lete. <button type="button" id="rmConsentYes" style="margin:8px 8px 0 0;padding:9px 18px;border:0;border-radius:10px;background:#FFB62E;color:#1A0826;font:800 14px Nunito,sans-serif;cursor:pointer">Accept</button><button type="button" id="rmConsentNo" style="margin-top:8px;padding:9px 18px;border:1px solid rgba(255,247,234,.4);border-radius:10px;background:none;color:#FFF7EA;font:700 14px Nunito,sans-serif;cursor:pointer">No thanks</button>';
-      document.body.appendChild(b);
-      document.getElementById('rmConsentYes').onclick = function () { try { localStorage.setItem(KEY, 'yes'); } catch (e) {} b.remove(); loadGA(); };
-      document.getElementById('rmConsentNo').onclick = function () { try { localStorage.setItem(KEY, 'no'); } catch (e) {} b.remove(); };
-    };
-    if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
-    return;
-  }
-  loadGA();
-  function loadGA() {
   var id = 'G-7R7ES1YWR2';
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
-  document.head.appendChild(s);
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: choice === 'yes' ? 'granted' : 'denied',
+    wait_for_update: 500
+  });
   gtag('js', new Date());
   gtag('config', id);
-  }
+  var sc = document.createElement('script');
+  sc.async = true;
+  sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  document.head.appendChild(sc);
+  if (choice === 'yes' || choice === 'no') return;
+  var show = function () {
+    if (document.getElementById('rmConsent')) return;
+    var b = document.createElement('div'); b.id = 'rmConsent'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookie consent');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;background:#1A0826;color:#FFF7EA;border:1px solid rgba(255,182,46,.5);border-radius:14px;padding:14px 16px;font:500 14px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto';
+    b.innerHTML = 'Hum visit ginne ke liye Google Analytics use karte hain — kahan se aaye, konsa page dekha. Accept karne par cookie lagegi, naam/IP nahi lete. <button type="button" id="rmConsentYes" style="margin:8px 8px 0 0;padding:9px 18px;border:0;border-radius:10px;background:#FFB62E;color:#1A0826;font:800 14px Nunito,sans-serif;cursor:pointer">Accept</button><button type="button" id="rmConsentNo" style="margin-top:8px;padding:9px 18px;border:1px solid rgba(255,247,234,.4);border-radius:10px;background:none;color:#FFF7EA;font:700 14px Nunito,sans-serif;cursor:pointer">No thanks</button>';
+    document.body.appendChild(b);
+    document.getElementById('rmConsentYes').onclick = function () {
+      try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
+      b.remove();
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      gtag('event', 'page_view', { page_location: location.href, page_title: document.title });
+    };
+    document.getElementById('rmConsentNo').onclick = function () { try { localStorage.setItem(KEY, 'no'); } catch (e) {} b.remove(); };
+  };
+  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
 })();
