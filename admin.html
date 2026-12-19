@@ -1045,13 +1045,20 @@ function clipThumb(url) {
 }
 function clipCard(item) {
   var d = item.d, st = clipStatus(d), url = safeUrl(d.videoUrl), th = clipThumb(url);
+  var reel = safeUrl(d.reelUrl), rth = safeUrl(d.thumbnail);
   var media = url ? '<button type="button" class="thumb" data-play="' + esc(url) + '" aria-label="Play clip">'
       + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span class="play">▶ Play</span></button>'
+    : reel ? '<a class="thumb" href="' + esc(reel) + '" target="_blank" rel="noopener" aria-label="Open Instagram reel" style="display:block;position:relative">'
+      + (rth ? '<img src="' + esc(rth) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
+      + '<span class="play">Instagram reel ↗</span></a>'
     : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--dim)">No video link</div>';
   return '<div class="item">' + media
-    + '<h3>' + esc(d.creatorName || 'Creator') + pill(st, st === 'approved' ? 'green' : st === 'hidden' ? 'red' : 'pink') + '</h3>'
-    + '<p class="meta">' + esc(d.event || '—') + (d.durationSec ? ' · ' + esc(d.durationSec) + ' sec' : '') + (d.instagramId ? ' · @' + esc(String(d.instagramId).replace(/^@/, '')) : '') + '</p>'
-    + '<p class="meta">' + esc(fmtTime(d.createdAt)) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--gold)">open ↗</a>' : '') + '</p>'
+    + '<h3>' + esc(d.creatorName || 'Creator') + pill(st, st === 'approved' ? 'green' : st === 'hidden' ? 'red' : 'pink')
+    + (d.verifyManually ? pill('verify manually', 'pink') : '') + '</h3>'
+    + '<p class="meta">' + esc(d.event || '—') + (d.durationSec ? ' · ' + esc(d.durationSec) + ' sec' : '') + (d.instagramId ? ' · @' + esc(String(d.instagramId).replace(/^@/, '')) : '') + (d.authorName ? ' · ' + esc(d.authorName) : '') + '</p>'
+    + (d.reelTitle ? '<p class="meta">' + esc(d.reelTitle) + '</p>' : '')
+    + '<p class="meta">' + esc(fmtTime(d.createdAt)) + (url ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener" style="color:var(--gold)">open ↗</a>' : '')
+    + (reel ? ' · <a href="' + esc(reel) + '" target="_blank" rel="noopener" style="color:var(--gold)">Instagram reel ↗</a>' : '') + '</p>'
     + '<div class="acts">' + (st !== 'approved' ? btn('Approve', 'setStatus', 'clips', item.id, 'btn-ok', ' data-val="approved"') : '')
     + (st !== 'hidden' ? btn('Hide', 'setStatus', 'clips', item.id, 'btn-line', ' data-val="hidden"') : '')
     + btn('Delete', 'del', 'clips', item.id, 'btn-bad') + '</div>' + itemMsg(item.id) + '</div>';

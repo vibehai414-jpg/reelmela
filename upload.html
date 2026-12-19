@@ -128,6 +128,18 @@
         <input type="file" id="upFile" class="up-file-input" accept="video/*" aria-label="Choose a video from your gallery">
         <p style="color:var(--dim);font-size:13px;margin-top:8px;font-weight:600">Record a new 15–30 sec clip with your camera, or pick one you already filmed at the event. <span lang="hi">गैलरी से वीडियो चुनें।</span></p>
       </div>
+      <div style="display:flex;align-items:center;gap:12px;margin:18px 0 4px" aria-hidden="true"><span style="flex:1;height:1px;background:var(--line2)"></span><b style="color:var(--dim);font-size:13px">YA / OR</b><span style="flex:1;height:1px;background:var(--line2)"></span></div>
+      <label style="display:block;font-weight:800;margin-top:10px">Instagram reel link paste karo
+        <input type="url" id="upReelLink" placeholder="https://www.instagram.com/reel/…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="url" style="margin-top:6px">
+      </label>
+      <p style="color:var(--dim);font-size:13px;margin-top:8px;font-weight:600">Reel pehle se Instagram par post hai? File upload ki jagah sirf link paste karo — hum details le lenge, admin verify karega.</p>
+      <div id="upReelPreview" style="display:none;margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:12px;gap:12px;align-items:center">
+        <img id="upReelThumb" alt="" style="width:72px;height:96px;object-fit:cover;border-radius:8px;background:#221243;display:none">
+        <div style="min-width:0">
+          <p id="upReelTitle" style="font-weight:800;margin:0;overflow-wrap:anywhere">Reel link mil gaya</p>
+          <p id="upReelMeta" style="color:var(--muted);font-size:13px;margin:4px 0 0;overflow-wrap:anywhere"></p>
+        </div>
+      </div>
       <style>.up-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.up-pick-btn{width:100%;padding:12px 10px;min-height:52px;text-transform:none;letter-spacing:0;font-family:"Baloo 2",sans-serif;font-size:15px;color:#fff;margin:0;cursor:pointer}.up-pick-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}@media(max-width:480px){.up-pick{grid-template-columns:1fr}}.up-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 /* PHASE 2 — Teleprompter HUD (30 Nov 2026) */
 .tp-band{position:absolute;top:0;left:0;right:0;height:84px;overflow:hidden;background:rgba(12,5,23,.78);border-bottom:1px solid rgba(255,182,46,.4);padding:10px 14px}
@@ -353,6 +365,46 @@ upFile.addEventListener('change',function(){
     upShowError(msg); upFile.value=''; upPreview.style.display='none'; upMeta.textContent='';
   });
 });
+/* Instagram reel link: validate, shortcode nikalo, public details try karo.
+   Views/likes public bina token nahi milte — kabhi fake mat dikhao. */
+var upReelInfo=null;
+function upParseReelLink(v){
+  v=(v||'').trim(); if(!v) return null;
+  var m=v.match(/instagram\.com\/(?:[^/?#]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+  if(!m) return {invalid:true};
+  var user=v.match(/instagram\.com\/([A-Za-z0-9._]+)\/(?:reel|reels|p|tv)\//i);
+  return {url:'https://www.instagram.com/reel/'+m[2]+'/',shortcode:m[2],username:user?user[1]:'',thumbnail:'',authorName:'',title:''};
+}
+var upReelLinkEl=document.getElementById('upReelLink');
+upReelLinkEl.addEventListener('input',function(){
+  var box=document.getElementById('upReelPreview'),img=document.getElementById('upReelThumb'),
+      ttl=document.getElementById('upReelTitle'),meta=document.getElementById('upReelMeta');
+  upReelInfo=upParseReelLink(upReelLinkEl.value);
+  if(!upReelInfo){ box.style.display='none'; return; }
+  box.style.display='flex';
+  if(upReelInfo.invalid){ img.style.display='none'; ttl.textContent='Ye Instagram reel link nahi lag raha'; meta.textContent='instagram.com/reel/… wala link paste karo.'; return; }
+  ttl.textContent='Reel link mil gaya ✓';
+  meta.textContent=(upReelInfo.username?'@'+upReelInfo.username+' · ':'')+'Code: '+upReelInfo.shortcode+' · details check ho rahi hain…';
+  /* Public thumbnail pattern — fail ho toh placeholder (img chhupa do). */
+  img.onerror=function(){ img.style.display='none'; };
+  img.onload=function(){ img.style.display='block'; if(upReelInfo) upReelInfo.thumbnail=img.src; };
+  img.src='https://www.instagram.com/p/'+upReelInfo.shortcode+'/media/?size=l';
+  /* Public oEmbed try — author/title mile toh dikhao, warna verify-manually. */
+  var sc=upReelInfo.shortcode;
+  fetch('https://www.instagram.com/api/v1/oembed/?url='+encodeURIComponent(upReelInfo.url))
+    .then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){
+      if(!j||!upReelInfo||upReelInfo.shortcode!==sc) return;
+      upReelInfo.authorName=j.author_name||''; upReelInfo.title=j.title||'';
+      if(j.thumbnail_url){ img.src=j.thumbnail_url; }
+      ttl.textContent=upReelInfo.title||'Reel link mil gaya ✓';
+      meta.textContent=(upReelInfo.authorName?upReelInfo.authorName+' · ':'')+(upReelInfo.username?'@'+upReelInfo.username+' · ':'')+'Code: '+sc;
+    })
+    .catch(function(){
+      if(upReelInfo&&upReelInfo.shortcode===sc)
+        meta.textContent=(upReelInfo.username?'@'+upReelInfo.username+' · ':'')+'Code: '+sc+' · admin link khol kar verify karega.';
+    });
+});
 upForm.addEventListener('submit',function(e){
   e.preventDefault(); upClear(); upSuccess.style.display='none'; upDeleted.style.display='none';
   if(!upUser){ upShowError('Please sign in first — only signed-in creators can upload clips.'); return; }
@@ -362,6 +414,34 @@ upForm.addEventListener('submit',function(e){
   var insta=document.getElementById('upInsta').value.trim();
   var eventName=document.getElementById('upEvent').value;
   if(!name){ upShowError('Please add your name.'); return; }
+  var reel=upParseReelLink(document.getElementById('upReelLink').value);
+  if(reel&&reel.invalid){ upShowError('Reel link sahi nahi hai — instagram.com/reel/… wala link paste karo, ya link khaali chhod kar file upload karo.'); return; }
+  if(reel&&!file){
+    /* Link-only submission: file nahi, sirf reel link + jo public details mili. */
+    var dbL=getClipDb();
+    if(!dbL){ upShowError('Service tak nahi pahunch paye. Dobara try karo.'); return; }
+    upSubmit.disabled=true; upSubmit.textContent='Link save ho raha hai…';
+    dbL.collection('clips').add({
+      uid:upUser.uid, event:eventName, creatorName:name, instagramId:insta||reel.username||'',
+      source:'instagram-link', reelUrl:reel.url, shortcode:reel.shortcode,
+      thumbnail:(upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.thumbnail||''):'',
+      authorName:(upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.authorName||''):'',
+      reelTitle:(upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.title||''):'',
+      status:'pending', verifyManually:true, createdAt:new Date().toISOString()
+    }).then(function(docRef){
+      lastClipDocId=docRef.id; upSubmit.disabled=false; upSubmit.textContent='Meri reel upload karo';
+      if(window.track) track('reel_link_submit',{event:eventName});
+      document.getElementById('upPlayLink').href=reel.url;
+      document.getElementById('upSuccessText').textContent='Reel link mil gaya! Admin link khol kar verify karega, phir tumhari entry confirm hogi.';
+      upSuccess.style.display='block'; upForm.reset();
+      document.getElementById('upReelPreview').style.display='none'; upReelInfo=null;
+      upSuccess.scrollIntoView({behavior:'smooth',block:'center'}); loadClipCounts();
+    }).catch(function(errL){
+      upSubmit.disabled=false; upSubmit.textContent='Meri reel upload karo';
+      upShowError('Link save nahi ho paya'+(errL&&errL.code?' ('+errL.code+')':'')+'. Dobara try karo.');
+    });
+    return;
+  }
   var err=upFileError(file); if(err){ upShowError(err); return; }
   function doUpload(durationSec){
     if(window.track) track('upload_start',{event:eventName});
@@ -415,6 +495,12 @@ upForm.addEventListener('submit',function(e){
         db.collection('clips').add({
           uid:upUser.uid, event:eventName, creatorName:name, instagramId:insta,
           videoUrl:res.secure_url, publicId:res.public_id||'',
+          source:reel?'file+instagram-link':'file',
+          reelUrl:reel?reel.url:'', shortcode:reel?reel.shortcode:'',
+          thumbnail:(reel&&upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.thumbnail||''):'',
+          authorName:(reel&&upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.authorName||''):'',
+          reelTitle:(reel&&upReelInfo&&upReelInfo.shortcode===reel.shortcode)?(upReelInfo.title||''):'',
+          verifyManually:!!reel,
           durationSec:durationSec, createdAt:new Date().toISOString()
         }).then(function(docRef){
           lastClipDocId=docRef.id; upProgress.style.display='none';
