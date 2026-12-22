@@ -329,6 +329,7 @@ if(carnivalReduced){ document.querySelectorAll('svg').forEach(function(s){ if(s.
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="/assets/js/event-date.js?v=20261212a"></script>
 <script>
 
@@ -370,13 +371,19 @@ function burstConfetti(x,y){
 
 /* CREATOR SIGNUP — Firestore 'creators' (project reelmela-82217).
    Fully automatic: save + success message, no approval step. */
+function cleanInsta(raw){
+  var s=String(raw||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/[/?#].*$/,'').replace(/^@+/,'');
+  if(!s) return '';
+  if(s.indexOf('@')>=0||!/^[A-Za-z0-9._]{1,30}$/.test(s)) return null;
+  return s;
+}
 function saveCreator(e){
   e.preventDefault();
   var ok=document.getElementById('crOk'), err=document.getElementById('crErr');
   ok.style.display='none'; err.style.display='none';
   var types=[]; document.querySelectorAll('input[name="crType"]:checked').forEach(function(c){ types.push(c.value); });
   var v={name:document.getElementById('crName').value.trim(),
-    instagramId:document.getElementById('crInsta').value.trim().replace(/^@/,''),
+    instagramId:cleanInsta(document.getElementById('crInsta').value),
     whatsapp:document.getElementById('crWhats').value.trim(),
     city:document.getElementById('crCity').value,
     group:document.getElementById('crGroup').value,
@@ -387,12 +394,22 @@ function saveCreator(e){
     opportunityAlertsOptIn:document.getElementById('crAlerts').checked,
     opportunityAlertsOptInAt:new Date().toISOString(),
     createdAt:new Date().toISOString()};
+  if(v.instagramId===null){ err.textContent='Instagram ID me sirf handle likho (jaise @yourhandle) — email nahi chalega.'; err.style.display='block'; return; }
   if(!v.name||!v.instagramId||!v.whatsapp){ err.textContent='Please add your name, Instagram ID and WhatsApp number.'; err.style.display='block'; return; }
   if(!types.length){ err.textContent='Please pick at least one content type.'; err.style.display='block'; return; }
   if(!v.opportunityAlertsOptIn){ err.textContent='Please opt in before we contact you about creator opportunities.'; err.style.display='block'; return; }
   var db=getDb();
   if(!db){ err.textContent='Could not reach the service. Please check your connection.'; err.style.display='block'; return; }
-  db.collection('creators').add(v).then(function(){
+  var cu=null; try{ if(typeof firebase!=='undefined'&&firebase.auth) cu=firebase.auth().currentUser; }catch(e){}
+  if(cu) v.uid=cu.uid;
+  var write = cu
+    ? db.collection('creators').where('uid','==',cu.uid).limit(1).get().then(function(snap){
+        var found=null; snap.forEach(function(d){ found=d.id; });
+        if(found){ v.updatedAt=new Date().toISOString(); delete v.createdAt; return db.collection('creators').doc(found).set(v,{merge:true}); }
+        return db.collection('creators').add(v);
+      }).catch(function(){ return db.collection('creators').add(v); })
+    : db.collection('creators').add(v);
+  write.then(function(){
     ok.textContent='You are in, '+v.name+' — we will message you on WhatsApp when the next event opens.'; ok.style.display='block';
     document.getElementById('crForm').reset();
   }).catch(function(er){ err.textContent='Could not save your signup'+(er&&er.code?' ('+er.code+')':'')+'. The “creators” rules may not be published yet.'; err.style.display='block'; });

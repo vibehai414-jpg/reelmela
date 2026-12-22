@@ -124,8 +124,20 @@ service cloud.firestore {
     // ---------- creators applications (creators.html — no sign-in today) ----------
     // Private (WhatsApp, UPI): only the admin reads them.
     match /creators/{id} {
-      allow create: if noKeys(['status']) && str(data().name, 200);
-      allow read, update, delete: if isAdmin();
+      // A signed-in creator may attach ONLY their own uid, so their edit
+      // profile can find and update this record (no duplicates).
+      allow create: if noKeys(['status']) && str(data().name, 200)
+        && (!('uid' in data()) || (signedIn() && data().uid == request.auth.uid));
+      // Owner reads/updates only their own linked record, and only the
+      // profile fields — never status/approval (admin-only).
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.uid == request.auth.uid
+        && data().uid == request.auth.uid
+        && onlyChanged(['name','instagramId','whatsapp','city','group','contentTypes',
+                        'followerRange','upiId','proInterest','opportunityAlertsOptIn',
+                        'opportunityAlertsOptInAt','updatedAt']));
+      allow delete: if isAdmin();
     }
 
     // ---------- hireRequests (business.html — hire creators, no sign-in) ----------
