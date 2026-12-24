@@ -328,6 +328,26 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 
 /* Member hero keeps working on the dark wheel */
 .home-me .greet{font-family:"Baloo 2",Nunito,sans-serif}
+/* Hero UI/UX fix (24 Dec): wheel clear of text, aligned cards, readable copy */
+.hero{min-height:auto}
+.hero .hero-inner{padding:118px clamp(20px,4vw,48px) 76px}
+.hero-shade{background:linear-gradient(to top,var(--ink) 2%,transparent 38%),linear-gradient(95deg,rgba(18,8,31,.97) 0%,rgba(18,8,31,.88) 42%,rgba(18,8,31,.35) 62%,transparent 78%)}
+.home-me{max-width:620px}
+.home-me .greet{font-size:clamp(40px,6vw,64px);text-shadow:0 2px 24px rgba(18,8,31,.9)}
+.home-me .lead{max-width:36ch;color:#E9E2F5;font-size:18px;line-height:1.55;text-shadow:0 1px 3px rgba(18,8,31,.95),0 2px 18px rgba(18,8,31,.9)}
+.home-me .big-cta{width:100%;max-width:620px;justify-content:center}
+.home-me .me-cards{gap:10px;margin-top:16px}
+.home-me .me-card{padding:14px 12px;gap:10px;min-height:84px;align-items:center;background:rgba(27,16,36,.92);backdrop-filter:blur(6px)}
+.home-me .me-card .ic{width:40px;height:40px;font-size:20px;border-radius:12px}
+.home-me .me-card b{font-size:17px;white-space:nowrap}
+.home-me .me-card small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#CFC4E4}
+.home-me .me-card:after{font-size:15px}
+.home-me .rm-fold{max-width:620px}
+.home-me .steps li{display:block;line-height:1.55}
+.home-me .steps b{display:inline}
+@media(max-width:859px){.hero-shade{background:linear-gradient(to top,#12081F 10%,rgba(18,8,31,.82) 52%,rgba(18,8,31,.25) 82%,transparent)}.hero .hero-inner{padding:104px 20px 64px}.home-me .lead{font-size:16.5px}}
+@media(max-width:560px){.home-me .me-cards{grid-template-columns:repeat(3,1fr)}.home-me .me-card{flex-direction:column;align-items:flex-start;min-height:112px}.home-me .me-card:after{display:none}.home-me .me-card b{font-size:15.5px}}
+@media(max-width:1199px){.scroll-cue{display:none!important}}
 .home-me .rm-fold-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;border:1px dashed rgba(255,182,46,.45);border-radius:14px;background:rgba(255,182,46,.06);color:var(--cream);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}
 .home-me .rm-fold:not(.open)>.rm-fold-body{display:none}
 .home-me .rm-fold.open>.rm-fold-body{margin-top:12px}
@@ -487,9 +507,9 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     <p class="lead">Ready for the mela? Film 15–30 sec, upload it, and earn money attending events in Indore and Bhopal.</p>
     <a href="upload.html" class="btn btn-accent big-cta"><span aria-hidden="true">&#127909;</span> Upload a clip</a>
     <div class="me-cards">
-      <a href="events.html" class="me-card"><span class="ic" aria-hidden="true">&#127914;</span><span><b>Events</b><small>Find a fest near you</small></span></a>
-      <a href="feed.html" class="me-card"><span class="ic" aria-hidden="true">&#127916;</span><span><b>Feed</b><small>Watch everyone's clips</small></span></a>
-      <a href="wallet.html" class="me-card"><span class="ic" aria-hidden="true">&#128176;</span><span><b>Wallet</b><small>Your earnings &amp; UPI</small></span></a>
+      <a href="events.html" class="me-card"><span class="ic" aria-hidden="true">&#127914;</span><span><b>Events</b><small>Find a fest</small></span></a>
+      <a href="feed.html" class="me-card"><span class="ic" aria-hidden="true">&#127916;</span><span><b>Feed</b><small>Everyone's clips</small></span></a>
+      <a href="wallet.html" class="me-card"><span class="ic" aria-hidden="true">&#128176;</span><span><b>Wallet</b><small>Earnings &amp; UPI</small></span></a>
     </div>
     <div class="rm-fold">
       <button type="button" class="rm-fold-btn" aria-expanded="false">How earning works</button>
@@ -893,7 +913,7 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
 <script src="/assets/js/event-date.js?v=20261212a" defer></script>
 <script src="/assets/pricing-config.js?v=20261218a" defer></script>
 <script src="/assets/chatbot.js?v=20261205a" defer></script>
-<script src="/assets/js/home-midnight.js?v=20261212a" defer></script>
+<script src="/assets/js/home-midnight.js?v=20261224a" defer></script>
 
 </body>
 </html>

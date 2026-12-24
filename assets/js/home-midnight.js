@@ -277,16 +277,16 @@
       function layout() {
         var vw = window.innerWidth;
         if (vw >= 860) {
-          rig.position.set(2.4, 0.55, 0);
-          camera.position.z = 17.5;
-          lookTarget.set(-2.7, 0.2, 0);
+          rig.position.set(3.6, 0.35, 0);
+          camera.position.z = 19.5;
+          lookTarget.set(-3.4, 0.2, 0);
         } else if (vw >= 600) {
           rig.position.set(1.6, 1.4, 0);
           camera.position.z = 19.5;
           lookTarget.set(0.88, 0.2, 0);
         } else {
-          rig.position.set(0, 3.1, 0);
-          camera.position.z = 22.5;
+          rig.position.set(0, 3.6, 0);
+          camera.position.z = 24.5;
           lookTarget.set(0, 0.2, 0);
         }
         camera.aspect = (canvas.clientWidth || vw) / (canvas.clientHeight || window.innerHeight);
