@@ -328,6 +328,9 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 
 /* Member hero keeps working on the dark wheel */
 .home-me .greet{font-family:"Baloo 2",Nunito,sans-serif}
+.home-me .rm-fold-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 16px;border:1px dashed rgba(255,182,46,.45);border-radius:14px;background:rgba(255,182,46,.06);color:var(--cream);font:inherit;font-weight:800;font-size:15px;text-align:left;cursor:pointer}
+.home-me .rm-fold:not(.open)>.rm-fold-body{display:none}
+.home-me .rm-fold.open>.rm-fold-body{margin-top:12px}
 @media(prefers-reduced-motion:reduce){
   .marquee-track{animation:none}
 }
@@ -478,10 +481,10 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 <div class="hero-shade" aria-hidden="true"></div>
 <div id="scene-error" role="alert"></div>
 <div class="wrap hero-inner">
-<div class="home-me rm-member" aria-label="Your ReelMela home">
+<div class="home-me" aria-label="Your ReelMela home">
     <div class="kicker">Namaste &#128591;</div>
-    <p class="greet">Hi, <span class="hl" data-rm-firstname>there</span>!</p>
-    <p class="lead">Ready for the mela? Film 15–30 sec, upload it, and earn from your video.</p>
+    <h1 class="greet">Hi, <span class="hl" data-rm-firstname>there</span>!</h1>
+    <p class="lead">Ready for the mela? Film 15–30 sec, upload it, and earn money attending events in Indore and Bhopal.</p>
     <a href="upload.html" class="btn btn-accent big-cta"><span aria-hidden="true">&#127909;</span> Upload a clip</a>
     <div class="me-cards">
       <a href="events.html" class="me-card"><span class="ic" aria-hidden="true">&#127914;</span><span><b>Events</b><small>Find a fest near you</small></span></a>
@@ -495,19 +498,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
         <li><b>2 · We make the reel</b> — one collab reel and one free aftermovie from everyone's clips.</li>
         <li><b>3 · You earn</b> — post one video on your own account, ReelMela tagged in, and earn from its verified views.</li>
       </ol></div>
-    </div>
-  </div>
-  <div class="hero-top rm-guest">
-    <div>
-      <span class="hero-kicker" data-enter>Don&rsquo;t post alone. Post together.</span>
-      <h1 data-enter>Earn money attending events<br><span class="hl">in Indore and Bhopal.</span></h1>
-      <p class="hero-sub" data-enter>Film a 15–30 second clip at a participating event. Help shape the shared aftermovie, then post one video on your own account — <strong>your verified views can count toward your share.</strong></p>
-      <div class="cta-row" data-enter><a href="events.html" class="btn btn-accent">Explore events →</a><a href="upload.html" class="btn btn-line">Upload a clip</a><button type="button" class="btn btn-line" id="installBtn" onclick="installApp()">Install the app</button></div><div id="installPanel" class="plain-card" style="display:none;margin-top:14px;max-width:520px"><h3 style="font-size:18px">Install ReelMela on your phone</h3><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">iPhone (Safari):</b> tap <b style="color:#fff">Share</b> (the square with the arrow) → <b style="color:#fff">Add to Home Screen</b> → <b style="color:#fff">Add</b>. ReelMela then opens like an app, with its own icon.</p><p style="color:var(--muted);font-size:14px;margin-top:8px"><b style="color:#fff">Android (Chrome):</b> tap <b style="color:#fff">Install the app</b> again and accept the prompt — or use the browser menu → <b style="color:#fff">Install app</b>.</p></div>
-      <div class="hero-facts" data-enter>
-        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" stroke="#F5B942" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" fill="#F5B942"/></svg>Indore &amp; Bhopal first</span>
-        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="#F5B942" stroke-width="1.8"/><circle cx="9" cy="7" r="4" stroke="#F5B942" stroke-width="1.8"/></svg>Anyone with a phone can create</span>
-        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke="#F5B942" stroke-width="2" stroke-linecap="round"/></svg>One budget, many creators</span>
-      </div>
     </div>
   </div>
 </div>
