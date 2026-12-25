@@ -66,7 +66,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261212a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261225a">
 <style>
 /* Reels-style vertical scroll on phones: one clip at a time, snap-scroll inside the feed. */
 @media(max-width:899px){.clip-cards{display:block;max-height:78dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:thin}
@@ -111,7 +111,7 @@
     <button type="button" class="chip" data-filter="all" aria-pressed="true" style="background:var(--gold);color:#33124D">All clips</button>
     <button type="button" class="chip" data-filter="collegefest" aria-pressed="false">College Fest</button>
   </div>
-  <div id="feedList" class="clip-cards"><p style="color:var(--muted);font-weight:700">Loading clips…</p></div>
+  <div id="feedList" class="clip-cards" aria-busy="true"><div class="feed-skeleton" aria-hidden="true"></div><div class="feed-skeleton" aria-hidden="true"></div><div class="feed-skeleton" aria-hidden="true"></div></div>
   <div id="feedNote" style="margin-top:18px"></div>
 
 </div></section>
@@ -192,6 +192,8 @@ function burstConfetti(x,y){
 }
 
 var feedClips=[];
+/* Cloudinary poster: WebP/AVIF auto-format, small width — video bytes load only on play/scroll-into-view. */
+function clipPoster(url){ url=String(url||''); if(!/res\.cloudinary\.com\/.+\/video\/upload\//.test(url)) return ''; return url.replace('/video/upload/','/video/upload/so_1,w_400,c_limit,f_auto,q_auto/').replace(/\.[a-z0-9]+(\?.*)?$/i,'.jpg'); }
 /* Clips the admin hid or rejected stay out of the public feed; clips with no status still show. */
 function isHiddenClip(c){ var s=String((c&&c.status)||'').toLowerCase(); return s==='hidden'||s==='rejected'; }
 function feedRender(filter){
@@ -199,12 +201,12 @@ function feedRender(filter){
   var items=feedClips.filter(function(c){ return filter!=='collegefest' || c.event==='College Fest'; });
   note.innerHTML='';
   if(!items.length){
-    list.innerHTML='<div class="plain-card"><h3>No clips here yet</h3><p style="color:var(--muted)">Be the first — <a href="upload.html" style="color:#fff;text-decoration:underline">upload a 15–30 sec clip</a> and it shows up in this feed.</p></div>';
+    list.innerHTML='<div class="plain-card"><h3>Abhi yahan koi clip nahi hai</h3><p style="color:var(--muted)">Pehle creator bano — <a href="upload.html" style="color:#fff;text-decoration:underline">15–30 sec ki clip upload karo</a>, woh seedha is feed me dikhegi.</p></div>';
     return;
   }
   list.innerHTML=items.map(function(c){
     return '<article class="clip-card" data-id="'+c.id+'">'
-      +'<video src="'+esc(c.videoUrl)+'" controls loop playsinline preload="metadata" style="width:100%;border-radius:12px 12px 0 0;background:#000" muted></video>'
+      +'<video src="'+esc(c.videoUrl)+'"'+(clipPoster(c.videoUrl)?' poster="'+esc(clipPoster(c.videoUrl))+'"':'')+' width="720" height="1280" controls loop playsinline preload="none" style="border-radius:12px 12px 0 0" muted></video>'
       +'<div class="clip-body"><h3>'+esc(c.creatorName||'Creator')+'</h3>'
       +'<p style="color:var(--muted);font-size:14px">'+esc(c.event||'')+' · '+esc(c.durationSec||'')+' sec</p>'
       +'<p><span class="badge" style="background:#0F2416;color:#86EFAC;border-color:#1E4D2E">EARN BADGE — this clip earns on verified views</span></p>'
@@ -270,9 +272,9 @@ document.querySelectorAll('.chip').forEach(function(ch){
   var list=document.getElementById('feedList');
   if(!db){ list.innerHTML='<div class="plain-card"><h3>Feed could not load</h3><p style="color:var(--muted)">Please check your connection and refresh.</p></div>'; return; }
   var done=false;
-  var emptyHtml='<div class="plain-card"><h3>No clips here yet</h3><p style="color:var(--muted)">Be the first — <a href="upload.html" style="color:#fff;text-decoration:underline">upload a 15–30 sec clip</a> and it shows up in this feed.</p></div>';
+  var emptyHtml='<div class="plain-card"><h3>Abhi yahan koi clip nahi hai</h3><p style="color:var(--muted)">Be the first — <a href="upload.html" style="color:#fff;text-decoration:underline">upload a 15–30 sec clip</a> and it shows up in this feed.</p></div>';
   var timer=setTimeout(function(){ if(!done){ list.innerHTML='<div class="plain-card" role="status"><h3>Still loading clips…</h3><p style="color:var(--muted)">This is taking longer than usual. You can keep waiting or refresh to try again.</p></div>'; } },8000);
-  db.collection('clips').orderBy('createdAt','desc').limit(50).get().then(function(snap){
+  db.collection('clips').orderBy('createdAt','desc').limit(24).get().then(function(snap){
     if(done) return; done=true; clearTimeout(timer);
     feedClips=[];
     snap.forEach(function(d){ var v=d.data()||{}; v.id=d.id; if(!isHiddenClip(v)) feedClips.push(v); });

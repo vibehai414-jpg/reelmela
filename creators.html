@@ -136,7 +136,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261212a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261225a">
 <style>
 /* CREATOR SIGNUP — content-type checkboxes */
 .check-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -428,7 +428,7 @@ function openNowState(kind, detail) {
     box.innerHTML='<div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div>';
   } else if(kind==='empty'){
     count.textContent='0 open events right now';
-    box.innerHTML='<div class="opportunity-state"><h3>No events are accepting creators right now.</h3><p>New opportunities will appear here when organizers publish them. Join the creator list so we can contact you when a suitable event or campaign opens.</p><div class="cta-row"><a href="#signup" class="btn btn-accent">Join the creator list →</a> <a href="reel-ka-kuan.html" class="btn btn-line">Explore Reel Ka Kuan</a></div></div>';
+    box.innerHTML='<div class="opportunity-state"><h3>Abhi creators ke liye koi event open nahi hai.</h3><p>Naya campaign aate hi yahan dikhega. Creator list join kar lo — suitable event khulte hi hum bata denge.</p><div class="cta-row"><a href="#signup" class="btn btn-accent">Join the creator list →</a> <a href="reel-ka-kuan.html" class="btn btn-line">Explore Reel Ka Kuan</a></div></div>';
   } else if(kind==='error'){
     count.textContent='Could not check opportunities';
     box.innerHTML='<div class="opportunity-state" role="alert"><h3>Opportunities could not be loaded.</h3><p>'+(detail||'Check your connection and try again. We will not show example events as if they were live.')+'</p><div class="cta-row"><button class="btn btn-accent" type="button" onclick="loadOpenNow()">Try again</button> <a href="#signup" class="btn btn-line">Join the creator list</a></div></div>';
@@ -443,17 +443,17 @@ function loadOpenNow() {
   openNowState('loading');
   var db=getDb();
   if(!db){openNowState('error','The event service is unavailable. Please try again shortly.');return;}
-  db.collection('events').limit(101).get().then(function(snap){
+  db.collection('events').limit(31).get().then(function(snap){
     var list=[];
     snap.forEach(function(doc){
       var v=doc.data()||{}, status=String(v.status||'').toUpperCase(), visibility=String(v.visibility||'public').toLowerCase();
       if((status==='UPCOMING'||status==='LIVE')&&visibility!=='private'&&v.name&&!RMEventDate.isPastEvent(v))list.push({id:doc.id,name:v.name,status:status,venue:v.venue,city:v.city,date:v.date,when:v.when,pool:v.pool,description:v.description,blurb:v.blurb});
     });
     var count=document.getElementById('liveEventsNum');
-    count.textContent=(list.length>100?'100+':list.length.toLocaleString('en-IN'))+' open event'+(list.length===1?'':'s');
+    count.textContent=(list.length>30?'30+':list.length.toLocaleString('en-IN'))+' open event'+(list.length===1?'':'s');
     if(!list.length){openNowState('empty');return;}
     var openBox=document.getElementById('openNowList');
-    openBox.innerHTML=list.slice(0,100).map(openNowCard).join('');
+    openBox.innerHTML=list.slice(0,30).map(openNowCard).join('');
     Array.prototype.forEach.call(openBox.children,function(el,i){ el.classList.add('rm-stagger-in'); el.style.animationDelay=Math.min(i,8)*70+'ms'; });
   }).catch(function(){openNowState('error');});
 }

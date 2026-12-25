@@ -66,7 +66,7 @@
 }
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261212a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261225a">
 <style>
 /* Creator-type pills — same look as the toggle-row buttons, multi-select */
 #evTypes button{border:1px solid var(--line);background:#150A26;color:var(--muted);padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer;min-height:38px;font-family:"Baloo 2";font-size:13.5px;transition:.15s}
@@ -272,7 +272,7 @@ function eventListState(kind){
   if(kind==='loading'){
     list.innerHTML='<div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div><div class="opportunity-skeleton" aria-hidden="true"></div>';
   }else if(kind==='empty'){
-    list.innerHTML='<div class="plain-card" style="grid-column:1/-1"><h3>No approved public events are open right now.</h3><p>Check back later, join the creator list for future opportunities, or create an event as an organizer. Private events remain invite-only.</p><div class="cta-row"><a href="creators.html#signup" class="btn btn-accent">Join the creator list →</a><a href="#all-events" class="btn btn-line">Create an event</a></div></div>';
+    list.innerHTML='<div class="plain-card" style="grid-column:1/-1"><h3>Abhi koi event open nahi hai.</h3><p>Naya event aate hi yahan dikhega. Creator list join kar lo taaki mauka miss na ho, ya organiser ho toh apna event banao.</p><div class="cta-row"><a href="creators.html#signup" class="btn btn-accent">Join the creator list →</a><a href="#all-events" class="btn btn-line">Create an event</a></div></div>';
   }else{
     list.innerHTML='<div class="plain-card" role="alert" style="grid-column:1/-1"><h3>Events could not be loaded.</h3><p>Check your connection and retry. We will not display sample events as if they were live.</p><div class="cta-row"><button type="button" class="btn btn-accent" onclick="loadEvents()">Try again</button><a href="creators.html#signup" class="btn btn-line">Join the creator list</a></div></div>';
   }
@@ -281,7 +281,7 @@ function loadEvents(){
   var list=document.getElementById('evList'); if(!list)return;
   eventListState('loading');
   var db=getDb(); if(!db){eventListState('error');return;}
-  db.collection('events').limit(100).get().then(function(snap){
+  db.collection('events').limit(30).get().then(function(snap){
     var items=[];
     snap.forEach(function(d){
       var v=d.data()||{}, status=String(v.status||'').toUpperCase(), visibility=String(v.visibility||'public').toLowerCase();

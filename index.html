@@ -115,7 +115,7 @@
 </script>
 <script>/* signed-in state before first paint (site.js confirms) */(function(){var c="rm-pending";try{var a=localStorage.getItem("rm_auth");if(a==="1")c="rm-in";else if(a==="0")c="rm-out"}catch(e){}document.documentElement.classList.add(c)})();</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=20261212a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261225a">
 <style>
 /* MIDNIGHT MELA — page-level restyle of the live homepage (Template A).
    Shared assets/css/site.css is untouched: every override below lives in
@@ -556,7 +556,7 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
     <div class="opportunity-skeleton" aria-hidden="true"></div>
     <div class="opportunity-skeleton" aria-hidden="true"></div>
   </div>
-  <p class="empty-note" id="events-empty" hidden>No live events in this city yet.</p>
+  <p class="empty-note" id="events-empty" hidden>Is city me abhi koi live event nahi hai — <a href="creators.html#signup" style="color:#fff;text-decoration:underline">creator list join karo</a>, naya event aate hi bata denge.</p>
   <div class="sec-more" data-reveal><a href="events.html" class="btn btn-accent">See all events →</a></div>
 </div></section>
 
@@ -880,10 +880,10 @@ function fmtInt(n) { return Number(n || 0).toLocaleString('en-IN'); }
       var d = doc.exists ? (doc.data() || {}) : {};
       var dv = function (k) { var n = Number(d[k] || 0); return n > 0 ? n : 0; };
       var useDisplay = { liveEvents: dv('liveEvents'), creators: dv('creators'), clips: dv('clips'), totalViews: dv('totalViews') };
-      return db.collection('events').get().then(function (snap) {
+      return db.collection('events').limit(100).get().then(function (snap) {
         var live = 0;
         snap.forEach(function (x) { var v = x.data() || {}; var s = String(v.status || '').toUpperCase(); if ((s === 'UPCOMING' || s === 'LIVE') && !(window.RMEventDate && RMEventDate.isPastEvent && RMEventDate.isPastEvent(v))) live++; });
-        return db.collection('clips').limit(1000).get().then(function (csnap) {
+        return db.collection('clips').limit(200).get().then(function (csnap) {
           var clips = csnap.size, creators = {};
           csnap.forEach(function (x) { var u = (x.data() || {}).uid; if (u) creators[u] = 1; });
           var nCreators = Object.keys(creators).length;
